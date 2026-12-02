@@ -8,20 +8,12 @@ import type {
   LeadSubmissionResult,
   LeadType,
   PostalLookupResult,
-  PreferredSlotSelection,
   QuoteBreakdown,
   QuoteInput,
   ServiceId,
-  SlotWindow,
   SnapPhotoAttachment,
 } from '../types/contracts';
 import { buildSignedAdminUrl } from './admin-signing';
-import {
-  AFTERNOON_TIME_RANGE,
-  type CalendarStoreEnv,
-  MORNING_TIME_RANGE,
-  reserveCalendarSlot,
-} from './calendar-store';
 import {
   buildCapiEventPayload,
   type CapiEnv,
@@ -42,7 +34,6 @@ export const AUTHORIZED_TELEGRAM_ADMIN_IDS = ['633982504', '332623386'] as const
 const ALLOWED_PHOTO_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_SNAP_PHOTOS = 2;
 const MAX_SNAP_PHOTO_BASE64_CHARS = 2_500_000;
-const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const VALID_LEAD_TYPES: readonly LeadType[] = [
   'residential_quote',
@@ -70,8 +61,6 @@ const VALID_ADDONS: readonly AddonId[] = [
   'basement_suite',
 ];
 
-const VALID_SLOT_WINDOWS: readonly SlotWindow[] = ['morning', 'afternoon', 'full_day'];
-
 const VALID_B2B_ROLES: readonly B2BPartnerDetails['companyOrRole'][] = [
   'realtor',
   'property_manager',
@@ -85,11 +74,10 @@ const VALID_GIFT_DELIVERY: readonly GiftCertificateDetails['deliveryMethod'][] =
   'printable_pdf',
 ];
 
-export interface LeadPipelineEnv extends CapiEnv, CalendarStoreEnv, LeadLedgerEnv {
+export interface LeadPipelineEnv extends CapiEnv, LeadLedgerEnv {
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_WEBHOOK_SECRET?: string;
   ADMIN_ACTION_SECRET?: string;
-  ADMIN_DASHBOARD_SECRET?: string;
 }
 
 export interface LeadRequestMeta {
@@ -134,16 +122,6 @@ function clampBedroomBathroom(value: number | undefined): number {
     return 1;
   }
   return Math.min(5, Math.max(1, Math.round(value)));
-}
-
-function formatSlotWindowLabel(windowChoice: SlotWindow): string {
-  if (windowChoice === 'morning') {
-    return `Morning (${MORNING_TIME_RANGE})`;
-  }
-  if (windowChoice === 'afternoon') {
-    return `Afternoon (${AFTERNOON_TIME_RANGE})`;
-  }
-  return 'Full Day (8:30 AM – 4:30 PM)';
 }
 
 function formatB2bRoleLabel(role: B2BPartnerDetails['companyOrRole']): string {
@@ -390,30 +368,6 @@ export function validateLeadPayload(
     };
   }
 
-  let preferredSlot: PreferredSlotSelection | undefined;
-  if (body.preferredSlot !== undefined && body.preferredSlot !== null) {
-    if (!isPlainObject(body.preferredSlot)) {
-      return { valid: false, error: 'Preferred slot must be a valid date and time window.' };
-    }
-    const slotDate =
-      typeof body.preferredSlot.date === 'string' ? body.preferredSlot.date.trim() : '';
-    const slotWindow = body.preferredSlot.window;
-    if (
-      !DATE_KEY_PATTERN.test(slotDate) ||
-      typeof slotWindow !== 'string' ||
-      !(VALID_SLOT_WINDOWS as readonly string[]).includes(slotWindow)
-    ) {
-      return {
-        valid: false,
-        error: 'Preferred slot must specify a valid YYYY-MM-DD date and time window.',
-      };
-    }
-    preferredSlot = {
-      date: slotDate,
-      window: slotWindow as SlotWindow,
-    };
-  }
-
   let snapPhotos: SnapPhotoAttachment[] | undefined;
   if (body.snapPhotos !== undefined && body.snapPhotos !== null) {
     if (!Array.isArray(body.snapPhotos)) {
@@ -455,7 +409,7 @@ export function validateLeadPayload(
     }
   }
 
-  const preferredDate = optionalTrimmedString(body.preferredDate, 80) ?? preferredSlot?.date;
+  const preferredDate = optionalTrimmedString(body.preferredDate, 80);
   const notes = optionalTrimmedString(body.notes, 1000);
   const attribution = sanitizeAttribution(body.attribution);
 
@@ -466,7 +420,6 @@ export function validateLeadPayload(
     ...(email ? { email } : {}),
     postalCode,
     ...(preferredDate ? { preferredDate } : {}),
-    ...(preferredSlot ? { preferredSlot } : {}),
     ...(typeof body.hasPets === 'boolean' ? { hasPets: body.hasPets } : {}),
     ...(notes ? { notes } : {}),
     caslSmsConsent: true,
@@ -591,12 +544,8 @@ export function formatTelegramLeadMessage(
 
   lines.push(`📍 <b>Zone:</b> ${safeArea} (<code>${safePostal}</code>)`);
 
-  if (data.preferredSlot) {
-    lines.push(
-      `🗓 <b>Preferred Slot:</b> ${escapeTelegramHtml(data.preferredSlot.date)} — ${escapeTelegramHtml(formatSlotWindowLabel(data.preferredSlot.window))}`,
-    );
-  } else if (data.preferredDate) {
-    lines.push(`🗓 <b>Preferred Date:</b> ${escapeTelegramHtml(data.preferredDate)}`);
+  if (data.preferredDate) {
+    lines.push(`🗓 <b>Preferred Timing:</b> ${escapeTelegramHtml(data.preferredDate)}`);
   }
 
   lines.push(`🐾 <b>Pets at Home:</b> ${data.hasPets ? 'Yes' : 'No'}`);
@@ -688,40 +637,6 @@ async function buildTelegramInlineKeyboard(
   origin: string,
 ): Promise<TelegramInlineButton[][]> {
   if (signingSecret) {
-    const rows: TelegramInlineButton[][] = [];
-
-    if (data.preferredSlot) {
-      const [confirmUrl, releaseUrl] = await Promise.all([
-        buildSignedAdminUrl(
-          origin,
-          {
-            action: 'confirm_slot',
-            leadId,
-            date: data.preferredSlot.date,
-            window: data.preferredSlot.window,
-            name: data.name,
-            phone: data.phone,
-          },
-          signingSecret,
-        ),
-        buildSignedAdminUrl(
-          origin,
-          {
-            action: 'release_slot',
-            leadId,
-            date: data.preferredSlot.date,
-            window: data.preferredSlot.window,
-            name: data.name,
-          },
-          signingSecret,
-        ),
-      ]);
-      rows.push([
-        { text: '✅ Confirm & Lock Slot', url: confirmUrl },
-        { text: '🔓 Release Slot', url: releaseUrl },
-      ]);
-    }
-
     const [confirmPriceUrl, markPaidUrl] = await Promise.all([
       buildSignedAdminUrl(
         origin,
@@ -748,12 +663,12 @@ async function buildTelegramInlineKeyboard(
       ),
     ]);
 
-    rows.push([
-      { text: '📸 Price Confirmed → SMS', url: confirmPriceUrl },
-      { text: `💰 Paid $${quote.finalPreTaxCad} CAD`, url: markPaidUrl },
-    ]);
-
-    return rows;
+    return [
+      [
+        { text: '📸 Price Confirmed → SMS', url: confirmPriceUrl },
+        { text: `💰 Paid $${quote.finalPreTaxCad} CAD`, url: markPaidUrl },
+      ],
+    ];
   }
 
   const callbackData = `paid:${leadId}:${quote.finalPreTaxCad}:${quote.service}`;
@@ -893,28 +808,6 @@ export async function processLeadSubmission(
   const smsPrefillHref = buildSmsPrefillHref(quote, postal.normalizedFsa, data.name);
   const fetcher = meta?.fetchImpl ?? globalThis.fetch;
 
-  let slotReserved = false;
-  if (data.preferredSlot) {
-    const reservation = await reserveCalendarSlot(data.preferredSlot, leadId, env, {
-      fetchImpl: fetcher,
-    });
-    if (!reservation.ok) {
-      return {
-        ok: false,
-        leadId: '',
-        finalPreTaxCad: quote.finalPreTaxCad,
-        areaName: postal.areaName,
-        smsPrefillHref,
-        telegramDispatched: false,
-        capiDispatched: false,
-        slotReserved: false,
-        mode,
-        error: 'That time window was just booked. Please pick another open slot.',
-      };
-    }
-    slotReserved = true;
-  }
-
   const eventSourceUrl =
     meta?.eventSourceUrl?.trim() ||
     (data.attribution?.landingPath
@@ -939,7 +832,6 @@ export async function processLeadSubmission(
     finalPreTaxCad: quote.finalPreTaxCad,
     estimatedGstCad: quote.estimatedGstCad,
     ...(data.preferredDate ? { preferredDate: data.preferredDate } : {}),
-    ...(data.preferredSlot ? { preferredSlot: data.preferredSlot } : {}),
     ...(typeof data.hasPets === 'boolean' ? { hasPets: data.hasPets } : {}),
     ...(data.notes ? { notes: data.notes } : {}),
     ...(data.b2bDetails ? { b2bDetails: data.b2bDetails } : {}),
@@ -1001,7 +893,6 @@ export async function processLeadSubmission(
     smsPrefillHref,
     telegramDispatched,
     capiDispatched: capiResult.dispatched,
-    slotReserved,
     ledgerSaved,
     sheetsDispatched,
     confirmationEmailSent,

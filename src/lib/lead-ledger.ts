@@ -3,7 +3,6 @@ import type {
   GiftCertificateDetails,
   LeadSubmissionPayload,
   LeadType,
-  PreferredSlotSelection,
   QuoteBreakdown,
   ServiceId,
 } from '../types/contracts';
@@ -37,7 +36,6 @@ export interface LeadLedgerRecord {
   finalPreTaxCad: number;
   estimatedGstCad: number;
   preferredDate?: string;
-  preferredSlot?: PreferredSlotSelection;
   hasPets?: boolean;
   notes?: string;
   b2bDetails?: B2BPartnerDetails;
@@ -151,16 +149,7 @@ export async function dispatchGoogleSheetsLead(
   }
 }
 
-function formatSlotLine(slot?: PreferredSlotSelection, preferredDate?: string): string {
-  if (slot) {
-    const label =
-      slot.window === 'morning'
-        ? 'Morning (8:30 AM – 12:30 PM)'
-        : slot.window === 'afternoon'
-          ? 'Afternoon (1:30 PM – 5:30 PM)'
-          : 'Full Day (8:30 AM – 4:30 PM)';
-    return `${slot.date} — ${label}`;
-  }
+function formatPreferredDateLine(preferredDate?: string): string {
   return preferredDate || 'Flexible — we will confirm via SMS';
 }
 
@@ -182,13 +171,13 @@ export async function sendCustomerConfirmationEmail(
   const safeName = escapeHtml(data.name);
   const safeLeadId = escapeHtml(leadId);
   const safeService = escapeHtml(quote.serviceTitle);
-  const safeSlot = escapeHtml(formatSlotLine(data.preferredSlot, data.preferredDate));
+  const safeDate = escapeHtml(formatPreferredDateLine(data.preferredDate));
 
   let heading = 'Your LevelUp Cleaning Estimate Is Reserved';
   let summaryBlock = `
     <p style="margin:0 0 10px;"><strong>Service:</strong> ${safeService}</p>
     <p style="margin:0 0 10px;"><strong>Estimated Pre-Tax Total:</strong> $${quote.finalPreTaxCad} CAD (+ 5% AB GST where applicable)</p>
-    <p style="margin:0 0 10px;"><strong>Preferred Window:</strong> ${safeSlot}</p>
+    <p style="margin:0 0 10px;"><strong>Preferred Timing:</strong> ${safeDate}</p>
   `;
 
   if (data.leadType === 'b2b_partner' && data.b2bDetails) {

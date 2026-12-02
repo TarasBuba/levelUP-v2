@@ -21,9 +21,6 @@ export default async function handler(request: Request): Promise<Response> {
       request,
       env: {
         ...(kvShim ? { LEVELUP_KV: kvShim } : {}),
-        UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
-        UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
-        BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
       },
     });
   }

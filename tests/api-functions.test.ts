@@ -1,13 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   onRequestGet as adminActionGet,
   onRequestOptions as adminActionOptions,
-  onRequestPost as adminActionPost,
 } from '../functions/api/admin-action';
-import {
-  onRequestGet as calendarGet,
-  onRequestOptions as calendarOptions,
-} from '../functions/api/calendar';
 import {
   onRequestOptions as leadOptions,
   onRequestPost as leadPost,
@@ -15,44 +10,14 @@ import {
 import { onRequestGet as slotsGet } from '../functions/api/slots';
 import { onRequestPost as telegramPost } from '../functions/api/telegram-callback';
 import { createSignedAdminToken } from '../src/lib/admin-signing';
-import {
-  getCalendarSchedule,
-  resetMemoryCalendarStore,
-  setSlotStateAdmin,
-} from '../src/lib/calendar-store';
 
-describe('functions/api/calendar.ts — Live 45-day Edmonton calendar endpoint', () => {
-  beforeEach(() => {
-    resetMemoryCalendarStore();
-  });
-
-  it('handles OPTIONS preflight and GET schedule payload with no-store headers', async () => {
-    const optRes = await calendarOptions();
-    expect(optRes.status).toBe(204);
-    expect(optRes.headers.get('Access-Control-Allow-Methods')).toContain('GET');
-
-    const getRes = await calendarGet({
-      request: new Request('https://levelupcleaning.ca/api/calendar'),
-    });
-    expect(getRes.status).toBe(200);
-    expect(getRes.headers.get('Cache-Control')).toBe('no-store');
-    const json = await getRes.json();
-    expect(json.timezone).toBe('America/Edmonton');
-    expect(json.days).toHaveLength(45);
-  });
-});
-
-describe('functions/api/admin-action.ts — Signed Telegram GET links and Admin Dashboard POST API', () => {
+describe('functions/api/admin-action.ts — Signed Telegram GET links', () => {
   const SECRET = 'whsec_admin_action_test_secret_2026';
-
-  beforeEach(() => {
-    resetMemoryCalendarStore();
-  });
 
   it('handles OPTIONS CORS preflight with 204', async () => {
     const res = await adminActionOptions();
     expect(res.status).toBe(204);
-    expect(res.headers.get('Access-Control-Allow-Headers')).toContain('X-Admin-Secret');
+    expect(res.headers.get('Access-Control-Allow-Methods')).toContain('GET');
   });
 
   it('enforces signing secret configuration, missing token (400), and invalid/expired token (403) on GET', async () => {
@@ -84,102 +49,11 @@ describe('functions/api/admin-action.ts — Signed Telegram GET links and Admin 
     expect(await expiredRes.text()).toContain('Invalid or Expired Action Link');
   });
 
-  it('executes confirm_slot, release_slot, confirm_price, and mark_paid via signed GET URLs', async () => {
-    const targetDate = new Date(Date.now() + 4 * 86_400_000).toISOString().slice(0, 10);
+  it('executes confirm_price and mark_paid via signed GET URLs', async () => {
     const mockFetch = vi.fn(async () => new Response('{"ok":true}', { status: 200 }));
-
-    const missingDateToken = await createSignedAdminToken(
-      { action: 'confirm_slot', leadId: 'LU-NODATE' },
-      SECRET,
-    );
-    const missingDateRes = await adminActionGet({
-      request: new Request(
-        `https://levelupcleaning.ca/api/admin-action?token=${encodeURIComponent(missingDateToken)}`,
-      ),
-      env: { TELEGRAM_WEBHOOK_SECRET: SECRET },
-    });
-    expect(missingDateRes.status).toBe(400);
-
-    const badDateToken = await createSignedAdminToken(
-      { action: 'confirm_slot', leadId: 'LU-BADDATE', date: 'not-a-date', window: 'morning' },
-      SECRET,
-    );
-    const badDateRes = await adminActionGet({
-      request: new Request(
-        `https://levelupcleaning.ca/api/admin-action?token=${encodeURIComponent(badDateToken)}`,
-      ),
-      env: { TELEGRAM_WEBHOOK_SECRET: SECRET },
-    });
-    expect(badDateRes.status).toBe(400);
-
-    const confirmToken = await createSignedAdminToken(
-      {
-        action: 'confirm_slot',
-        leadId: 'LU-CONF1',
-        date: targetDate,
-        window: 'morning',
-        name: 'Jordan',
-        phone: '(780) 710-1503',
-      },
-      SECRET,
-    );
-    const confirmRes = await adminActionGet({
-      request: new Request(
-        `https://levelupcleaning.ca/api/admin-action?token=${encodeURIComponent(confirmToken)}`,
-      ),
-      env: { TELEGRAM_WEBHOOK_SECRET: SECRET, TELEGRAM_BOT_TOKEN: 'bot_tok' },
-      fetchImpl: mockFetch as unknown as typeof fetch,
-    });
-    expect(confirmRes.status).toBe(200);
-    const confirmHtml = await confirmRes.text();
-    expect(confirmHtml).toContain('Appointment Window Locked');
-    expect(confirmHtml).toContain('Send Client Confirmation SMS');
-
-    const confirmNoPhoneToken = await createSignedAdminToken(
-      {
-        action: 'confirm_slot',
-        leadId: 'LU-CONF2',
-        date: targetDate,
-        window: 'afternoon',
-      },
-      SECRET,
-    );
-    const confirmNoPhoneRes = await adminActionGet({
-      request: new Request(
-        `https://levelupcleaning.ca/api/admin-action?token=${encodeURIComponent(confirmNoPhoneToken)}`,
-      ),
-      env: { TELEGRAM_WEBHOOK_SECRET: SECRET },
-    });
-    expect(confirmNoPhoneRes.status).toBe(200);
-
-    const missingReleaseToken = await createSignedAdminToken(
-      { action: 'release_slot', leadId: 'LU-NOREL' },
-      SECRET,
-    );
-    const missingReleaseRes = await adminActionGet({
-      request: new Request(
-        `https://levelupcleaning.ca/api/admin-action?token=${encodeURIComponent(missingReleaseToken)}`,
-      ),
-      env: { TELEGRAM_WEBHOOK_SECRET: SECRET },
-    });
-    expect(missingReleaseRes.status).toBe(400);
-
     const throwingTelegramFetch = vi.fn(async () => {
       throw new Error('Telegram unreachable');
     });
-    const releaseToken = await createSignedAdminToken(
-      { action: 'release_slot', leadId: 'LU-REL1', date: targetDate, window: 'full_day' },
-      SECRET,
-    );
-    const releaseRes = await adminActionGet({
-      request: new Request(
-        `https://levelupcleaning.ca/api/admin-action?token=${encodeURIComponent(releaseToken)}`,
-      ),
-      env: { TELEGRAM_WEBHOOK_SECRET: SECRET, TELEGRAM_BOT_TOKEN: 'bot_tok' },
-      fetchImpl: throwingTelegramFetch as unknown as typeof fetch,
-    });
-    expect(releaseRes.status).toBe(200);
-    expect(await releaseRes.text()).toContain('Appointment Window Re-Opened');
 
     const priceToken = await createSignedAdminToken(
       {
@@ -195,12 +69,30 @@ describe('functions/api/admin-action.ts — Signed Telegram GET links and Admin 
       request: new Request(
         `https://levelupcleaning.ca/api/admin-action?token=${encodeURIComponent(priceToken)}`,
       ),
-      env: { ADMIN_DASHBOARD_SECRET: SECRET },
+      env: { ADMIN_ACTION_SECRET: SECRET },
     });
     expect(priceRes.status).toBe(200);
     const priceHtml = await priceRes.text();
     expect(priceHtml).toContain('$335 CAD');
     expect(priceHtml).toContain('Open Pre-Filled SMS');
+    expect(priceHtml).not.toContain('/admin/calendar');
+
+    const priceFallbackToken = await createSignedAdminToken(
+      {
+        action: 'confirm_price',
+        leadId: 'LU-PRC2',
+      },
+      SECRET,
+    );
+    const priceFallbackRes = await adminActionGet({
+      request: new Request(
+        `https://levelupcleaning.ca/api/admin-action?token=${encodeURIComponent(priceFallbackToken)}`,
+      ),
+      env: { TELEGRAM_WEBHOOK_SECRET: SECRET, TELEGRAM_BOT_TOKEN: 'bot_tok' },
+      fetchImpl: throwingTelegramFetch as unknown as typeof fetch,
+    });
+    expect(priceFallbackRes.status).toBe(200);
+    expect(await priceFallbackRes.text()).toContain('$0 CAD');
 
     const paidLiveToken = await createSignedAdminToken(
       {
@@ -239,101 +131,9 @@ describe('functions/api/admin-action.ts — Signed Telegram GET links and Admin 
     expect(paidDemoRes.status).toBe(200);
     expect(await paidDemoRes.text()).toContain('Meta CAPI credentials not configured');
   });
-
-  it('authenticates POST dashboard actions (list, set_slot) and rejects bad auth/body', async () => {
-    const postReq = (body: string, secret?: string) => {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (secret !== undefined) headers['X-Admin-Secret'] = secret;
-      return new Request('https://levelupcleaning.ca/api/admin-action', {
-        method: 'POST',
-        headers,
-        body,
-      });
-    };
-
-    expect(
-      (await adminActionPost({ request: postReq('{}', SECRET), env: {} })).status,
-    ).toBe(401);
-    expect(
-      (
-        await adminActionPost({
-          request: postReq('{}'),
-          env: { ADMIN_DASHBOARD_SECRET: SECRET },
-        })
-      ).status,
-    ).toBe(401);
-    expect(
-      (
-        await adminActionPost({
-          request: postReq('{}', 'wrong_secret'),
-          env: { ADMIN_DASHBOARD_SECRET: SECRET },
-        })
-      ).status,
-    ).toBe(403);
-    expect(
-      (
-        await adminActionPost({
-          request: postReq('{bad-json', SECRET),
-          env: { ADMIN_DASHBOARD_SECRET: SECRET },
-        })
-      ).status,
-    ).toBe(400);
-    expect(
-      (
-        await adminActionPost({
-          request: postReq('[]', SECRET),
-          env: { ADMIN_DASHBOARD_SECRET: SECRET },
-        })
-      ).status,
-    ).toBe(400);
-
-    const listRes = await adminActionPost({
-      request: postReq(JSON.stringify({ action: 'list' }), SECRET),
-      env: { ADMIN_DASHBOARD_SECRET: SECRET },
-    });
-    expect(listRes.status).toBe(200);
-    const listJson = await listRes.json();
-    expect(listJson.ok).toBe(true);
-    expect(listJson.schedule.days).toHaveLength(45);
-
-    const badSlotRes = await adminActionPost({
-      request: postReq(
-        JSON.stringify({ action: 'set_slot', date: 'bad', window: 'morning', state: 'booked' }),
-        SECRET,
-      ),
-      env: { TELEGRAM_WEBHOOK_SECRET: SECRET },
-    });
-    expect(badSlotRes.status).toBe(400);
-
-    const targetDate = listJson.schedule.days[3].date;
-    const setRes = await adminActionPost({
-      request: postReq(
-        JSON.stringify({
-          action: 'set_slot',
-          date: targetDate,
-          window: 'full_day',
-          state: 'booked',
-          leadId: 'LU-DASH1',
-        }),
-        SECRET,
-      ),
-      env: { ADMIN_DASHBOARD_SECRET: SECRET },
-    });
-    expect(setRes.status).toBe(200);
-    const setJson = await setRes.json();
-    const updatedDay = setJson.schedule.days.find((d: { date: string }) => d.date === targetDate);
-    expect(updatedDay.morning.state).toBe('booked');
-    expect(updatedDay.afternoon.state).toBe('booked');
-
-    const unsupportedRes = await adminActionPost({
-      request: postReq(JSON.stringify({ action: 'unknown' }), SECRET),
-      env: { ADMIN_DASHBOARD_SECRET: SECRET },
-    });
-    expect(unsupportedRes.status).toBe(400);
-  });
 });
 
-describe('functions/api/lead.ts — CORS preflight, 409 slot conflicts, and POST lead endpoint', () => {
+describe('functions/api/lead.ts — CORS preflight and POST lead endpoint', () => {
   const validPayload = {
     name: 'Alex Mercer',
     phone: '(780) 710-1503',
@@ -347,10 +147,6 @@ describe('functions/api/lead.ts — CORS preflight, 409 slot conflicts, and POST
       bathrooms: 2,
     },
   };
-
-  beforeEach(() => {
-    resetMemoryCalendarStore();
-  });
 
   it('handles OPTIONS CORS preflight with 204', async () => {
     const res = await leadOptions();
@@ -416,7 +212,7 @@ describe('functions/api/lead.ts — CORS preflight, 409 slot conflicts, and POST
     expect((await invalidCapiLiveRes.json()).mode).toBe('live');
   });
 
-  it('returns 200 LeadSubmissionResult and returns 409 when preferredSlot is already booked', async () => {
+  it('returns 200 LeadSubmissionResult with CF-Connecting-IP and X-Forwarded-For headers', async () => {
     const req1 = new Request('https://levelupcleaning.ca/api/lead', {
       method: 'POST',
       headers: {
@@ -445,32 +241,11 @@ describe('functions/api/lead.ts — CORS preflight, 409 slot conflicts, and POST
     });
     const res2 = await leadPost({ request: req2, env: {} });
     expect(res2.status).toBe(200);
-
-    const bookedDate = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
-    await setSlotStateAdmin(bookedDate, 'morning', 'booked', 'LU-TAKEN');
-
-    const conflictReq = new Request('https://levelupcleaning.ca/api/lead', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...validPayload,
-        preferredSlot: { date: bookedDate, window: 'morning' },
-      }),
-    });
-    const conflictRes = await leadPost({ request: conflictReq, env: {} });
-    expect(conflictRes.status).toBe(409);
-    const conflictJson = await conflictRes.json();
-    expect(conflictJson.ok).toBe(false);
-    expect(conflictJson.error).toContain('just booked');
   });
 });
 
-describe('functions/api/slots.ts — KV, calendar store sync, and fallback open-slots endpoint', () => {
-  beforeEach(() => {
-    resetMemoryCalendarStore();
-  });
-
-  it('reads KV override, falls back to calendar schedule when KV key missing or overrides exist, and recovers from errors', async () => {
+describe('functions/api/slots.ts — KV override and fallback open-slots endpoint', () => {
+  it('reads KV override, falls back to default 3 slots when KV key missing or absent, and recovers from errors', async () => {
     const req = new Request('https://levelupcleaning.ca/api/slots');
 
     const kvHitRes = await slotsGet({
@@ -500,18 +275,11 @@ describe('functions/api/slots.ts — KV, calendar store sync, and fallback open-
       },
     });
     expect(kvMissRes.status).toBe(200);
-    expect((await kvMissRes.json()).slots).toBe(9);
+    expect((await kvMissRes.json()).slots).toBe(3);
 
     const kvAbsentRes = await slotsGet({ request: req });
     expect(kvAbsentRes.status).toBe(200);
     expect((await kvAbsentRes.json()).slots).toBe(3);
-
-    const schedule = await getCalendarSchedule();
-    const targetDate = schedule.days[0].date;
-    await setSlotStateAdmin(targetDate, 'full_day', 'booked', 'LU-MEM');
-    const memOverrideRes = await slotsGet({ request: req });
-    expect(memOverrideRes.status).toBe(200);
-    expect((await memOverrideRes.json()).slots).toBe(8);
 
     const kvErrorRes = await slotsGet({
       request: req,

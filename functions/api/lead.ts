@@ -1,7 +1,6 @@
 import {
   type LeadPipelineEnv,
   processLeadSubmission,
-  validateLeadPayload,
 } from '../../src/lib/lead-pipeline';
 import type { LeadSubmissionResult } from '../../src/types/contracts';
 
@@ -84,28 +83,6 @@ export async function onRequestPost(
     );
   }
 
-  const validation = validateLeadPayload(body);
-  if (!validation.valid) {
-    const hasSecrets = Boolean(
-      context.env?.TELEGRAM_BOT_TOKEN?.trim() ||
-        (context.env?.META_PIXEL_ID?.trim() && context.env?.META_CAPI_TOKEN?.trim()),
-    );
-    return jsonResponse(
-      {
-        ok: false,
-        leadId: '',
-        finalPreTaxCad: 0,
-        areaName: '',
-        smsPrefillHref: 'sms:+17807101503',
-        telegramDispatched: false,
-        capiDispatched: false,
-        mode: hasSecrets ? 'live' : 'demo',
-        error: validation.error,
-      },
-      400,
-    );
-  }
-
   const clientIpAddress =
     context.request.headers.get('CF-Connecting-IP') ??
     context.request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ??
@@ -114,20 +91,12 @@ export async function onRequestPost(
   const clientUserAgent = context.request.headers.get('User-Agent') ?? undefined;
   const referer = context.request.headers.get('Referer') ?? undefined;
 
-  const result = await processLeadSubmission(validation.data, context.env, {
+  const result = await processLeadSubmission(body, context.env, {
     clientIpAddress,
     clientUserAgent,
     eventSourceUrl: referer,
     fetchImpl: context.fetchImpl,
   });
 
-  if (!result.ok) {
-    const isSlotConflict = Boolean(
-      result.error &&
-        (result.error.includes('already booked') || result.error.includes('just booked')),
-    );
-    return jsonResponse(result, isSlotConflict ? 409 : 400);
-  }
-
-  return jsonResponse(result, 200);
+  return jsonResponse(result, result.ok ? 200 : 400);
 }

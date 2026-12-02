@@ -1,12 +1,10 @@
-import type { ServiceId, SlotWindow } from '../types/contracts';
+import type { ServiceId } from '../types/contracts';
 
-export type AdminActionType = 'confirm_slot' | 'release_slot' | 'confirm_price' | 'mark_paid';
+export type AdminActionType = 'confirm_price' | 'mark_paid';
 
 export interface SignedAdminPayload {
   action: AdminActionType;
   leadId: string;
-  date?: string;
-  window?: SlotWindow;
   amountCad?: number;
   service?: ServiceId;
   phone?: string;
@@ -15,8 +13,6 @@ export interface SignedAdminPayload {
 }
 
 const VALID_ACTIONS: readonly AdminActionType[] = [
-  'confirm_slot',
-  'release_slot',
   'confirm_price',
   'mark_paid',
 ];

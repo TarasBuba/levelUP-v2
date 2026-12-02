@@ -1,99 +1,28 @@
 import { expect, test } from '@playwright/test';
 
-function buildMockCalendarPayload() {
-  const days = [];
-  for (let i = 1; i <= 45; i += 1) {
-    const dt = new Date(Date.UTC(2026, 11, i, 18, 0, 0));
-    const y = dt.getUTCFullYear();
-    const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
-    const d = String(dt.getUTCDate()).padStart(2, '0');
-    const date = `${y}-${m}-${d}`;
-    const morningState = i === 1 ? 'booked' : 'available';
-    const afternoonState = 'available';
-    const availableWindows = (morningState === 'available' ? 1 : 0) + 1;
-    days.push({
-      date,
-      dayLabel: `Dec ${Number(d)}`,
-      weekdayShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getUTCDay()],
-      isWeekend: dt.getUTCDay() === 0 || dt.getUTCDay() === 6,
-      morning: {
-        window: 'morning',
-        label: 'Morning',
-        timeRange: '8:30 AM – 12:30 PM',
-        state: morningState,
-      },
-      afternoon: {
-        window: 'afternoon',
-        label: 'Afternoon',
-        timeRange: '1:30 PM – 5:30 PM',
-        state: afternoonState,
-      },
-      availableWindows,
-      fullDayAvailable: morningState === 'available' && afternoonState === 'available',
-      statusSummary: availableWindows === 2 ? 'available' : 'one_left',
-    });
-  }
-  return {
-    timezone: 'America/Edmonton',
-    generatedAt: '2026-11-28T18:00:00.000Z',
-    storageBackend: 'memory',
-    weeklyOpenSlots: 13,
-    days,
-  };
-}
-
 test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () => {
-  test('Homepage Hero Instant Postal Bar, Live Booking Calendar (Morning/Afternoon vs Full-Day), 409 conflict & 200 submit', async ({
+  test('Homepage Hero Instant Postal Bar, Calculator preferred timing & 200 submit (zero live calendar)', async ({
     page,
   }) => {
-    const mockSchedule = buildMockCalendarPayload();
     let leadPostCalls = 0;
-
-    await page.route('**/api/calendar', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json; charset=utf-8',
-        body: JSON.stringify(mockSchedule),
-      });
-    });
 
     await page.route('**/api/lead', async (route) => {
       if (route.request().method() === 'POST') {
         leadPostCalls += 1;
         const body = route.request().postDataJSON();
-        if (leadPostCalls === 1) {
-          await route.fulfill({
-            status: 409,
-            contentType: 'application/json; charset=utf-8',
-            body: JSON.stringify({
-              ok: false,
-              leadId: '',
-              finalPreTaxCad: 345,
-              areaName: 'Windermere, Keswick, Ambleside & Heritage Valley',
-              smsPrefillHref: 'sms:+17807101503',
-              telegramDispatched: false,
-              capiDispatched: false,
-              slotReserved: false,
-              mode: 'live',
-              error: 'That time window was just booked. Please pick another open slot.',
-            }),
-          });
-          return;
-        }
         await route.fulfill({
           status: 200,
           contentType: 'application/json; charset=utf-8',
           body: JSON.stringify({
             ok: true,
-            leadId: 'LU-CAL2026',
+            leadId: 'LU-CLEAN26',
             finalPreTaxCad: 345,
             areaName: 'Windermere, Keswick, Ambleside & Heritage Valley',
             smsPrefillHref: `sms:+17807101503?&body=${encodeURIComponent(
-              `Hi LevelUp Cleaning! I'm ${body.name} booking ${body.preferredSlot?.date}.`,
+              `Hi LevelUp Cleaning! I'm ${body.name} booking ${body.preferredDate || 'flexible'}.`,
             )}`,
             telegramDispatched: true,
             capiDispatched: true,
-            slotReserved: true,
             mode: 'live',
           }),
         });
@@ -106,48 +35,27 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
 
     const heroForm = page.locator('[data-hero-postal-form]');
     await heroForm.locator('[data-hero-postal]').fill('T6W');
-    await heroForm.getByRole('button', { name: /See Price & Open Dates/i }).click();
+    await heroForm.getByRole('button', { name: /Check Instant Price/i }).click();
 
     const calc = page.locator('[data-calculator-root]');
     await expect(calc.locator('[data-postal-input]')).toHaveValue('T6W');
     await expect(calc.locator('[data-postal-badge]')).toContainText('Windermere');
     await expect(calc.locator('[data-postal-badge]')).toContainText('$0 Travel');
-
-    const cal = calc.locator('[data-booking-calendar]');
-    const openDayTwo = cal.locator('[data-cal-day="2026-12-02"]');
-    await expect(openDayTwo).toBeEnabled();
-    await openDayTwo.click();
-
-    await expect(cal.locator('[data-cal-window="morning"]')).toBeVisible();
-    await expect(cal.locator('[data-cal-window="afternoon"]')).toBeVisible();
-    await cal.locator('[data-cal-window="morning"]').click();
-    await expect(cal.locator('[data-selected-slot-summary]')).toContainText('Morning');
-    await expect(calc.locator('[data-quote-slot-pill]')).toBeVisible();
+    await expect(calc.locator('[data-booking-calendar]')).toHaveCount(0);
 
     await calc.locator('[data-bed-btn="3"]').click();
-    await expect(cal.locator('[data-cal-scope-note]')).toContainText('Full-Day team block');
-    const fullDayBtn = cal.locator('[data-cal-window="full_day"]');
-    await expect(fullDayBtn).toBeVisible();
-    await fullDayBtn.click();
-    await expect(cal.locator('[data-selected-slot-summary]')).toContainText('Full Day Reset');
-
     await calc.locator('[data-name-input]').fill('Jordan Taylor');
     await calc.locator('[data-phone-input]').fill('(780) 710-1503');
+    await calc.locator('[data-date-input]').fill('Friday morning');
     await calc.locator('[data-casl-checkbox]').check();
 
     await calc.locator('[data-submit-btn]').click();
+
     expect(leadPostCalls).toBe(1);
-    await expect(calc.locator('[data-form-error]')).toBeVisible();
-    await expect(calc.locator('[data-form-error]')).toContainText('just booked');
-
-    await cal.locator('[data-cal-day="2026-12-03"]').click();
-    await cal.locator('[data-cal-window="full_day"]').click();
-    await calc.locator('[data-submit-btn]').click();
-
-    expect(leadPostCalls).toBe(2);
     await expect(calc.locator('[data-form-error]')).toBeHidden();
     await expect(calc.locator('[data-form-success]')).toBeVisible();
-    await expect(calc.locator('[data-success-detail]')).toContainText('LU-CAL2026');
+    await expect(calc.locator('[data-success-detail]')).toContainText('LU-CLEAN26');
+    await expect(calc.locator('[data-success-detail]')).toContainText('Friday morning');
     await expect(calc.locator('[data-success-sms]')).toHaveAttribute(
       'href',
       /^sms:\+17807101503\?&body=/,
@@ -295,7 +203,7 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     await expect(page.locator('nav')).toHaveCount(0);
   });
 
-  test('New /pricing, /checklist, B2BPartnerForm, GiftOrderForm, /admin/calendar, and mobile 390x844 overflow checks', async ({
+  test('New /pricing, /checklist, B2BPartnerForm, GiftOrderForm, and mobile 390x844 overflow checks', async ({
     page,
   }) => {
     await page.goto('/pricing');
@@ -368,29 +276,6 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     await giftForm.locator('[data-gift-submit]').click();
     await expect(giftForm.locator('[data-gift-success]')).toBeVisible();
     expect(capturedLeadBodies.at(-1)?.leadType).toBe('gift_certificate');
-
-    const mockSchedule = buildMockCalendarPayload();
-    await page.route('**/api/admin-action', async (route) => {
-      const body = route.request().postDataJSON();
-      if (body.action === 'set_slot') {
-        const target = mockSchedule.days.find((d) => d.date === body.date);
-        if (target && body.window === 'morning') {
-          target.morning.state = body.state;
-        }
-      }
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json; charset=utf-8',
-        body: JSON.stringify({ ok: true, schedule: mockSchedule }),
-      });
-    });
-
-    await page.goto('/admin/calendar');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/i);
-    await page.locator('[data-admin-key-input]').fill('test_admin_key');
-    await page.locator('[data-admin-unlock-btn]').click();
-    await expect(page.locator('[data-admin-board]')).toBeVisible();
-    await expect(page.locator('[data-admin-days-list] article')).toHaveCount(14);
 
     await page.setViewportSize({ width: 390, height: 844 });
     for (const mobileRoute of ['/', '/pricing', '/checklist']) {

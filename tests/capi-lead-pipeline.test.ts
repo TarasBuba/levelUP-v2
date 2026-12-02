@@ -1,15 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   buildCapiEventPayload,
   dispatchMetaCapiEvent,
   normalizePhoneDigits,
   sha256Hex,
 } from '../src/lib/capi';
-import {
-  getCalendarSchedule,
-  resetMemoryCalendarStore,
-  setSlotStateAdmin,
-} from '../src/lib/calendar-store';
 import {
   AUTHORIZED_TELEGRAM_ADMIN_IDS,
   escapeTelegramHtml,
@@ -166,10 +161,6 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
       eventId: 'dedup-evt-1',
     },
   };
-
-  beforeEach(() => {
-    resetMemoryCalendarStore();
-  });
 
   it('escapes HTML entities safely for Telegram parse_mode=HTML', () => {
     expect(escapeTelegramHtml(`<script>alert("x" & 'y')</script>`)).toBe(
@@ -340,29 +331,6 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
       error: 'Add-ons list must be an array.',
     });
 
-    expect(validateLeadPayload({ ...validBase, preferredSlot: 'tomorrow' })).toEqual({
-      valid: false,
-      error: 'Preferred slot must be a valid date and time window.',
-    });
-    expect(
-      validateLeadPayload({
-        ...validBase,
-        preferredSlot: { date: 'bad-date', window: 'morning' },
-      }),
-    ).toEqual({
-      valid: false,
-      error: 'Preferred slot must specify a valid YYYY-MM-DD date and time window.',
-    });
-    expect(
-      validateLeadPayload({
-        ...validBase,
-        preferredSlot: { date: '2026-12-05', window: 'night' },
-      }),
-    ).toEqual({
-      valid: false,
-      error: 'Preferred slot must specify a valid YYYY-MM-DD date and time window.',
-    });
-
     expect(validateLeadPayload({ ...validBase, snapPhotos: 'bad' })).toEqual({
       valid: false,
       error: 'Snap & Lock photos must be provided as an array.',
@@ -404,10 +372,9 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     });
   });
 
-  it('formats Telegram HTML cards for residential (with slots), hourly, B2B partner roles, and gift orders', () => {
+  it('formats Telegram HTML cards for residential, hourly, B2B partner roles, and gift orders', () => {
     const validated = validateLeadPayload({
       ...validBase,
-      preferredSlot: { date: '2026-12-05', window: 'morning' },
       snapPhotos: [{ filename: '', mimeType: 'image/webp', base64Data: 'QUJDRA==' }],
     });
     expect(validated.valid).toBe(true);
@@ -423,26 +390,10 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     const html = formatTelegramLeadMessage('LU-TEST01', validated.data, quote, postal);
     expect(html).toContain('#LU-TEST01');
     expect(html).toContain('&lt;Calacatta&gt; &quot;quartz&quot;');
-    expect(html).toContain('Preferred Slot:</b> 2026-12-05 — Morning');
+    expect(html).toContain('Preferred Timing:</b> 2026-12-05');
     expect(html).toContain('Recurring Savings (15%)');
     expect(html).toContain('Snap &amp; Lock Photos:');
     expect(html).toContain('path=/lp/move-out | src=instagram | cmp=yeg_moveout_nov2026');
-
-    const afternoonHtml = formatTelegramLeadMessage(
-      'LU-AFT',
-      { ...validated.data, preferredSlot: { date: '2026-12-06', window: 'afternoon' } },
-      quote,
-      postal,
-    );
-    expect(afternoonHtml).toContain('Afternoon (1:30 PM – 5:30 PM)');
-
-    const fullDayHtml = formatTelegramLeadMessage(
-      'LU-FULL',
-      { ...validated.data, preferredSlot: { date: '2026-12-07', window: 'full_day' } },
-      quote,
-      postal,
-    );
-    expect(fullDayHtml).toContain('Full Day (8:30 AM – 4:30 PM)');
 
     const minValidated = validateLeadPayload({
       name: 'Sam',
@@ -541,7 +492,7 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     expect(giftMsg).toContain('src=google');
   });
 
-  it('processes lead submissions with slot reservation, conflict rejection, HMAC-signed URL buttons, ledger, sheets, email & CAPI', async () => {
+  it('processes lead submissions with HMAC-signed URL buttons, ledger, sheets, email & CAPI', async () => {
     const invalidRes = await processLeadSubmission({ name: '' }, { TELEGRAM_BOT_TOKEN: 'bot-tok' });
     expect(invalidRes.ok).toBe(false);
     expect(invalidRes.mode).toBe('live');
@@ -575,7 +526,6 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     expect(giftRes.ok).toBe(true);
     expect(giftRes.finalPreTaxCad).toBe(250);
 
-    const openDate = (await getCalendarSchedule()).days[3].date;
     const calls: Array<{ url: string; init?: RequestInit }> = [];
     const liveFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       calls.push({ url: String(url), init });
@@ -585,7 +535,7 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     const signedRes = await processLeadSubmission(
       {
         ...validBase,
-        preferredSlot: { date: openDate, window: 'morning' },
+        preferredDate: 'Friday morning',
         attribution: { landingPath: 'lp/move-out' },
         snapPhotos: [
           {
@@ -617,7 +567,6 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
 
     expect(signedRes.ok).toBe(true);
     expect(signedRes.mode).toBe('live');
-    expect(signedRes.slotReserved).toBe(true);
     expect(signedRes.ledgerSaved).toBe(true);
     expect(signedRes.sheetsDispatched).toBe(true);
     expect(signedRes.confirmationEmailSent).toBe(true);
@@ -635,24 +584,9 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     expect(sentAdminIds).toEqual([...AUTHORIZED_TELEGRAM_ADMIN_IDS]);
 
     const keyboard = JSON.parse(String(msgCalls[0].init?.body)).reply_markup.inline_keyboard;
-    expect(keyboard).toHaveLength(2);
+    expect(keyboard).toHaveLength(1);
     expect(keyboard[0][0].url).toContain('https://levelupcleaning.ca/api/admin-action?token=');
     expect(keyboard[0][1].url).toContain('https://levelupcleaning.ca/api/admin-action?token=');
-    expect(keyboard[1][0].url).toContain('https://levelupcleaning.ca/api/admin-action?token=');
-    expect(keyboard[1][1].url).toContain('https://levelupcleaning.ca/api/admin-action?token=');
-
-    await setSlotStateAdmin(openDate, 'morning', 'booked', 'LU-LOCKED');
-    const conflictRes = await processLeadSubmission(
-      {
-        ...validBase,
-        preferredSlot: { date: openDate, window: 'morning' },
-      },
-      undefined,
-      { fetchImpl: liveFetch as unknown as typeof fetch },
-    );
-    expect(conflictRes.ok).toBe(false);
-    expect(conflictRes.slotReserved).toBe(false);
-    expect(conflictRes.error).toContain('just booked');
 
     let msgAttempt = 0;
     const fallbackCalls: Array<{ url: string; init?: RequestInit }> = [];

@@ -102,44 +102,7 @@ export interface AttributionData {
   eventId?: string;
 }
 
-export type SlotWindow = 'morning' | 'afternoon' | 'full_day';
-
-export type SlotState = 'available' | 'pending' | 'booked';
-
 export type LeadType = 'residential_quote' | 'b2b_partner' | 'gift_certificate';
-
-export interface CalendarSlotInfo {
-  window: 'morning' | 'afternoon';
-  label: string;
-  timeRange: string;
-  state: SlotState;
-  leadId?: string;
-}
-
-export interface CalendarDaySchedule {
-  date: string;
-  dayLabel: string;
-  weekdayShort: string;
-  isWeekend: boolean;
-  morning: CalendarSlotInfo;
-  afternoon: CalendarSlotInfo;
-  availableWindows: number;
-  fullDayAvailable: boolean;
-  statusSummary: 'available' | 'one_left' | 'pending' | 'booked';
-}
-
-export interface CalendarSchedulePayload {
-  timezone: string;
-  generatedAt: string;
-  storageBackend: 'upstash' | 'blob' | 'kv' | 'memory';
-  weeklyOpenSlots: number;
-  days: CalendarDaySchedule[];
-}
-
-export interface PreferredSlotSelection {
-  date: string;
-  window: SlotWindow;
-}
 
 export interface B2BPartnerDetails {
   companyOrRole: 'realtor' | 'property_manager' | 'airbnb_host' | 'developer';
@@ -162,7 +125,6 @@ export interface LeadSubmissionPayload {
   email?: string;
   postalCode: string;
   preferredDate?: string;
-  preferredSlot?: PreferredSlotSelection;
   hasPets?: boolean;
   notes?: string;
   caslSmsConsent: boolean;
@@ -182,7 +144,6 @@ export interface LeadSubmissionResult {
   smsPrefillHref: string;
   telegramDispatched: boolean;
   capiDispatched: boolean;
-  slotReserved?: boolean;
   ledgerSaved?: boolean;
   sheetsDispatched?: boolean;
   confirmationEmailSent?: boolean;

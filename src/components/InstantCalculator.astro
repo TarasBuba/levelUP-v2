@@ -2,7 +2,6 @@
 import type { AddonId, Frequency, ServiceId } from '../types/contracts';
 import strategy from '../data/strategy.json';
 import { buildSmsPrefillHref, calculateQuote } from '../lib/pricing';
-import LiveBookingCalendar from './LiveBookingCalendar.astro';
 
 interface Props {
   defaultService?: ServiceId;
@@ -446,7 +445,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             </span>
             <div>
               <h3 class="font-serif text-lg sm:text-xl font-semibold text-spruce">
-                Pick Open Arrival Window &amp; Reserve ($0 Upfront)
+                Lock In Your Rate ($0 Upfront Deposit)
               </h3>
               <p class="text-xs text-spruce/75">
                 Pay only after your 50-point walkthrough sign-off (or SMS photo-verified report).
@@ -460,13 +459,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
               <input type="text" name="honeypot" tabindex="-1" autocomplete="off" data-honeypot />
             </label>
           </div>
-
-          <LiveBookingCalendar
-            initialMode={initialMode}
-            initialService={defaultService}
-            initialBedrooms={defaultBedrooms}
-            initialHours={4}
-          />
 
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
@@ -501,9 +493,9 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
               />
             </div>
 
-            <div class="sm:col-span-2">
+            <div>
               <label for="calc-email" class="block text-xs font-semibold text-spruce mb-1.5">
-                Email <span class="font-normal text-spruce/70">(Optional — for itemized confirmation &amp; receipt)</span>
+                Email <span class="font-normal text-spruce/70">(Optional — for receipt)</span>
               </label>
               <input
                 id="calc-email"
@@ -512,6 +504,20 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                 autocomplete="email"
                 placeholder="you@example.ca"
                 data-email-input
+                class="w-full min-h-[46px] rounded-xl border border-mist/45 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
+              />
+            </div>
+
+            <div>
+              <label for="calc-preferred-date" class="block text-xs font-semibold text-spruce mb-1.5">
+                Preferred Date or Timing <span class="font-normal text-spruce/70">(Optional)</span>
+              </label>
+              <input
+                id="calc-preferred-date"
+                name="preferredDate"
+                type="text"
+                placeholder="e.g. Friday morning, Dec 28, or Flexible"
+                data-date-input
                 class="w-full min-h-[46px] rounded-xl border border-mist/45 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
               />
             </div>
@@ -675,12 +681,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             >
               ✓ Includes $135 Appliance Bundle FREE (Inside Oven, Fridge &amp; Cabinets)
             </div>
-
-            <div
-              data-quote-slot-pill
-              hidden
-              class="rounded-2xl border border-brass/50 bg-brass/18 px-4 py-2.5 text-xs font-semibold text-linen"
-            ></div>
           </div>
 
           <div class="space-y-2.5 border-y border-linen/15 py-4 text-xs sm:text-sm">
@@ -761,10 +761,8 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     Frequency,
     LeadSubmissionPayload,
     LeadSubmissionResult,
-    PreferredSlotSelection,
     QuoteInput,
     ServiceId,
-    SlotWindow,
     SnapPhotoAttachment,
   } from '../types/contracts';
   import { lookupPostalCode } from '../lib/postal';
@@ -857,8 +855,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     let hours = 4;
     let cleaners = 1;
     let postalCode = '';
-    let selectedSlot: PreferredSlotSelection | null = null;
-    let selectedSlotLabel = '';
     let userAddons = new Set<AddonId>(
       JSON.parse(root.dataset.defaultAddons || '[]') as AddonId[],
     );
@@ -875,6 +871,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     const nameInput = root.querySelector<HTMLInputElement>('[data-name-input]');
     const phoneInput = root.querySelector<HTMLInputElement>('[data-phone-input]');
     const emailInput = root.querySelector<HTMLInputElement>('[data-email-input]');
+    const dateInput = root.querySelector<HTMLInputElement>('[data-date-input]');
     const petsInput = root.querySelector<HTMLInputElement>('[data-pets-input]');
     const notesInput = root.querySelector<HTMLTextAreaElement>('[data-notes-input]');
     const honeypotInput = root.querySelector<HTMLInputElement>('[data-honeypot]');
@@ -894,7 +891,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     const promoBadgeEl = root.querySelector<HTMLElement>('[data-quote-promo-badge]');
     const savingsPillEl = root.querySelector<HTMLElement>('[data-quote-savings-pill]');
     const freeBundleEl = root.querySelector<HTMLElement>('[data-quote-free-bundle]');
-    const slotPillEl = root.querySelector<HTMLElement>('[data-quote-slot-pill]');
     const serviceLabelEl = root.querySelector<HTMLElement>('[data-line-service-label]');
     const basePriceEl = root.querySelector<HTMLElement>('[data-line-base-price]');
     const rowBaths = root.querySelector<HTMLElement>('[data-row-baths]');
@@ -924,15 +920,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         postalCode,
         promoQuery: initialPromo,
       };
-    }
-
-    function emitQuoteScope() {
-      root.dispatchEvent(
-        new CustomEvent('levelup:quote-scope', {
-          bubbles: true,
-          detail: { mode, service: mode === 'hourly' ? 'hourly' : service, bedrooms, hours },
-        }),
-      );
     }
 
     function syncControlStates() {
@@ -1045,8 +1032,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
           pill.classList.toggle('text-spruce/85', !lockedFree);
         }
       });
-
-      emitQuoteScope();
     }
 
     function updateSummaryUI() {
@@ -1070,11 +1055,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
 
       if (freeBundleEl) {
         freeBundleEl.hidden = quote.includedFreeSavingsCad <= 0;
-      }
-
-      if (slotPillEl) {
-        slotPillEl.hidden = !selectedSlotLabel;
-        slotPillEl.textContent = selectedSlotLabel ? `Slot Held: ${selectedSlotLabel}` : '';
       }
 
       if (serviceLabelEl) {
@@ -1157,16 +1137,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         postalBadge.textContent = res.message;
       }
     }
-
-    root.addEventListener('levelup:slot-change', ((
-      ev: CustomEvent<{ date?: string | null; window?: SlotWindow | null; label?: string }>,
-    ) => {
-      const date = ev.detail?.date;
-      const win = ev.detail?.window;
-      selectedSlot = date && win ? { date, window: win } : null;
-      selectedSlotLabel = ev.detail?.label || '';
-      updateSummaryUI();
-    }) as EventListener);
 
     window.addEventListener('levelup:hero-postal', ((
       ev: CustomEvent<{ postalCode?: string }>,
@@ -1371,6 +1341,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         eventId: generateEventId(),
       };
 
+      const preferredDateVal = (dateInput?.value || '').trim();
       const quoteInput = buildCurrentQuoteInput();
       const payload: LeadSubmissionPayload = {
         leadType: 'residential_quote',
@@ -1378,9 +1349,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         phone: phoneVal,
         ...(emailVal ? { email: emailVal } : {}),
         postalCode: currentPostal.toUpperCase(),
-        ...(selectedSlot
-          ? { preferredSlot: selectedSlot, preferredDate: selectedSlot.date }
-          : {}),
+        ...(preferredDateVal ? { preferredDate: preferredDateVal } : {}),
         hasPets: Boolean(petsInput?.checked),
         ...(notesInput?.value.trim() ? { notes: notesInput.value.trim() } : {}),
         caslSmsConsent: true,
@@ -1405,19 +1374,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         const contentType = res.headers.get('content-type') || '';
         if (contentType.includes('application/json')) {
           const result = (await res.json()) as LeadSubmissionResult;
-          if (res.status === 409) {
-            selectedSlot = null;
-            selectedSlotLabel = '';
-            root.dispatchEvent(new CustomEvent('levelup:calendar-refresh', { bubbles: true }));
-            updateSummaryUI();
-            showError(
-              result.error ||
-                'That arrival window was just booked. We refreshed the live calendar above — please pick another open slot.',
-            );
-            errorBox?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            return;
-          }
-
           if (!res.ok || !result.ok) {
             showError(
               result.error || 'Could not submit your request right now. Please tap 1-Tap Pre-Filled SMS below.',
@@ -1434,13 +1390,10 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             postalCode: currentPostal.toUpperCase(),
           });
 
-          const slotText = selectedSlotLabel ? ` Requested window: ${selectedSlotLabel}.` : '';
-          if (selectedSlot) {
-            root.dispatchEvent(new CustomEvent('levelup:calendar-refresh', { bubbles: true }));
-          }
+          const timingText = preferredDateVal ? ` Preferred timing: ${preferredDateVal}.` : '';
 
           if (successDetail) {
-            successDetail.textContent = `Reference #${result.leadId} for ${result.areaName}: $${result.finalPreTaxCad} CAD pre-tax (+ 5% AB GST where applicable).${slotText} $0 due today — our Edmonton team will text ${phoneVal} shortly to confirm.`;
+            successDetail.textContent = `Reference #${result.leadId} for ${result.areaName}: $${result.finalPreTaxCad} CAD pre-tax (+ 5% AB GST where applicable).${timingText} $0 due today — our Edmonton team will text ${phoneVal} shortly to confirm.`;
           }
           if (successSms && result.smsPrefillHref) {
             successSms.href = result.smsPrefillHref;

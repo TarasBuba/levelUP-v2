@@ -1,14 +1,4 @@
-import {
-  constantTimeEqual,
-  verifySignedAdminToken,
-} from '../../src/lib/admin-signing';
-import {
-  AFTERNOON_TIME_RANGE,
-  type CalendarStoreEnv,
-  getCalendarSchedule,
-  MORNING_TIME_RANGE,
-  setSlotStateAdmin,
-} from '../../src/lib/calendar-store';
+import { verifySignedAdminToken } from '../../src/lib/admin-signing';
 import {
   buildCapiEventPayload,
   type CapiEnv,
@@ -18,12 +8,10 @@ import {
   AUTHORIZED_TELEGRAM_ADMIN_IDS,
   escapeTelegramHtml,
 } from '../../src/lib/lead-pipeline';
-import type { SlotState, SlotWindow } from '../../src/types/contracts';
 
-export interface AdminActionEnv extends CapiEnv, CalendarStoreEnv {
+export interface AdminActionEnv extends CapiEnv {
   TELEGRAM_WEBHOOK_SECRET?: string;
   ADMIN_ACTION_SECRET?: string;
-  ADMIN_DASHBOARD_SECRET?: string;
   TELEGRAM_BOT_TOKEN?: string;
 }
 
@@ -37,23 +25,9 @@ export interface AdminActionContext {
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': 'https://levelupcleaning.ca',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Secret',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
 };
-
-const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
-function jsonResponse(payload: Record<string, unknown>, status: number): Response {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Robots-Tag': 'noindex, nofollow',
-      ...CORS_HEADERS,
-    },
-  });
-}
 
 function htmlStatusPage(
   status: number,
@@ -73,7 +47,7 @@ function htmlStatusPage(
     .join('');
 
   const primaryButtonHtml = primaryAction
-    ? `<a href="${escapeTelegramHtml(primaryAction.href)}" style="display:inline-block;margin-top:18px;padding:12px 20px;border-radius:999px;background:#2E6B57;color:#FAF8F4;text-decoration:none;font-weight:600;font-size:14px;">${escapeTelegramHtml(primaryAction.label)}</a>`
+    ? `<div><a href="${escapeTelegramHtml(primaryAction.href)}" style="display:inline-block;margin-top:18px;padding:12px 20px;border-radius:999px;background:#2E6B57;color:#FAF8F4;text-decoration:none;font-weight:600;font-size:14px;">${escapeTelegramHtml(primaryAction.label)}</a></div>`
     : '';
 
   const html = `<!doctype html>
@@ -90,10 +64,7 @@ function htmlStatusPage(
     <h1 style="margin:14px 0 8px;font-size:24px;line-height:1.2;color:#172A22;">${escapeTelegramHtml(title)}</h1>
     <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#46544E;">${escapeTelegramHtml(summary)}</p>
     ${rowsHtml ? `<table style="width:100%;border-collapse:collapse;border-top:1px solid #ECE7DF;border-bottom:1px solid #ECE7DF;">${rowsHtml}</table>` : ''}
-    <div>
-      ${primaryButtonHtml}
-      <a href="/admin/calendar" style="display:inline-block;margin-top:18px;margin-left:${primaryAction ? '10px' : '0'};padding:12px 18px;border-radius:999px;border:1px solid #D1CBC0;color:#172A22;text-decoration:none;font-weight:600;font-size:14px;">Open Admin Calendar</a>
-    </div>
+    ${primaryButtonHtml}
   </main>
 </body>
 </html>`;
@@ -106,16 +77,6 @@ function htmlStatusPage(
       'X-Robots-Tag': 'noindex, nofollow',
     },
   });
-}
-
-function formatWindowText(windowChoice: SlotWindow): string {
-  if (windowChoice === 'morning') {
-    return `Morning (${MORNING_TIME_RANGE})`;
-  }
-  if (windowChoice === 'afternoon') {
-    return `Afternoon (${AFTERNOON_TIME_RANGE})`;
-  }
-  return 'Full Day (8:30 AM – 4:30 PM)';
 }
 
 async function notifyTelegramAdmins(
@@ -156,7 +117,6 @@ export async function onRequestGet(context: AdminActionContext): Promise<Respons
   const signingSecret =
     context.env?.TELEGRAM_WEBHOOK_SECRET?.trim() ||
     context.env?.ADMIN_ACTION_SECRET?.trim() ||
-    context.env?.ADMIN_DASHBOARD_SECRET?.trim() ||
     '';
 
   if (!signingSecret) {
@@ -164,7 +124,7 @@ export async function onRequestGet(context: AdminActionContext): Promise<Respons
       503,
       'Configuration Needed',
       'Admin Action Secret Missing',
-      'Configure TELEGRAM_WEBHOOK_SECRET or ADMIN_DASHBOARD_SECRET in your deployment environment.',
+      'Configure TELEGRAM_WEBHOOK_SECRET or ADMIN_ACTION_SECRET in your deployment environment.',
       [],
     );
   }
@@ -196,106 +156,11 @@ export async function onRequestGet(context: AdminActionContext): Promise<Respons
   const fetcher = context.fetchImpl ?? globalThis.fetch;
   const botToken = context.env?.TELEGRAM_BOT_TOKEN?.trim() ?? '';
 
-  if (payload.action === 'confirm_slot') {
-    if (!payload.date || !payload.window) {
-      return htmlStatusPage(
-        400,
-        'Invalid Slot',
-        'Missing Slot Date or Window',
-        'This action token does not specify a calendar date and window.',
-        [{ label: 'Lead ID', value: `#${payload.leadId}` }],
-      );
-    }
-
-    const updated = await setSlotStateAdmin(
-      payload.date,
-      payload.window,
-      'booked',
-      payload.leadId,
-      context.env,
-      { fetchImpl: fetcher },
-    );
-
-    if (!updated.ok) {
-      return htmlStatusPage(
-        400,
-        'Update Failed',
-        'Could Not Lock Requested Slot',
-        'Check the date format or update manually from the Admin Calendar.',
-        [{ label: 'Lead ID', value: `#${payload.leadId}` }],
-      );
-    }
-
-    await notifyTelegramAdmins(
-      botToken,
-      `✅ <b>Slot Confirmed &amp; Locked</b> — <code>#${escapeTelegramHtml(payload.leadId)}</code>\n🗓 ${escapeTelegramHtml(payload.date)} • ${escapeTelegramHtml(formatWindowText(payload.window))}\n📊 Open slots next 7 days: <b>${updated.schedule.weeklyOpenSlots}</b>`,
-      fetcher,
-    );
-
-    const smsDigits = payload.phone ? payload.phone.replace(/[^\d+]/g, '') : '';
-    const smsHref = smsDigits
-      ? `sms:${smsDigits}?&body=${encodeURIComponent(`Hi ${payload.name || 'there'}! Your LevelUp Cleaning Edmonton appointment on ${payload.date} (${formatWindowText(payload.window)}) is officially confirmed. Reference #${payload.leadId}.`)}`
-      : undefined;
-
-    return htmlStatusPage(
-      200,
-      'Slot Confirmed',
-      'Appointment Window Locked',
-      'The live Edmonton booking calendar has been updated to Booked.',
-      [
-        { label: 'Lead Reference', value: `#${payload.leadId}` },
-        { label: 'Date', value: payload.date },
-        { label: 'Window', value: formatWindowText(payload.window) },
-        { label: 'Open Slots (Next 7 Days)', value: String(updated.schedule.weeklyOpenSlots) },
-      ],
-      smsHref ? { label: 'Send Client Confirmation SMS', href: smsHref } : undefined,
-    );
-  }
-
-  if (payload.action === 'release_slot') {
-    if (!payload.date || !payload.window) {
-      return htmlStatusPage(
-        400,
-        'Invalid Slot',
-        'Missing Slot Date or Window',
-        'This release link does not include a calendar slot.',
-        [{ label: 'Lead ID', value: `#${payload.leadId}` }],
-      );
-    }
-
-    const updated = await setSlotStateAdmin(
-      payload.date,
-      payload.window,
-      'available',
-      undefined,
-      context.env,
-      { fetchImpl: fetcher },
-    );
-
-    await notifyTelegramAdmins(
-      botToken,
-      `🔓 <b>Slot Released to Available</b> — <code>#${escapeTelegramHtml(payload.leadId)}</code>\n🗓 ${escapeTelegramHtml(payload.date)} • ${escapeTelegramHtml(formatWindowText(payload.window))}\n📊 Open slots next 7 days: <b>${updated.schedule.weeklyOpenSlots}</b>`,
-      fetcher,
-    );
-
-    return htmlStatusPage(
-      200,
-      'Slot Released',
-      'Appointment Window Re-Opened',
-      'The live Edmonton calendar window is available again for new bookings.',
-      [
-        { label: 'Lead Reference', value: `#${payload.leadId}` },
-        { label: 'Date', value: payload.date },
-        { label: 'Window', value: formatWindowText(payload.window) },
-        { label: 'Open Slots (Next 7 Days)', value: String(updated.schedule.weeklyOpenSlots) },
-      ],
-    );
-  }
-
   if (payload.action === 'confirm_price') {
-    const amount = typeof payload.amountCad === 'number' && Number.isFinite(payload.amountCad)
-      ? Math.round(payload.amountCad)
-      : 0;
+    const amount =
+      typeof payload.amountCad === 'number' && Number.isFinite(payload.amountCad)
+        ? Math.round(payload.amountCad)
+        : 0;
     const smsDigits = payload.phone ? payload.phone.replace(/[^\d+]/g, '') : '+17807101503';
     const smsBody = `Hi ${payload.name || 'there'}! Thanks for sending your details to LevelUp Cleaning Edmonton. Your locked pre-tax price is $${amount} CAD (+ 5% AB GST where applicable) for reference #${payload.leadId}. Reply YES to finalize.`;
     const smsHref = `sms:${smsDigits}?&body=${encodeURIComponent(smsBody)}`;
@@ -359,88 +224,4 @@ export async function onRequestGet(context: AdminActionContext): Promise<Respons
       { label: 'Meta CAPI Sync', value: capiResult.dispatched ? 'Sent' : 'Skipped' },
     ],
   );
-}
-
-export async function onRequestPost(context: AdminActionContext): Promise<Response> {
-  const configuredSecret =
-    context.env?.ADMIN_DASHBOARD_SECRET?.trim() ||
-    context.env?.TELEGRAM_WEBHOOK_SECRET?.trim() ||
-    '';
-
-  if (!configuredSecret) {
-    return jsonResponse(
-      { ok: false, error: 'Unauthorized: admin dashboard secret is not configured.' },
-      401,
-    );
-  }
-
-  const providedSecret = context.request.headers.get('X-Admin-Secret') ?? '';
-  if (!providedSecret) {
-    return jsonResponse(
-      { ok: false, error: 'Unauthorized: missing X-Admin-Secret header.' },
-      401,
-    );
-  }
-
-  const secretMatches = await constantTimeEqual(providedSecret, configuredSecret);
-  if (!secretMatches) {
-    return jsonResponse({ ok: false, error: 'Forbidden: invalid admin secret.' }, 403);
-  }
-
-  let body: Record<string, unknown>;
-  try {
-    const raw = await context.request.json();
-    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-      return jsonResponse({ ok: false, error: 'Request body must be a JSON object.' }, 400);
-    }
-    body = raw as Record<string, unknown>;
-  } catch {
-    return jsonResponse({ ok: false, error: 'Malformed JSON body.' }, 400);
-  }
-
-  const action = body.action;
-  if (action === 'list') {
-    const schedule = await getCalendarSchedule(context.env, {
-      fetchImpl: context.fetchImpl,
-    });
-    return jsonResponse({ ok: true, schedule }, 200);
-  }
-
-  if (action === 'set_slot') {
-    const date = typeof body.date === 'string' ? body.date.trim() : '';
-    const windowChoice = body.window;
-    const state = body.state;
-    const leadId =
-      typeof body.leadId === 'string' && body.leadId.trim().length > 0
-        ? body.leadId.trim().slice(0, 64)
-        : undefined;
-
-    if (
-      !DATE_KEY_PATTERN.test(date) ||
-      (windowChoice !== 'morning' && windowChoice !== 'afternoon' && windowChoice !== 'full_day') ||
-      (state !== 'available' && state !== 'pending' && state !== 'booked')
-    ) {
-      return jsonResponse(
-        { ok: false, error: 'Invalid slot parameters. Provide date, window, and state.' },
-        400,
-      );
-    }
-
-    const updated = await setSlotStateAdmin(
-      date,
-      windowChoice as SlotWindow,
-      state as SlotState,
-      leadId,
-      context.env,
-      { fetchImpl: context.fetchImpl },
-    );
-
-    if (!updated.ok) {
-      return jsonResponse({ ok: false, error: 'Failed to update slot state.' }, 400);
-    }
-
-    return jsonResponse({ ok: true, schedule: updated.schedule }, 200);
-  }
-
-  return jsonResponse({ ok: false, error: 'Unsupported admin action.' }, 400);
 }

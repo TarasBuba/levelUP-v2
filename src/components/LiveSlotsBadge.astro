@@ -80,11 +80,5 @@ const { compact = false } = Astro.props;
     }
   }
 
-  window.addEventListener('levelup:slots-sync', ((ev: CustomEvent<{ weeklyOpenSlots?: number }>) => {
-    if (typeof ev.detail?.weeklyOpenSlots === 'number') {
-      applySlotsToBadges(ev.detail.weeklyOpenSlots);
-    }
-  }) as EventListener);
-
   refreshLiveSlots();
 </script>
