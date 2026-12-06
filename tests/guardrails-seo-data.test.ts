@@ -71,17 +71,18 @@ describe('guardrails.ts — Zero-tolerance forbidden claims & surface-safety rul
 });
 
 describe('seo.ts, llms.txt, sitemap.xml, zero-comment policy, and JSON data integrity', () => {
-  it('maintains 18 indexable routes and 3 noindex routes with normalized canonical URLs', () => {
+  it('maintains 18 indexable routes and 4 noindex routes with normalized canonical URLs', () => {
     expect(SITE_ORIGIN).toBe('https://levelupcleaning.ca');
     expect(INDEXABLE_ROUTES).toHaveLength(18);
     expect(INDEXABLE_ROUTES).toContain('/pricing');
     expect(INDEXABLE_ROUTES).toContain('/checklist');
     expect(NOINDEX_FUNNEL_ROUTES).toEqual(['/lp/move-out', '/lp/deep-reset', '/lp/pet-safe']);
-    expect(NOINDEX_ROUTES).toHaveLength(3);
+    expect(NOINDEX_ROUTES).toHaveLength(4);
     expect(NOINDEX_ROUTES).toEqual([
       '/lp/move-out',
       '/lp/deep-reset',
       '/lp/pet-safe',
+      '/design-lab',
     ]);
 
     for (const blocked of NOINDEX_ROUTES) {

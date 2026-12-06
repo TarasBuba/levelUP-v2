@@ -292,4 +292,33 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     await expect(stickyBar).toBeVisible();
     await expect(stickyBar.locator('[data-sticky-sms]')).toBeVisible();
   });
+
+  test('Pre-Design Lab (/design-lab): noindex, 3 visual prototype switcher, live CAD quote sync, and 390px mobile fit', async ({
+    page,
+  }) => {
+    await page.goto('/design-lab');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/i);
+
+    await expect(page.locator('[data-proto-panel="tactile"]')).toBeVisible();
+    await expect(page.locator('[data-proto-panel="editorial"]')).toBeHidden();
+    await expect(page.locator('[data-proto-panel="concierge"]')).toBeHidden();
+
+    await page.locator('[data-proto-panel="tactile"] [data-pick-bed="3"]').click();
+    await expect(page.locator('[data-proto-panel="tactile"] [data-out-total]')).toHaveText('$370');
+
+    await page.locator('[data-proto-tab="editorial"]').click();
+    await expect(page.locator('[data-proto-panel="editorial"]')).toBeVisible();
+    await expect(page.locator('[data-proto-panel="editorial"] [data-out-total]')).toHaveText('$370');
+
+    await page.locator('[data-proto-tab="concierge"]').click();
+    await expect(page.locator('[data-proto-panel="concierge"]')).toBeVisible();
+    await expect(page.locator('[data-proto-panel="concierge"] [data-out-total]')).toHaveText('$370');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflowCheck = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflowCheck.scrollWidth).toBeLessThanOrEqual(overflowCheck.innerWidth);
+  });
 });

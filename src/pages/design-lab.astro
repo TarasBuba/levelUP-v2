@@ -1,0 +1,972 @@
+---
+import SeoHead from '../components/SeoHead.astro';
+import '../styles/global.css';
+import type { PageSeoConfig } from '../types/contracts';
+import mediaManifest from '../data/media_manifest.json';
+import { calculateQuote } from '../lib/pricing';
+import { lookupPostalCode } from '../lib/postal';
+
+const seoConfig: PageSeoConfig = {
+  title: 'LevelUp Cleaning — Pre-Design Visual Lab',
+  description:
+    'Interactive side-by-side comparison of 3 Anti-Slop design directions for LevelUp Cleaning Edmonton before production rollout.',
+  canonicalPath: '/design-lab',
+  noindex: true,
+};
+
+const heroKitchen = mediaManifest.photos.hero_kitchen.variants['1024'].webp.path;
+const winterEntry = mediaManifest.photos.winter_entryway.variants['1024'].webp.path;
+const moveoutCondo = mediaManifest.photos.moveout_condo.variants['1024'].webp.path;
+
+const defaultQuote = calculateQuote({
+  mode: 'flat_rate',
+  service: 'move_out',
+  bedrooms: 2,
+  bathrooms: 2,
+  frequency: 'one_time',
+  addons: [],
+  postalCode: 'T6W',
+});
+
+const defaultPostal = lookupPostalCode('T6W');
+
+const services = [
+  { id: 'move_out', label: 'Move-Out / Move-In', sub: 'Oven + Fridge + Cabinets FREE', from: '$235' },
+  { id: 'deep_clean', label: '50-Point Deep Reset', sub: 'Baseboards, Salt & Scale', from: '$210' },
+  { id: 'regular', label: 'Recurring Eco Clean', sub: 'Weekly 15% / Bi-Weekly 10% Off', from: '$130' },
+  { id: 'airbnb', label: 'Airbnb 5-Star Turnover', sub: '11am–3pm SMS Ready Photos', from: '$120' },
+] as const;
+
+const fsaPresets = [
+  { code: 'T6W', label: 'T6W · Windermere ($0)' },
+  { code: 'T5K', label: 'T5K · Oliver ($0)' },
+  { code: 'T8N', label: 'T8N · St. Albert ($0)' },
+  { code: 'T7X', label: 'T7X · Spruce Grove (+$15)' },
+] as const;
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <SeoHead config={seoConfig} />
+  </head>
+  <body class="min-h-screen bg-[#EFEAE0] text-spruce antialiased">
+    <div
+      data-design-lab-bar
+      class="sticky top-0 z-50 border-b border-[#D5CEC0] bg-[#FFFDF9]/95 backdrop-blur-md"
+    >
+      <div class="mx-auto max-w-7xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Pre-design direction switcher">
+          <button
+            type="button"
+            role="tab"
+            data-proto-tab="editorial"
+            aria-selected="false"
+            class="min-h-[44px] rounded-[4px] border border-[#D5CEC0] bg-[#FAF7F2] px-3 py-2 text-xs font-semibold text-spruce transition hover:border-spruce cursor-pointer"
+          >
+            01 · Architectural Editorial
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-proto-tab="tactile"
+            aria-selected="true"
+            class="min-h-[44px] rounded-[8px] border-2 border-eucalyptus bg-[#EBF3EE] px-3.5 py-2 text-xs font-bold text-spruce transition cursor-pointer"
+          >
+            02 · Light Tactile + Paper Invoice ★ Recommended
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-proto-tab="concierge"
+            aria-selected="false"
+            class="min-h-[44px] rounded-[8px] border border-[#D5CEC0] bg-[#FAF7F2] px-3 py-2 text-xs font-semibold text-spruce transition hover:border-spruce cursor-pointer"
+          >
+            03 · Concierge Split-Hero
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="hidden md:inline-flex items-center rounded-[8px] border border-[#D5CEC0] bg-[#FAF7F2] p-0.5">
+            <button
+              type="button"
+              data-viewport-btn="full"
+              aria-pressed="true"
+              class="min-h-[38px] rounded-[6px] bg-spruce px-2.5 text-[11px] font-semibold text-linen cursor-pointer"
+            >
+              Desktop 100%
+            </button>
+            <button
+              type="button"
+              data-viewport-btn="mobile"
+              aria-pressed="false"
+              class="min-h-[38px] rounded-[6px] px-2.5 text-[11px] font-semibold text-spruce hover:bg-card cursor-pointer"
+            >
+              Mobile 390px
+            </button>
+          </div>
+          <a
+            href="/"
+            class="inline-flex min-h-[44px] items-center rounded-[8px] border border-[#D5CEC0] bg-[#FAF7F2] px-3 text-xs font-semibold text-spruce hover:border-eucalyptus"
+          >
+            ← Live Site
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <main data-lab-stage class="w-full transition-all duration-200 bg-linen">
+      <section data-proto-panel="editorial" hidden class="bg-[#FAF7F2] text-spruce">
+        <header class="border-b border-[#D5CEC0]">
+          <div class="mx-auto max-w-7xl px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+            <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-spruce/75">
+              EST. 2024 — EDMONTON, AB
+            </span>
+            <span class="font-serif text-xl sm:text-2xl tracking-[0.12em] uppercase text-spruce">
+              LEVELUP
+            </span>
+            <a
+              href="tel:+17807101503"
+              class="font-mono text-xs underline decoration-spruce/40 underline-offset-4 hover:text-eucalyptus"
+            >
+              780.710.1503
+            </a>
+          </div>
+        </header>
+
+        <div class="mx-auto max-w-7xl px-4 sm:px-8 py-10 sm:py-16">
+          <div class="grid gap-10 lg:grid-cols-12 lg:items-end border-b border-[#D5CEC0] pb-12">
+            <div class="lg:col-span-7 space-y-6">
+              <p class="font-mono text-xs uppercase tracking-[0.2em] text-eucalyptus">
+                01 / QUIET-LUXURY RESIDENTIAL &amp; MOVE-OUT STANDARD
+              </p>
+              <h1 class="font-serif text-4xl sm:text-6xl font-normal leading-[1.03] tracking-tight text-spruce">
+                Quiet clarity for
+                <span class="italic text-eucalyptus">Edmonton homes</span>
+                ready for handover.
+              </h1>
+              <p class="max-w-xl text-base leading-relaxed text-spruce/80">
+                Architectural top-to-bottom cleaning calibrated for Alberta tenancy inspections, quartz kitchens, and winter salt entryways. Botanical formulas, zero bleach, zero deposit until sign-off.
+              </p>
+
+              <div class="max-w-md pt-2">
+                <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-spruce/70 mb-2">
+                  Postal FSA Check (Travel Zone)
+                </label>
+                <div class="flex items-stretch border-b-2 border-spruce pb-1.5 gap-3">
+                  <input
+                    type="text"
+                    maxlength="7"
+                    value="T6W"
+                    data-shared-fsa
+                    aria-label="Edmonton Postal FSA"
+                    class="w-28 bg-transparent font-mono text-lg font-bold uppercase tracking-wider text-spruce focus:outline-none"
+                  />
+                  <span data-out-postal class="flex-1 self-center font-mono text-xs text-eucalyptus">
+                    {defaultPostal.areaName.split(',')[0]} — $0 Travel
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5">
+              <figure class="border border-[#D5CEC0] bg-[#FFFDF9] p-3 rounded-[2px]">
+                <img
+                  src={heroKitchen}
+                  alt="Spotless modern Edmonton kitchen prepared for move-out inspection"
+                  width="1024"
+                  height="640"
+                  class="w-full h-64 sm:h-80 object-cover rounded-[1px]"
+                />
+                <figcaption class="mt-3 flex items-center justify-between border-t border-[#DFD8CB] pt-2.5 font-mono text-[11px] text-spruce/75">
+                  <span>FIG. 01 — BOTANICAL QUARTZ RESET</span>
+                  <span>WINDERMERE / T6W</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#D5CEC0] border-b border-[#D5CEC0]">
+            <div class="py-5 sm:pr-6">
+              <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-spruce/65">01 · DEPOSIT POLICY</p>
+              <p class="mt-1 font-serif text-2xl text-spruce">$0.00 CAD Today</p>
+              <p class="mt-1 text-xs text-spruce/75">Settle via Interac e-Transfer only after 50-point walkthrough.</p>
+            </div>
+            <div class="py-5 sm:px-6">
+              <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-spruce/65">02 · MOVE-OUT VALUE</p>
+              <p class="mt-1 font-serif text-2xl text-spruce">$135 Appliances Free</p>
+              <p class="mt-1 text-xs text-spruce/75">Inside oven, inside fridge, and inside cabinets included automatically.</p>
+            </div>
+            <div class="py-5 sm:pl-6">
+              <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-spruce/65">03 · VETTED TEAM</p>
+              <p class="mt-1 font-serif text-2xl text-spruce">City Licensed Crew</p>
+              <p class="mt-1 text-xs text-spruce/75">Background-checked Edmonton specialists; English &amp; Ukrainian.</p>
+            </div>
+          </div>
+
+          <div class="pt-12 grid gap-10 lg:grid-cols-12 lg:items-start">
+            <div class="lg:col-span-7 space-y-6">
+              <div>
+                <p class="font-mono text-xs uppercase tracking-[0.18em] text-spruce/65">SPECIFICATION LEDGER</p>
+                <h2 class="mt-1 font-serif text-2xl sm:text-3xl text-spruce">Configure Your Property</h2>
+              </div>
+
+              <div class="grid sm:grid-cols-2 border-t border-l border-[#D5CEC0]">
+                {services.map((svc) => (
+                  <button
+                    type="button"
+                    data-pick-service={svc.id}
+                    class="min-h-[68px] border-r border-b border-[#D5CEC0] bg-[#FFFDF9] p-4 text-left transition hover:bg-[#F3EFE6] cursor-pointer"
+                  >
+                    <div class="flex items-baseline justify-between gap-2">
+                      <span class="font-serif text-base font-semibold text-spruce">{svc.label}</span>
+                      <span class="font-mono tabular-nums text-xs text-eucalyptus">from {svc.from}</span>
+                    </div>
+                    <p class="mt-1 text-xs text-spruce/70">{svc.sub}</p>
+                  </button>
+                ))}
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-6 border-t border-[#D5CEC0] pt-5">
+                <div>
+                  <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-spruce/70 mb-2">Bedrooms</p>
+                  <div class="grid grid-cols-5 border border-[#D5CEC0] divide-x divide-[#D5CEC0] bg-[#FFFDF9]">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        type="button"
+                        data-pick-bed={String(n)}
+                        class="min-h-[44px] font-mono tabular-nums text-sm font-semibold text-spruce transition cursor-pointer"
+                      >
+                        {String(n).padStart(2, '0')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-spruce/70 mb-2">Bathrooms</p>
+                  <div class="grid grid-cols-4 border border-[#D5CEC0] divide-x divide-[#D5CEC0] bg-[#FFFDF9]">
+                    {[1, 2, 3, 4].map((n) => (
+                      <button
+                        type="button"
+                        data-pick-bath={String(n)}
+                        class="min-h-[44px] font-mono tabular-nums text-sm font-semibold text-spruce transition cursor-pointer"
+                      >
+                        {String(n).padStart(2, '0')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 border border-spruce bg-[#FFFDF9] p-6 sm:p-8 rounded-[2px]">
+              <div class="flex items-baseline justify-between border-b border-[#D5CEC0] pb-4">
+                <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-spruce/70">
+                  ESTIMATE SHEET NO. YEG-01
+                </span>
+                <span data-out-badge class="font-mono text-[11px] uppercase tracking-wider text-eucalyptus">
+                  $135 BUNDLE FREE
+                </span>
+              </div>
+
+              <div class="py-6 border-b border-[#D5CEC0]">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span data-out-total class="font-mono tabular-nums text-5xl font-semibold tracking-tight text-spruce">
+                    ${defaultQuote.finalPreTaxCad}
+                  </span>
+                  <span class="font-mono text-xs uppercase tracking-wider text-spruce/75">
+                    CAD PRE-TAX
+                  </span>
+                </div>
+                <p data-out-gst class="mt-2 font-mono text-xs text-spruce/75">
+                  + 5% AB GST where applicable (est. ${defaultQuote.estimatedGstCad.toFixed(2)})
+                </p>
+              </div>
+
+              <dl class="py-5 space-y-2.5 font-mono text-xs border-b border-[#D5CEC0]">
+                <div class="flex justify-between">
+                  <dt data-out-scope class="text-spruce/80">Move-Out · 2 Bed / 2 Bath</dt>
+                  <dd data-out-base class="tabular-nums font-semibold">${defaultQuote.basePriceCad}</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-spruce/80">Extra Bathrooms (+$25/ea)</dt>
+                  <dd data-out-baths class="tabular-nums font-semibold">+${defaultQuote.extraBathroomFeeCad}</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-spruce/80">Edmonton Travel Zone</dt>
+                  <dd data-out-travel class="tabular-nums font-semibold">$0 Travel</dd>
+                </div>
+                <div class="flex justify-between text-eucalyptus">
+                  <dt>First-Clean Savings</dt>
+                  <dd data-out-promo class="tabular-nums font-semibold">−${defaultQuote.promo.discountCad}</dd>
+                </div>
+              </dl>
+
+              <div class="pt-5 space-y-3">
+                <a
+                  href="/#quote-calculator"
+                  class="flex min-h-[48px] w-full items-center justify-center bg-spruce text-linen font-mono text-xs uppercase tracking-[0.16em] hover:bg-eucalyptus transition"
+                >
+                  Reserve With $0 Deposit →
+                </a>
+                <a
+                  href="sms:+17807101503"
+                  class="flex min-h-[44px] w-full items-center justify-center border border-spruce font-mono text-xs uppercase tracking-[0.14em] text-spruce hover:bg-[#F3EFE6] transition"
+                >
+                  Text +1 (780) 710-1503
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-proto-panel="tactile" class="bg-[#FAF7F2] text-spruce">
+        <header class="border-b border-[#E3DDD1] bg-[#FFFDF9]/90">
+          <div class="mx-auto max-w-7xl px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="font-serif text-lg sm:text-xl font-semibold text-spruce">LevelUp Cleaning</span>
+              <span class="hidden sm:inline-block font-mono text-[11px] uppercase tracking-wider text-spruce/60">
+                Edmonton, AB
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-[#D8D0C2] bg-[#FAF7F2] px-3 py-1 text-xs font-medium text-spruce">
+                <span class="h-2 w-2 rounded-full bg-eucalyptus" aria-hidden="true"></span>
+                3 Edmonton slots open
+              </span>
+              <a
+                href="#tactile-calc"
+                class="inline-flex min-h-[40px] items-center rounded-[10px] bg-eucalyptus px-4 text-xs font-semibold text-linen hover:bg-eucalyptus-hover transition"
+              >
+                Get Quote
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <div class="mx-auto max-w-7xl px-4 sm:px-8 pt-10 pb-14 sm:pt-14 sm:pb-20">
+          <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+            <div class="lg:col-span-6 space-y-5">
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-eucalyptus">
+                01 — EDMONTON ECO MOVE-OUT &amp; HOME CARE
+              </p>
+              <h1 class="font-serif text-4xl sm:text-5xl font-semibold leading-[1.08] tracking-tight text-spruce">
+                Spotless Edmonton homes.
+                <span class="block text-eucalyptus">Pay $0 until walkthrough.</span>
+              </h1>
+              <p class="text-base leading-relaxed text-spruce/80">
+                Clean architectural studio layout without dark heavy boxes. Instant pre-tax CAD pricing below Edmonton&apos;s 30-company median, botanical pet-safe kit, and an itemized Alberta landlord receipt.
+              </p>
+
+              <div class="rounded-[12px] border border-[#D5CEC0] bg-[#FFFDF9] p-2 shadow-sm">
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <div class="flex-1 flex items-center gap-2 rounded-[8px] border border-[#E3DDD1] bg-[#FAF7F2] px-3">
+                    <span class="font-mono text-xs text-spruce/60">FSA</span>
+                    <input
+                      type="text"
+                      maxlength="7"
+                      value="T6W"
+                      data-shared-fsa
+                      aria-label="Edmonton Postal FSA"
+                      class="w-full min-h-[44px] bg-transparent font-mono text-sm font-bold uppercase tracking-wider text-spruce focus:outline-none"
+                    />
+                  </div>
+                  <a
+                    href="#tactile-calc"
+                    class="inline-flex min-h-[44px] items-center justify-center rounded-[8px] bg-eucalyptus px-5 text-sm font-semibold text-linen hover:bg-eucalyptus-hover transition whitespace-nowrap"
+                  >
+                    See Exact Rate →
+                  </a>
+                </div>
+                <div class="mt-2 px-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span data-out-postal class="font-medium text-eucalyptus">✓ Windermere, Keswick — $0 Travel</span>
+                  <span class="font-mono text-[11px] text-spruce/65">Hourly $48/hr • Move-Out from $235</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-xs font-medium text-spruce/80">
+                <span>• City of Edmonton Licensed</span>
+                <span>• Pet &amp; Kid Safe Botanicals</span>
+                <span>• English &amp; Ukrainian</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6">
+              <div class="grid grid-cols-12 gap-3 items-stretch">
+                <div class="col-span-8 relative overflow-hidden rounded-[12px] border border-[#D5CEC0] bg-[#FFFDF9]">
+                  <img
+                    src={heroKitchen}
+                    alt="Clean modern Edmonton kitchen with quartz island"
+                    width="1024"
+                    height="640"
+                    class="w-full h-72 sm:h-80 object-cover"
+                  />
+                  <div class="border-t border-[#E3DDD1] bg-[#FFFDF9]/95 px-3.5 py-2.5 flex items-center justify-between text-xs">
+                    <span class="font-semibold text-spruce">Itemized RTA Receipt</span>
+                    <span class="font-mono text-eucalyptus font-semibold">$135 Bundle Free</span>
+                  </div>
+                </div>
+                <div class="col-span-4 relative overflow-hidden rounded-[12px] border border-[#D5CEC0] bg-[#FFFDF9] flex flex-col">
+                  <img
+                    src={winterEntry}
+                    alt="Clean winter entryway tile in Edmonton home"
+                    width="1024"
+                    height="640"
+                    class="w-full flex-1 object-cover"
+                  />
+                  <div class="border-t border-[#E3DDD1] bg-[#FFFDF9] p-2.5 text-[11px]">
+                    <p class="font-semibold text-spruce">Winter Salt Safe</p>
+                    <p class="text-spruce/70">Sealed tile &amp; oak</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tactile-calc" class="mt-14 pt-12 border-t border-[#DFD8CB]">
+            <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p class="font-mono text-xs uppercase tracking-[0.16em] text-eucalyptus">
+                  02 — TACTILE CONFIGURATOR &amp; PAPER INVOICE
+                </p>
+                <h2 class="mt-1 font-serif text-3xl font-semibold text-spruce">
+                  Build Your Custom Edmonton Quote
+                </h2>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                {fsaPresets.map((p) => (
+                  <button
+                    type="button"
+                    data-fsa-chip={p.code}
+                    class="min-h-[36px] rounded-[8px] border border-[#D5CEC0] bg-[#FFFDF9] px-2.5 font-mono text-[11px] font-medium text-spruce hover:border-eucalyptus cursor-pointer"
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+              <div class="lg:col-span-7 rounded-[12px] border border-[#D5CEC0] bg-[#FFFDF9] p-5 sm:p-7 space-y-6">
+                <div>
+                  <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-spruce/70 mb-2.5">
+                    1. Cleaning Scope (Legible Ivory Tiles — Never Dark Fills)
+                  </p>
+                  <div class="grid gap-2.5 sm:grid-cols-2">
+                    {services.map((svc) => (
+                      <button
+                        type="button"
+                        data-pick-service={svc.id}
+                        class="min-h-[66px] rounded-[10px] border border-[#D5CEC0] bg-[#FAF7F2] p-3.5 text-left transition cursor-pointer"
+                      >
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-sm font-semibold text-spruce">{svc.label}</span>
+                          <span class="font-mono tabular-nums text-xs font-bold text-eucalyptus">{svc.from}</span>
+                        </div>
+                        <p class="mt-0.5 text-xs text-spruce/70">{svc.sub}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="grid gap-5 sm:grid-cols-2 pt-5 border-t border-[#EAE4D7]">
+                  <div>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-spruce/70 mb-2">
+                      2. Bedrooms
+                    </p>
+                    <div class="grid grid-cols-5 gap-1.5 rounded-[10px] border border-[#E3DDD1] bg-[#FAF7F2] p-1">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button
+                          type="button"
+                          data-pick-bed={String(n)}
+                          class="min-h-[42px] rounded-[7px] font-mono tabular-nums text-sm font-semibold text-spruce transition cursor-pointer"
+                        >
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-spruce/70 mb-2">
+                      3. Bathrooms <span class="text-spruce/50">(+$25 extra)</span>
+                    </p>
+                    <div class="grid grid-cols-4 gap-1.5 rounded-[10px] border border-[#E3DDD1] bg-[#FAF7F2] p-1">
+                      {[1, 2, 3, 4].map((n) => (
+                        <button
+                          type="button"
+                          data-pick-bath={String(n)}
+                          class="min-h-[42px] rounded-[7px] font-mono tabular-nums text-sm font-semibold text-spruce transition cursor-pointer"
+                        >
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-5 border-t border-[#EAE4D7]">
+                  <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-spruce/70 mb-2">
+                    4. Preferred Timing &amp; Details (Clean Light Field — Zero Dark Popups)
+                  </p>
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      placeholder="e.g. Next Friday morning or Flexible"
+                      class="min-h-[46px] rounded-[8px] border border-[#D5CEC0] bg-[#FAF7F2] px-3.5 text-sm text-spruce placeholder:text-spruce/45"
+                    />
+                    <input
+                      type="tel"
+                      placeholder="(780) 710-1503 for instant SMS"
+                      class="min-h-[46px] rounded-[8px] border border-[#D5CEC0] bg-[#FAF7F2] px-3.5 text-sm text-spruce placeholder:text-spruce/45"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <aside class="lg:col-span-5 rounded-[12px] border border-[#D5CEC0] bg-[#FFFDF9] p-6 shadow-md">
+                <div class="flex items-center justify-between border-b-2 border-dashed border-[#DFD8CB] pb-4">
+                  <div>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-spruce/65">
+                      PAPER WALKTHROUGH INVOICE
+                    </p>
+                    <p class="text-xs font-semibold text-eucalyptus" data-out-badge>
+                      Includes $135 Appliance Bundle FREE
+                    </p>
+                  </div>
+                  <span class="rounded-[6px] bg-[#EBF3EE] px-2.5 py-1 font-mono text-[11px] font-bold text-eucalyptus">
+                    CAD
+                  </span>
+                </div>
+
+                <div class="py-5 border-b-2 border-dashed border-[#DFD8CB]">
+                  <div class="flex items-baseline gap-2">
+                    <span
+                      data-out-total
+                      class="font-serif font-semibold tabular-nums text-5xl tracking-tight text-spruce"
+                    >
+                      ${defaultQuote.finalPreTaxCad}
+                    </span>
+                    <span class="text-sm font-semibold text-spruce/75">CAD pre-tax</span>
+                  </div>
+                  <p data-out-gst class="mt-1 font-mono text-xs text-spruce/70">
+                    + 5% AB GST where applicable (est. ${defaultQuote.estimatedGstCad.toFixed(2)})
+                  </p>
+                </div>
+
+                <dl class="py-4 space-y-2.5 text-xs border-b-2 border-dashed border-[#DFD8CB]">
+                  <div class="flex justify-between gap-2">
+                    <dt data-out-scope class="text-spruce/80">Move-Out · 2 Bed / 2 Bath</dt>
+                    <dd data-out-base class="font-mono tabular-nums font-semibold text-spruce">${defaultQuote.basePriceCad}</dd>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <dt class="text-spruce/80">Extra Bathrooms</dt>
+                    <dd data-out-baths class="font-mono tabular-nums font-semibold text-spruce">+${defaultQuote.extraBathroomFeeCad}</dd>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <dt class="text-spruce/80">Edmonton Travel Zone</dt>
+                    <dd data-out-travel class="font-mono tabular-nums font-semibold text-spruce">$0 Travel</dd>
+                  </div>
+                  <div class="flex justify-between gap-2 text-eucalyptus font-semibold">
+                    <dt>First-Clean Tier Savings</dt>
+                    <dd data-out-promo class="font-mono tabular-nums">−${defaultQuote.promo.discountCad}</dd>
+                  </div>
+                </dl>
+
+                <div class="my-4 rounded-[8px] border border-[#BFD7C8] bg-[#EBF3EE] p-3.5 flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-bold text-spruce">Due Today to Book</p>
+                    <p class="text-[11px] text-spruce/75">Pay only after 50-point walkthrough</p>
+                  </div>
+                  <span class="font-mono tabular-nums text-base font-bold text-eucalyptus">$0.00</span>
+                </div>
+
+                <div class="space-y-2.5">
+                  <a
+                    href="/#quote-calculator"
+                    class="flex min-h-[48px] w-full items-center justify-center rounded-[10px] bg-eucalyptus px-5 text-sm font-semibold text-linen hover:bg-eucalyptus-hover transition"
+                  >
+                    Lock In Rate ($0 Upfront)
+                  </a>
+                  <a
+                    href="sms:+17807101503"
+                    class="flex min-h-[44px] w-full items-center justify-center rounded-[10px] border border-[#D5CEC0] bg-[#FAF7F2] px-4 text-xs font-semibold text-spruce hover:border-eucalyptus transition"
+                  >
+                    1-Tap Pre-Filled SMS ↗
+                  </a>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-proto-panel="concierge" hidden class="bg-[#FAF7F2] text-spruce">
+        <div class="bg-[#F3EFE6] border-b border-[#DFD8CB] py-2 text-center font-mono text-[11px] tracking-wider uppercase text-spruce/80">
+          EDMONTON MOVE-OUT &amp; DEEP RESET • $0 UPFRONT DEPOSIT • + 5% AB GST WHERE APPLICABLE
+        </div>
+
+        <div class="mx-auto max-w-7xl px-4 sm:px-8 py-10 sm:py-14">
+          <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+            <div class="lg:col-span-6 space-y-5">
+              <p class="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-brass">
+                01 · PRIVATE CONCIERGE DISPATCH
+              </p>
+              <h1 class="font-serif text-4xl sm:text-5xl font-semibold leading-[1.06] text-spruce">
+                Your live Edmonton quote in
+                <span class="text-eucalyptus">the first 5 seconds.</span>
+              </h1>
+              <p class="text-base leading-relaxed text-spruce/80">
+                Built for paid search &amp; Instagram traffic: zero scrolling required. Configure bedrooms and see your exact CAD price + $135 free Move-Out appliance bundle right above the fold.
+              </p>
+
+              <div class="overflow-hidden rounded-[10px] border border-[#D5CEC0] bg-[#FFFDF9]">
+                <img
+                  src={moveoutCondo}
+                  alt="Empty Edmonton condo prepared for Alberta RTA move-out inspection"
+                  width="1024"
+                  height="640"
+                  class="w-full h-56 sm:h-64 object-cover"
+                />
+                <div class="grid grid-cols-3 divide-x divide-[#E3DDD1] border-t border-[#E3DDD1] bg-[#FFFDF9] text-center py-2.5 text-[11px]">
+                  <span class="font-semibold">$0 Deposit</span>
+                  <span class="font-semibold">RTA Landlord Receipt</span>
+                  <span class="font-semibold">50-Point Sign-Off</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 rounded-[10px] border border-[#D5CEC0] border-t-4 border-t-brass bg-[#FFFDF9] p-6 sm:p-7 shadow-lg space-y-5">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#EAE4D7] pb-4">
+                <div>
+                  <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-spruce/65">
+                    INSTANT CONCIERGE QUOTE
+                  </p>
+                  <p class="text-xs font-semibold text-eucalyptus" data-out-postal>
+                    Windermere (T6W) — $0 Travel
+                  </p>
+                </div>
+                <div class="text-right">
+                  <span data-out-total class="font-serif font-semibold tabular-nums text-4xl text-spruce">
+                    ${defaultQuote.finalPreTaxCad}
+                  </span>
+                  <span class="font-mono text-xs font-semibold text-spruce/70"> CAD</span>
+                  <p data-out-gst class="font-mono text-[10px] text-spruce/65">
+                    pre-tax + 5% AB GST where applicable
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid gap-2 sm:grid-cols-2">
+                {services.map((svc) => (
+                  <button
+                    type="button"
+                    data-pick-service={svc.id}
+                    class="min-h-[52px] rounded-[8px] border border-[#D5CEC0] bg-[#FAF7F2] px-3 py-2 text-left transition cursor-pointer"
+                  >
+                    <div class="flex items-center justify-between text-xs font-semibold text-spruce">
+                      <span>{svc.label}</span>
+                      <span class="font-mono text-eucalyptus">{svc.from}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <p class="font-mono text-[11px] uppercase tracking-wider text-spruce/70 mb-1.5">Bedrooms</p>
+                  <div class="grid grid-cols-5 gap-1">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        type="button"
+                        data-pick-bed={String(n)}
+                        class="min-h-[42px] rounded-[6px] border border-[#D5CEC0] bg-[#FAF7F2] font-mono tabular-nums text-xs font-semibold text-spruce cursor-pointer"
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p class="font-mono text-[11px] uppercase tracking-wider text-spruce/70 mb-1.5">Postal Code</p>
+                  <input
+                    type="text"
+                    maxlength="7"
+                    value="T6W"
+                    data-shared-fsa
+                    aria-label="Postal FSA Concierge"
+                    class="w-full min-h-[42px] rounded-[6px] border border-[#D5CEC0] bg-[#FAF7F2] px-3 font-mono text-sm font-bold uppercase text-spruce"
+                  />
+                </div>
+              </div>
+
+              <div class="rounded-[8px] bg-[#EBF3EE] border border-[#BFD7C8] px-3.5 py-2.5 flex items-center justify-between text-xs">
+                <span data-out-scope class="font-medium text-spruce">Move-Out · 2 Bed / 2 Bath</span>
+                <span data-out-promo class="font-mono font-bold text-eucalyptus">−${defaultQuote.promo.discountCad} Applied</span>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <a
+                  href="/#quote-calculator"
+                  class="flex min-h-[48px] items-center justify-center rounded-[8px] bg-eucalyptus px-4 text-xs font-semibold text-linen hover:bg-eucalyptus-hover transition"
+                >
+                  Book Now ($0 Upfront)
+                </a>
+                <a
+                  href="sms:+17807101503"
+                  class="flex min-h-[48px] items-center justify-center rounded-[8px] border border-spruce px-4 text-xs font-semibold text-spruce hover:bg-[#FAF7F2] transition"
+                >
+                  Text Us Quote ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-12 border-t border-[#D5CEC0] pt-8">
+            <h2 class="font-serif text-2xl font-semibold text-spruce mb-4">
+              How LevelUp Compares (Tabular Matrix Instead of Repetitive Cards)
+            </h2>
+            <div class="overflow-x-auto bg-[#FFFDF9] border border-[#D5CEC0] rounded-[8px]">
+              <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="border-b border-[#D5CEC0] bg-[#F3EFE6] font-mono text-[11px] uppercase tracking-wider">
+                    <th class="p-3.5">Standard</th>
+                    <th class="p-3.5 text-eucalyptus">LevelUp Cleaning Edmonton</th>
+                    <th class="p-3.5 text-spruce/65">Typical Quotes</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EAE4D7]">
+                  <tr>
+                    <td class="p-3.5 font-semibold">Upfront Deposit</td>
+                    <td class="p-3.5 font-mono text-eucalyptus font-bold">$0 Until Walkthrough</td>
+                    <td class="p-3.5 text-spruce/70">50%–100% card hold</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3.5 font-semibold">Inside Oven / Fridge / Cabinets</td>
+                    <td class="p-3.5 font-mono text-eucalyptus font-bold">Included FREE ($135 Value)</td>
+                    <td class="p-3.5 text-spruce/70">+$120 to +$165 extra</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3.5 font-semibold">Hourly Custom Clean</td>
+                    <td class="p-3.5 font-mono text-eucalyptus font-bold">$48/hr pre-tax CAD</td>
+                    <td class="p-3.5 text-spruce/70">$50/hr+ Edmonton median</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="border-t border-[#D5CEC0] bg-[#FFFDF9] py-12">
+        <div class="mx-auto max-w-7xl px-4 sm:px-8">
+          <p class="font-mono text-xs uppercase tracking-[0.16em] text-eucalyptus">
+            CONVERSION &amp; BRAND FIT ANALYSIS
+          </p>
+          <h2 class="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-spruce">
+            Which Pre-Design Direction Fits LevelUp Cleaning Best?
+          </h2>
+          <div class="mt-6 overflow-x-auto border border-[#D5CEC0] rounded-[10px]">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="border-b border-[#D5CEC0] bg-[#FAF7F2] font-mono text-[11px] uppercase tracking-wider text-spruce/80">
+                  <th class="p-3.5">Direction</th>
+                  <th class="p-3.5">Trust &amp; Visual Feel</th>
+                  <th class="p-3.5">Mobile Thumb UX</th>
+                  <th class="p-3.5">Best Placement</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#EAE4D7]">
+                <tr>
+                  <td class="p-3.5 font-semibold">01 · Architectural Editorial</td>
+                  <td class="p-3.5">Highest luxury taste (Aesop / Kinfolk), zero AI slop</td>
+                  <td class="p-3.5">Clean vertical reading, minimal controls</td>
+                  <td class="p-3.5 font-mono text-xs">/guides/* &amp; hairline ledger sections</td>
+                </tr>
+                <tr class="bg-[#EBF3EE]/45">
+                  <td class="p-3.5 font-bold text-eucalyptus">02 · Tactile + Paper Invoice ★</td>
+                  <td class="p-3.5">Eliminates dark boxes; mirrors your Alberta RTA Receipt</td>
+                  <td class="p-3.5">Best balanced 2×2 ivory tiles &amp; clear tabular total</td>
+                  <td class="p-3.5 font-mono text-xs font-bold text-eucalyptus">Main Site (/, /pricing, /checklist)</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-semibold">03 · Concierge Split-Hero</td>
+                  <td class="p-3.5">Boutique hospitality feel; price visible on screen 1</td>
+                  <td class="p-3.5">Fastest quote interaction above the fold</td>
+                  <td class="p-3.5 font-mono text-xs">Paid Ad Funnels (/lp/move-out, /lp/*)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      import type { ServiceId } from '../types/contracts';
+      import { calculateQuote } from '../lib/pricing';
+      import { lookupPostalCode } from '../lib/postal';
+
+      let activeProto = 'tactile';
+      let service: ServiceId = 'move_out';
+      let bedrooms = 2;
+      let bathrooms = 2;
+      let fsa = 'T6W';
+
+      function syncAllPrototypes() {
+        const quote = calculateQuote({
+          mode: 'flat_rate',
+          service,
+          bedrooms,
+          bathrooms,
+          frequency: 'one_time',
+          addons: [],
+          postalCode: fsa,
+        });
+        const postal = lookupPostalCode(fsa);
+
+        document.querySelectorAll<HTMLElement>('[data-proto-panel]').forEach((panel) => {
+          panel.hidden = panel.dataset.protoPanel !== activeProto;
+        });
+
+        document.querySelectorAll<HTMLButtonElement>('[data-proto-tab]').forEach((tab) => {
+          const isAct = tab.dataset.protoTab === activeProto;
+          tab.setAttribute('aria-selected', String(isAct));
+          tab.classList.toggle('border-2', isAct);
+          tab.classList.toggle('border-eucalyptus', isAct);
+          tab.classList.toggle('bg-[#EBF3EE]', isAct);
+          tab.classList.toggle('font-bold', isAct);
+          tab.classList.toggle('border-[#D5CEC0]', !isAct);
+          tab.classList.toggle('bg-[#FAF7F2]', !isAct);
+        });
+
+        document.querySelectorAll<HTMLInputElement>('[data-shared-fsa]').forEach((inp) => {
+          if (inp.value.toUpperCase() !== fsa) inp.value = fsa;
+        });
+
+        document.querySelectorAll<HTMLButtonElement>('[data-pick-service]').forEach((btn) => {
+          const isAct = btn.dataset.pickService === service;
+          btn.classList.toggle('ring-2', isAct);
+          btn.classList.toggle('ring-eucalyptus', isAct);
+          btn.classList.toggle('bg-[#EBF3EE]', isAct);
+          btn.classList.toggle('bg-[#FAF7F2]', !isAct);
+        });
+
+        document.querySelectorAll<HTMLButtonElement>('[data-pick-bed]').forEach((btn) => {
+          const isAct = Number(btn.dataset.pickBed) === bedrooms;
+          btn.classList.toggle('bg-[#EBF3EE]', isAct);
+          btn.classList.toggle('text-eucalyptus', isAct);
+          btn.classList.toggle('ring-1', isAct);
+          btn.classList.toggle('ring-eucalyptus', isAct);
+        });
+
+        document.querySelectorAll<HTMLButtonElement>('[data-pick-bath]').forEach((btn) => {
+          const isAct = Number(btn.dataset.pickBath) === bathrooms;
+          btn.classList.toggle('bg-[#EBF3EE]', isAct);
+          btn.classList.toggle('text-eucalyptus', isAct);
+          btn.classList.toggle('ring-1', isAct);
+          btn.classList.toggle('ring-eucalyptus', isAct);
+        });
+
+        document.querySelectorAll<HTMLElement>('[data-out-total]').forEach((el) => {
+          el.textContent = `$${quote.finalPreTaxCad}`;
+        });
+        document.querySelectorAll<HTMLElement>('[data-out-gst]').forEach((el) => {
+          el.textContent = `+ 5% AB GST where applicable (est. $${quote.estimatedGstCad.toFixed(2)})`;
+        });
+        document.querySelectorAll<HTMLElement>('[data-out-base]').forEach((el) => {
+          el.textContent = `$${quote.basePriceCad}`;
+        });
+        document.querySelectorAll<HTMLElement>('[data-out-baths]').forEach((el) => {
+          el.textContent = `+$${quote.extraBathroomFeeCad}`;
+        });
+        document.querySelectorAll<HTMLElement>('[data-out-travel]').forEach((el) => {
+          el.textContent = quote.travelFeeCad === 0 ? '$0 Travel' : `+$${quote.travelFeeCad}`;
+        });
+        document.querySelectorAll<HTMLElement>('[data-out-promo]').forEach((el) => {
+          el.textContent = quote.promo.discountCad > 0 ? `−$${quote.promo.discountCad}` : '$0';
+        });
+        document.querySelectorAll<HTMLElement>('[data-out-scope]').forEach((el) => {
+          el.textContent = `${quote.serviceTitle.split(' ')[0]} · ${bedrooms} Bed / ${bathrooms} Bath`;
+        });
+        document.querySelectorAll<HTMLElement>('[data-out-badge]').forEach((el) => {
+          el.textContent =
+            service === 'move_out'
+              ? 'Includes $135 Appliance Bundle FREE'
+              : quote.promo.badge || 'Pre-Tax CAD Estimate';
+        });
+        document.querySelectorAll<HTMLElement>('[data-out-postal]').forEach((el) => {
+          el.textContent = postal.valid
+            ? `✓ ${postal.areaName.split(',')[0]} — ${postal.travelFeeCad === 0 ? '$0 Travel' : `+$${postal.travelFeeCad} Ring`}`
+            : 'Enter Edmonton FSA (T5*, T6*, T8N…)';
+        });
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-proto-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeProto = tab.dataset.protoTab || 'tactile';
+          syncAllPrototypes();
+        });
+      });
+
+      const stage = document.querySelector<HTMLElement>('[data-lab-stage]');
+      document.querySelectorAll<HTMLButtonElement>('[data-viewport-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isMobile = btn.dataset.viewportBtn === 'mobile';
+          document.querySelectorAll<HTMLButtonElement>('[data-viewport-btn]').forEach((b) => {
+            const act = b === btn;
+            b.setAttribute('aria-pressed', String(act));
+            b.classList.toggle('bg-spruce', act);
+            b.classList.toggle('text-linen', act);
+            b.classList.toggle('text-spruce', !act);
+          });
+          if (stage) {
+            stage.classList.toggle('max-w-[390px]', isMobile);
+            stage.classList.toggle('mx-auto', isMobile);
+            stage.classList.toggle('border-x', isMobile);
+            stage.classList.toggle('border-[#D5CEC0]', isMobile);
+            stage.classList.toggle('shadow-2xl', isMobile);
+          }
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-pick-service]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          service = (btn.dataset.pickService as ServiceId) || 'move_out';
+          syncAllPrototypes();
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-pick-bed]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          bedrooms = Number(btn.dataset.pickBed) || 2;
+          syncAllPrototypes();
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-pick-bath]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          bathrooms = Number(btn.dataset.pickBath) || 2;
+          syncAllPrototypes();
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-fsa-chip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          fsa = btn.dataset.fsaChip || 'T6W';
+          syncAllPrototypes();
+        });
+      });
+
+      document.querySelectorAll<HTMLInputElement>('[data-shared-fsa]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          fsa = (inp.value || 'T6W').trim().toUpperCase() || 'T6W';
+          syncAllPrototypes();
+        });
+      });
+
+      syncAllPrototypes();
+    </script>
+  </body>
+</html>
