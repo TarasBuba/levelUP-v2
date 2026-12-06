@@ -57,17 +57,16 @@ const { brand } = siteContext;
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
+        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
           <div class="hidden md:block">
             <LiveSlotsBadge compact />
           </div>
-          <div class="hidden sm:flex items-center gap-2 rounded-full border border-mist/35 bg-card px-3.5 py-2 text-xs font-semibold text-spruce">
-            <span class="h-2 w-2 rounded-full bg-eucalyptus" aria-hidden="true"></span>
-            <span>$0 Upfront • {brand.phoneDisplay}</span>
-          </div>
+          <span class="hidden sm:inline text-xs font-semibold text-spruce/80">
+            $0 Upfront • {brand.phoneDisplay}
+          </span>
           <a
             href="#quote-calculator"
-            class="inline-flex min-h-[44px] items-center justify-center rounded-full bg-eucalyptus px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold text-linen shadow-xs transition hover:bg-eucalyptus-hover"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
           >
             Instant Price
           </a>

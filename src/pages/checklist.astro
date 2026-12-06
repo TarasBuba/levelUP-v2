@@ -70,12 +70,12 @@ const seoConfig: PageSeoConfig = {
 ---
 
 <MainLayout seoConfig={seoConfig} ctaHref="/#quote-calculator">
-  <section class="surface-quiet-luxury border-b border-mist/25 py-12 sm:py-16">
+  <section class="border-b border-spruce/15 py-12 sm:py-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl space-y-4">
-        <span class="inline-flex items-center gap-2 rounded-full border border-brass/50 bg-brass/18 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-spruce">
+        <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
           Zero-Guesswork 50-Point Transparency
-        </span>
+        </p>
         <h1 class="font-serif text-4xl sm:text-5xl font-semibold leading-tight text-spruce">
           Interactive Edmonton Cleaning Checklist
         </h1>
@@ -86,7 +86,7 @@ const seoConfig: PageSeoConfig = {
         <div class="flex flex-wrap items-center gap-3 pt-1">
           <a
             href="/#quote-calculator"
-            class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-eucalyptus px-6 py-3 text-sm font-semibold text-linen shadow-xs transition hover:bg-eucalyptus-hover"
+            class="inline-flex min-h-[48px] items-center justify-center rounded-md bg-eucalyptus px-6 py-3 text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
           >
             Get Instant Flat-Rate Price →
           </a>
@@ -96,9 +96,9 @@ const seoConfig: PageSeoConfig = {
     </div>
   </section>
 
-  <section class="pt-10 pb-4 bg-card/45 border-b border-mist/25" data-package-checklist-switcher>
+  <section class="pt-10 pb-4 bg-card/45 border-b border-spruce/15" data-package-checklist-switcher>
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <p class="text-xs font-bold uppercase tracking-wider text-spruce/75 mb-3">
+      <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70 mb-3">
         Choose Cleaning Package Scope
       </p>
       <div
@@ -113,10 +113,10 @@ const seoConfig: PageSeoConfig = {
             aria-selected={idx === 0 ? 'true' : 'false'}
             data-pkg-tab={entry.key}
             class:list={[
-              'inline-flex min-h-[46px] items-center rounded-full px-4.5 py-2.5 text-xs sm:text-sm font-semibold transition cursor-pointer',
+              'inline-flex min-h-[44px] items-center rounded-md px-4 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer',
               idx === 0
-                ? 'bg-spruce text-linen shadow-xs'
-                : 'border border-mist/40 bg-linen text-spruce hover:border-eucalyptus',
+                ? 'bg-eucalyptus text-linen'
+                : 'border border-spruce/20 bg-[#FFFDF9] text-spruce hover:border-eucalyptus',
             ]}
           >
             {entry.shortLabel}
@@ -157,12 +157,11 @@ const seoConfig: PageSeoConfig = {
         tabs.forEach((btn) => {
           const active = btn.dataset.pkgTab === key;
           btn.setAttribute('aria-selected', String(active));
-          btn.classList.toggle('bg-spruce', active);
+          btn.classList.toggle('bg-eucalyptus', active);
           btn.classList.toggle('text-linen', active);
-          btn.classList.toggle('shadow-xs', active);
           btn.classList.toggle('border', !active);
-          btn.classList.toggle('border-mist/40', !active);
-          btn.classList.toggle('bg-linen', !active);
+          btn.classList.toggle('border-spruce/20', !active);
+          btn.classList.toggle('bg-[#FFFDF9]', !active);
           btn.classList.toggle('text-spruce', !active);
         });
         panels.forEach((panel) => {

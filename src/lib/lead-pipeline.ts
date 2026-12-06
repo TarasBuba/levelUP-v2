@@ -262,16 +262,7 @@ export function validateLeadPayload(
   }
 
   let postalCode = 'T5J';
-  if (leadType === 'residential_quote') {
-    if (typeof body.postalCode !== 'string' || body.postalCode.trim().length === 0) {
-      return { valid: false, error: 'Edmonton or Capital Region postal code is required.' };
-    }
-    const postalCheck = lookupPostalCode(body.postalCode);
-    if (!postalCheck.valid) {
-      return { valid: false, error: postalCheck.message };
-    }
-    postalCode = body.postalCode.trim().toUpperCase();
-  } else if (typeof body.postalCode === 'string' && body.postalCode.trim().length > 0) {
+  if (typeof body.postalCode === 'string' && body.postalCode.trim().length > 0) {
     const postalCheck = lookupPostalCode(body.postalCode);
     if (!postalCheck.valid) {
       return { valid: false, error: postalCheck.message };

@@ -18,7 +18,7 @@ const { brand } = siteContext;
   <button
     type="button"
     data-open-receipt-modal
-    class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-spruce/25 bg-linen px-4 py-2 text-xs sm:text-sm font-semibold text-spruce shadow-2xs transition hover:border-eucalyptus hover:bg-card cursor-pointer"
+    class="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-spruce/25 bg-[#FFFDF9] px-4 py-2 text-xs sm:text-sm font-semibold text-spruce transition hover:border-eucalyptus cursor-pointer"
   >
     <svg class="h-4 w-4 text-eucalyptus shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -31,15 +31,15 @@ const { brand } = siteContext;
   id="landlord-receipt-modal"
   closedby="any"
   aria-labelledby="receipt-modal-title"
-  class="m-auto w-[calc(100%-1.5rem)] max-w-2xl rounded-3xl border border-mist/40 bg-linen p-0 text-spruce shadow-2xl"
+  class="m-auto w-[calc(100%-1.5rem)] max-w-2xl rounded-lg border border-spruce/20 bg-linen p-0 text-spruce shadow-2xl"
 >
   <div class="p-5 sm:p-8">
-    <div class="flex items-start justify-between gap-4 border-b border-mist/30 pb-4">
+    <div class="flex items-start justify-between gap-4 border-b border-spruce/15 pb-4">
       <div>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-brass/50 bg-brass/15 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase text-spruce">
+        <p class="text-[11px] font-semibold tracking-wider uppercase text-eucalyptus">
           Alberta RTA Inspection Ready
-        </span>
-        <h1 id="receipt-modal-title" class="mt-2 font-serif text-xl sm:text-2xl font-semibold text-spruce">
+        </p>
+        <h1 id="receipt-modal-title" class="mt-1.5 font-serif text-xl sm:text-2xl font-semibold text-spruce">
           Official Itemized Move-Out Cleaning Receipt
         </h1>
         <p class="mt-1 text-xs sm:text-sm text-spruce/80">
@@ -52,14 +52,14 @@ const { brand } = siteContext;
           value="close"
           autofocus
           aria-label="Close sample receipt modal"
-          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-mist/40 bg-card text-spruce transition hover:border-eucalyptus cursor-pointer"
+          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-spruce/20 bg-[#FFFDF9] text-spruce transition hover:border-eucalyptus cursor-pointer"
         >
           ✕
         </button>
       </form>
     </div>
 
-    <div class="mt-5 rounded-2xl border border-spruce/15 bg-card/80 p-4 sm:p-6 text-xs sm:text-sm space-y-4">
+    <div class="mt-5 rounded-lg border border-spruce/15 bg-[#FFFDF9] p-4 sm:p-6 text-xs sm:text-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-mist/25 pb-3">
         <div>
           <p class="font-serif text-base font-semibold text-spruce">{brand.legalName}</p>
@@ -124,7 +124,7 @@ const { brand } = siteContext;
           <button
             type="submit"
             value="close"
-            class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-mist/40 bg-card px-4 py-2 text-xs sm:text-sm font-semibold text-spruce transition hover:border-eucalyptus cursor-pointer"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-md border border-spruce/20 bg-[#FFFDF9] px-4 py-2 text-xs sm:text-sm font-semibold text-spruce transition hover:border-eucalyptus cursor-pointer"
           >
             Close Preview
           </button>
@@ -132,7 +132,7 @@ const { brand } = siteContext;
         <a
           href="#quote-calculator"
           data-close-receipt-on-click
-          class="inline-flex min-h-[44px] items-center justify-center rounded-full bg-eucalyptus px-5 py-2 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-5 py-2 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
         >
           Quote My Move-Out →
         </a>

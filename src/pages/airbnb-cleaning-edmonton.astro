@@ -35,14 +35,15 @@ const seoConfig: PageSeoConfig = {
 ---
 
 <MainLayout seoConfig={seoConfig} ctaHref="#quote-calculator">
-  <section class="surface-quiet-luxury border-b border-mist/25 py-10 sm:py-16">
+  <section class="border-b border-spruce/15 py-10 sm:py-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
         <div class="lg:col-span-7 space-y-5">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="inline-flex items-center rounded-full border border-brass/50 bg-brass/18 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-spruce">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
               {svc.badge}
             </span>
+            <span class="text-spruce/30" aria-hidden="true">•</span>
             <LiveSlotsBadge compact />
           </div>
 
@@ -53,7 +54,7 @@ const seoConfig: PageSeoConfig = {
             {svc.subtitle}
           </p>
 
-          <div class="rounded-2xl border border-eucalyptus/35 bg-eucalyptus/10 p-4 text-sm text-spruce">
+          <div class="border-l-2 border-eucalyptus pl-4 py-1 text-sm text-spruce">
             <p class="font-semibold text-spruce">
               From ${svc.startingPriceCad} CAD pre-tax (1-Bed) • $160 (2-Bed) • $220 (3-Bed)
             </p>
@@ -65,13 +66,13 @@ const seoConfig: PageSeoConfig = {
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <a
               href="#quote-calculator"
-              class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-eucalyptus px-6 py-3 text-sm font-semibold text-linen shadow-xs transition hover:bg-eucalyptus-hover"
+              class="inline-flex min-h-[48px] items-center justify-center rounded-md bg-eucalyptus px-6 py-3 text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
             >
               Quote My Short-Term Rental →
             </a>
             <a
               href="#partner-inquiry"
-              class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-spruce/30 bg-card px-5 py-3 text-sm font-semibold text-spruce transition hover:border-eucalyptus"
+              class="inline-flex min-h-[48px] items-center justify-center rounded-md border border-spruce/25 bg-[#FFFDF9] px-5 py-3 text-sm font-semibold text-spruce transition hover:border-eucalyptus"
             >
               VIP Host / Realtor Partner Desk
             </a>
@@ -79,7 +80,7 @@ const seoConfig: PageSeoConfig = {
         </div>
 
         <div class="lg:col-span-5">
-          <div class="overflow-hidden rounded-3xl border border-mist/35 bg-card shadow-lg">
+          <div class="overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
             <picture>
               <source type="image/avif" srcset={photo.srcset.avif} sizes="(min-width: 1024px) 42vw, 100vw" />
               <source type="image/webp" srcset={photo.srcset.webp} sizes="(min-width: 1024px) 42vw, 100vw" />
@@ -98,7 +99,7 @@ const seoConfig: PageSeoConfig = {
     </div>
   </section>
 
-  <section class="py-14 sm:py-16 border-b border-mist/25 bg-card/50">
+  <section class="py-14 sm:py-16 border-b border-spruce/15 bg-card/50">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid gap-8 lg:grid-cols-12">
       <div class="lg:col-span-7 space-y-4">
         <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-spruce">
@@ -108,7 +109,7 @@ const seoConfig: PageSeoConfig = {
           {svc.edmontonContextParagraph}
         </p>
       </div>
-      <div class="lg:col-span-5 rounded-3xl border border-mist/35 bg-linen p-6 space-y-3">
+      <div class="lg:col-span-5 border-l border-spruce/15 pl-6 space-y-3">
         <h3 class="font-serif text-lg font-semibold text-spruce">Ideal For:</h3>
         <ul class="space-y-2.5 text-sm text-spruce/85">
           {svc.idealFor.map((item) => (
@@ -129,7 +130,7 @@ const seoConfig: PageSeoConfig = {
     whatIsExcluded={svc.whatIsExcluded}
   />
 
-  <div class="border-t border-mist/25 bg-card/45">
+  <div class="border-t border-spruce/15 bg-card/45">
     <InstantCalculator
       defaultService="airbnb"
       defaultBedrooms={1}

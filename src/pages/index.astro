@@ -62,18 +62,19 @@ const serviceCards = [
 ---
 
 <MainLayout seoConfig={seoConfig} ctaHref="#quote-calculator">
-  <section class="surface-quiet-luxury relative overflow-hidden border-b border-mist/25 pt-8 pb-14 sm:pt-12 sm:pb-20">
+  <section class="border-b border-spruce/15 pt-10 pb-14 sm:pt-14 sm:pb-20">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
         <div class="lg:col-span-6 space-y-6">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="inline-flex items-center rounded-full border border-mist/40 bg-card px-3.5 py-1.5 text-[11px] font-semibold tracking-wider uppercase text-spruce">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span class="text-xs font-semibold tracking-wider uppercase text-eucalyptus">
               {hero.eyebrow}
             </span>
+            <span class="text-spruce/30" aria-hidden="true">•</span>
             <LiveSlotsBadge compact />
           </div>
 
-          <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.35rem] font-semibold leading-[1.08] text-spruce">
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.25rem] font-semibold leading-[1.08] text-spruce">
             {hero.h1}{' '}
             <span class="block text-eucalyptus mt-1">{hero.h1Accent}</span>
           </h1>
@@ -82,70 +83,36 @@ const serviceCards = [
             {hero.subtitle}
           </p>
 
-          <form
-            data-hero-postal-form
-            novalidate
-            class="rounded-2xl border border-mist/45 bg-card p-2 shadow-xs"
-          >
-            <label for="hero-postal-input" class="sr-only">
-              Enter your Edmonton postal code to check your instant price
-            </label>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input
-                id="hero-postal-input"
-                type="text"
-                inputmode="text"
-                maxlength="7"
-                autocomplete="postal-code"
-                placeholder="Enter postal code (e.g. T5K, T6W, T8N)"
-                data-hero-postal
-                class="min-h-[48px] flex-1 rounded-xl border border-mist/35 bg-linen px-4 py-2.5 text-sm sm:text-base font-semibold uppercase tracking-wider text-spruce placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-spruce/50 focus:border-eucalyptus"
-              />
-              <button
-                type="submit"
-                class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-eucalyptus px-5 py-3 text-sm font-semibold text-linen shadow-xs transition hover:bg-eucalyptus-hover whitespace-nowrap cursor-pointer"
-              >
-                <span>Check Instant Price</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-            <p data-hero-postal-note class="px-2 pt-1.5 text-[11px] font-medium text-spruce/75">
-              $0 travel across all Edmonton (T5*/T6*), St. Albert (T8N) &amp; core Sherwood Park (T8A/T8H).
-            </p>
-          </form>
-
           <div class="flex flex-wrap items-center gap-3">
             <a
+              href="#quote-calculator"
+              class="inline-flex min-h-[48px] items-center justify-center rounded-md bg-eucalyptus px-6 py-3 text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
+            >
+              Get Instant Price →
+            </a>
+            <a
               href={`sms:${siteContext.brand.phoneE164}?&body=${encodeURIComponent("Hi LevelUp Cleaning! I'd like an instant quote for my Edmonton home.")}`}
-              class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-spruce/30 bg-card px-5 py-2.5 text-sm font-semibold text-spruce transition hover:border-eucalyptus"
+              class="inline-flex min-h-[48px] items-center justify-center rounded-md border border-spruce/25 bg-[#FFFDF9] px-5 py-3 text-sm font-semibold text-spruce transition hover:border-eucalyptus"
             >
               <span>{hero.secondaryCta}</span>
             </a>
             <a
               href="/pricing"
-              class="inline-flex min-h-[46px] items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-eucalyptus underline decoration-eucalyptus/45 underline-offset-4 hover:text-eucalyptus-hover"
+              class="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-eucalyptus underline decoration-eucalyptus/45 underline-offset-4 hover:text-eucalyptus-hover"
             >
-              View Full Pre-Tax CAD Rates →
+              Full CAD Rates →
             </a>
           </div>
 
-          <div class="flex flex-wrap gap-2 pt-1">
-            {hero.microBadges.map((badge) => (
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-mist/35 bg-card/90 px-3 py-1 text-xs font-medium text-spruce">
-                <span class="text-eucalyptus font-bold" aria-hidden="true">✓</span>
-                <span>{badge}</span>
-              </span>
-            ))}
-          </div>
-
-          <div class="space-y-1 border-t border-mist/25 pt-4 text-xs text-spruce/75">
-            <p class="font-semibold text-spruce/90">{hero.trustLine}</p>
+          <div class="space-y-1.5 border-t border-spruce/15 pt-4 text-xs text-spruce/75">
+            <p class="font-semibold text-spruce/90">{hero.microBadges.join(' • ')}</p>
+            <p>{hero.trustLine}</p>
             <p>{hero.taxNote}</p>
           </div>
         </div>
 
         <div class="lg:col-span-6">
-          <div class="relative overflow-hidden rounded-3xl border border-mist/35 bg-card shadow-xl">
+          <figure class="overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
             <picture>
               <source
                 type="image/avif"
@@ -167,20 +134,19 @@ const serviceCards = [
               />
             </picture>
 
-            <div class="border-t border-mist/25 bg-card/95 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div class="flex items-center gap-2 font-semibold text-spruce">
-                <span class="h-2 w-2 rounded-full bg-eucalyptus" aria-hidden="true"></span>
-                <span>pH-Neutral Quartz, Stone, Hardwood &amp; Matte-Black Safe</span>
-              </div>
+            <figcaption class="border-t border-spruce/12 bg-[#FFFDF9] px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span class="font-medium text-spruce/85">
+                pH-Neutral Quartz, Stone, Hardwood &amp; Matte-Black Safe
+              </span>
               <button
                 type="button"
                 data-open-receipt-modal
-                class="inline-flex min-h-[44px] items-center font-semibold text-eucalyptus underline decoration-eucalyptus/50 underline-offset-4 hover:text-eucalyptus-hover cursor-pointer"
+                class="inline-flex min-h-[40px] items-center font-semibold text-eucalyptus underline decoration-eucalyptus/50 underline-offset-4 hover:text-eucalyptus-hover cursor-pointer"
               >
                 Sample Landlord Receipt →
               </button>
-            </div>
-          </div>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </div>
@@ -190,10 +156,10 @@ const serviceCards = [
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div class="max-w-2xl">
-          <span class="inline-flex items-center gap-2 rounded-full border border-brass/45 bg-brass/15 px-3.5 py-1 text-xs font-semibold tracking-wider uppercase text-spruce">
+          <p class="text-xs font-semibold tracking-wider uppercase text-eucalyptus">
             Transparent Pre-Tax CAD Packages
-          </span>
-          <h2 class="mt-3 font-serif text-3xl sm:text-4xl font-semibold text-spruce">
+          </p>
+          <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-spruce">
             Tailored Cleaning Built Around Edmonton Homes
           </h2>
         </div>
@@ -204,8 +170,8 @@ const serviceCards = [
 
       <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {serviceCards.map(({ data, photo, highlight }) => (
-          <article class="group flex flex-col overflow-hidden rounded-3xl border border-mist/35 bg-card shadow-2xs transition hover:border-eucalyptus hover:shadow-md">
-            <div class="aspect-[4/3] w-full overflow-hidden bg-spruce/10">
+          <article class="group flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] transition hover:border-eucalyptus">
+            <div class="aspect-[4/3] w-full overflow-hidden bg-card">
               <picture>
                 <source type="image/avif" srcset={photo.srcset.avif} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
                 <source type="image/webp" srcset={photo.srcset.webp} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
@@ -222,9 +188,9 @@ const serviceCards = [
 
             <div class="flex flex-1 flex-col justify-between p-5 space-y-4">
               <div class="space-y-2">
-                <span class="inline-block rounded-full border border-brass/45 bg-brass/15 px-2.5 py-0.5 text-[11px] font-semibold text-spruce">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-eucalyptus">
                   {highlight}
-                </span>
+                </p>
                 <h3 class="font-serif text-xl font-semibold leading-snug text-spruce">
                   {data.h1}
                 </h3>
@@ -233,9 +199,9 @@ const serviceCards = [
                 </p>
               </div>
 
-              <div class="border-t border-mist/25 pt-3.5 space-y-3">
+              <div class="border-t border-spruce/12 pt-3.5 space-y-3">
                 <div>
-                  <p class="font-serif text-2xl font-semibold text-spruce">
+                  <p class="font-serif tabular-nums text-2xl font-semibold text-spruce">
                     From ${data.startingPriceCad}{' '}
                     <span class="font-sans text-xs font-normal text-spruce/75">CAD pre-tax</span>
                   </p>
@@ -244,7 +210,7 @@ const serviceCards = [
 
                 <a
                   href={data.routePath}
-                  class="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-spruce/25 bg-linen px-4 py-2 text-xs font-semibold text-spruce transition group-hover:border-eucalyptus group-hover:bg-eucalyptus group-hover:text-linen"
+                  class="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-spruce/20 bg-linen px-4 py-2 text-xs font-semibold text-spruce transition group-hover:border-eucalyptus group-hover:bg-eucalyptus group-hover:text-linen"
                 >
                   View Full 50-Point Scope →
                 </a>
@@ -256,7 +222,7 @@ const serviceCards = [
     </div>
   </section>
 
-  <div class="border-y border-mist/25 bg-card/45">
+  <div class="border-y border-spruce/15 bg-card/45">
     <InstantCalculator
       defaultService="move_out"
       defaultBedrooms={2}
@@ -267,7 +233,7 @@ const serviceCards = [
 
   <RoomXRay />
 
-  <div class="border-t border-mist/25 bg-linen">
+  <div class="border-t border-spruce/15 bg-linen">
     <ChecklistTabs
       eyebrow="50-POINT MOVE-OUT & DEEP RESET TRANSPARENCY"
       title="Exact Room-by-Room Scope — Oven, Fridge & Cabinets Included"
@@ -285,26 +251,25 @@ const serviceCards = [
     </div>
   </div>
 
-  <section class="py-12 sm:py-14 bg-spruce text-linen border-y border-mist/25">
+  <section class="py-12 border-y border-spruce/15 bg-card/60">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-        <div class="max-w-2xl space-y-2.5">
-          <span class="inline-flex items-center gap-2 rounded-full border border-brass/55 bg-brass/18 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase text-linen">
-            <span class="h-1.5 w-1.5 rounded-full bg-brass" aria-hidden="true"></span>
-            VIP Commercial &amp; Portfolio Desk
-          </span>
-          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-linen">
+        <div class="max-w-2xl space-y-2">
+          <p class="text-xs font-semibold tracking-wider uppercase text-eucalyptus">
+            Commercial &amp; Portfolio Desk
+          </p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-spruce">
             Airbnb Superhosts, Realtors &amp; Property Managers
           </h2>
-          <p class="text-sm sm:text-base leading-relaxed text-linen/85">
+          <p class="text-sm sm:text-base leading-relaxed text-spruce/80">
             Priority 11:00 AM – 3:00 PM same-day turnovers, lockbox/concierge coordination, timestamped SMS photo reports, and recurring volume savings up to 15% across Greater Edmonton.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <div class="shrink-0">
           <a
             href="/airbnb-cleaning-edmonton#partner-inquiry"
-            class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-eucalyptus px-6 py-3 text-sm font-semibold text-linen shadow-xs transition hover:bg-eucalyptus-hover"
+            class="inline-flex min-h-[48px] items-center justify-center rounded-md bg-eucalyptus px-6 py-3 text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
           >
             Request VIP Partner Rates →
           </a>
@@ -313,29 +278,29 @@ const serviceCards = [
     </div>
   </section>
 
-  <section class="py-16 sm:py-20 border-b border-mist/25 bg-card/55">
+  <section class="py-16 sm:py-20 border-b border-spruce/15">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
       <div>
         <div class="max-w-3xl">
-          <span class="inline-flex items-center gap-2 rounded-full border border-brass/45 bg-brass/15 px-3.5 py-1 text-xs font-semibold tracking-wider uppercase text-spruce">
+          <p class="text-xs font-semibold tracking-wider uppercase text-eucalyptus">
             Built for 53° North
-          </span>
-          <h2 class="mt-3 font-serif text-3xl sm:text-4xl font-semibold text-spruce">
+          </p>
+          <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-spruce">
             Engineered for Edmonton Water, Winters &amp; RTA Inspections
           </h2>
         </div>
 
-        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-8 grid border-y border-spruce/15 divide-y lg:divide-y-0 lg:grid-cols-4 lg:divide-x divide-spruce/15">
           {whyEdmontonCards.map((card) => (
-            <article class="flex flex-col justify-between rounded-3xl border border-mist/35 bg-linen p-6 shadow-2xs">
-              <div class="space-y-3">
-                <span class="inline-block rounded-full border border-brass/45 bg-brass/15 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase text-spruce">
+            <article class="flex flex-col justify-between py-6 lg:px-5 lg:first:pl-0 lg:last:pr-0">
+              <div class="space-y-2.5">
+                <p class="text-[11px] font-semibold tracking-wider uppercase text-eucalyptus">
                   {card.badge}
-                </span>
+                </p>
                 <h3 class="font-serif text-xl font-semibold text-spruce">{card.title}</h3>
                 <p class="text-sm leading-relaxed text-spruce/80">{card.body}</p>
               </div>
-              <p class="mt-5 border-t border-mist/25 pt-3 text-xs font-bold text-eucalyptus">
+              <p class="mt-5 pt-3 border-t border-spruce/10 text-xs font-semibold text-spruce/75">
                 {card.highlightStat}
               </p>
             </article>
@@ -347,12 +312,12 @@ const serviceCards = [
         <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-spruce">
           How Your Calm, $0-Upfront Visit Works
         </h3>
-        <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {walkthroughSteps.map((s) => (
-            <div class="rounded-2xl border border-mist/30 bg-linen p-5 space-y-2">
-              <span class="font-mono text-xs font-bold uppercase tracking-widest text-eucalyptus">
+            <div class="border-t-2 border-spruce/20 pt-4 space-y-1.5">
+              <p class="font-mono text-xs font-semibold uppercase tracking-wider text-eucalyptus">
                 Step {s.step}
-              </span>
+              </p>
               <h4 class="font-serif text-lg font-semibold text-spruce">{s.title}</h4>
               <p class="text-sm leading-relaxed text-spruce/80">{s.body}</p>
             </div>
@@ -366,14 +331,14 @@ const serviceCards = [
 
   <TrustProtocol showComparison={true} includeModal={true} />
 
-  <section class="py-16 sm:py-20 border-b border-mist/25">
+  <section class="py-16 sm:py-20 border-b border-spruce/15">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-14">
       <div>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-eucalyptus">
+            <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
               Local Dispatch Coverage
-            </span>
+            </p>
             <h2 class="mt-1 font-serif text-3xl font-semibold text-spruce">
               Greater Edmonton Neighbourhood Hubs ($0 Core Travel)
             </h2>
@@ -382,29 +347,29 @@ const serviceCards = [
             href="/gift-a-clean"
             class="inline-flex min-h-[44px] items-center text-sm font-semibold text-eucalyptus underline decoration-eucalyptus/50 underline-offset-4"
           >
-            Explore December Gift Certificates →
+            Explore Gift Certificates →
           </a>
         </div>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-6 border-y border-spruce/15 divide-y divide-spruce/15">
           {siteCopy.areaHubs.map((hub) => (
             <a
               href={`/areas/${hub.slug}`}
-              class="group flex flex-col justify-between rounded-2xl border border-mist/35 bg-card p-5 transition hover:border-eucalyptus hover:shadow-sm"
+              class="group grid gap-3 py-4 sm:grid-cols-12 sm:items-center transition hover:bg-card/50 px-2"
             >
-              <div>
-                <p class="text-xs font-mono font-semibold text-eucalyptus">
-                  {hub.fsaCodes.slice(0, 5).join(' • ')}
-                </p>
-                <h3 class="mt-2 font-serif text-lg font-semibold text-spruce group-hover:text-eucalyptus">
+              <div class="sm:col-span-4">
+                <h3 class="font-serif text-lg font-semibold text-spruce group-hover:text-eucalyptus">
                   {hub.title}
                 </h3>
-                <p class="mt-2 text-xs leading-relaxed text-spruce/80 line-clamp-3">
-                  {hub.neighborhoods.join(', ')}
+                <p class="font-mono text-xs text-eucalyptus mt-0.5">
+                  {hub.fsaCodes.slice(0, 5).join(' • ')}
                 </p>
               </div>
-              <span class="mt-4 inline-flex min-h-[36px] items-center text-xs font-semibold text-spruce group-hover:text-eucalyptus">
-                Local Pricing &amp; Access Notes →
+              <p class="sm:col-span-6 text-xs sm:text-sm text-spruce/80">
+                {hub.neighborhoods.join(', ')}
+              </p>
+              <span class="sm:col-span-2 sm:text-right text-xs font-semibold text-spruce group-hover:text-eucalyptus">
+                Rates &amp; Notes →
               </span>
             </a>
           ))}
@@ -414,9 +379,9 @@ const serviceCards = [
       <div>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-eucalyptus">
+            <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
               Edmonton Homeowner &amp; Renter Library
-            </span>
+            </p>
             <h2 class="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-spruce">
               Surface Chemistry &amp; Alberta Move-Out Guides
             </h2>
@@ -429,21 +394,21 @@ const serviceCards = [
           </a>
         </div>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-6 border-y border-spruce/15 divide-y divide-spruce/15">
           {siteCopy.guides.map((guide) => (
             <a
               href={`/guides/${guide.slug}`}
-              class="group flex flex-col justify-between rounded-2xl border border-mist/35 bg-card p-5 transition hover:border-eucalyptus"
+              class="group flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-4 px-2 transition hover:bg-card/50"
             >
               <div>
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-spruce/70">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-spruce/65">
                   {guide.category} • {guide.readTimeMinutes} min
                 </span>
-                <h3 class="mt-2 font-serif text-base font-semibold leading-snug text-spruce group-hover:text-eucalyptus">
+                <h3 class="font-serif text-lg font-semibold text-spruce group-hover:text-eucalyptus">
                   {guide.title}
                 </h3>
               </div>
-              <span class="mt-4 text-xs font-semibold text-eucalyptus">Read Guide →</span>
+              <span class="shrink-0 text-xs font-semibold text-eucalyptus">Read Guide →</span>
             </a>
           ))}
         </div>
@@ -453,19 +418,3 @@ const serviceCards = [
 
   <FaqAccordion faqs={faqs} />
 </MainLayout>
-
-<script>
-  const heroForm = document.querySelector<HTMLFormElement>('[data-hero-postal-form]');
-  if (heroForm) {
-    const input = heroForm.querySelector<HTMLInputElement>('[data-hero-postal]');
-    heroForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const postalCode = (input?.value || '').trim().toUpperCase();
-      window.dispatchEvent(
-        new CustomEvent('levelup:hero-postal', {
-          detail: { postalCode },
-        }),
-      );
-    });
-  }
-</script>

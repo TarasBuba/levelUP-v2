@@ -211,9 +211,9 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
       error: 'Please provide a valid email address.',
     });
 
-    expect(validateLeadPayload({ ...validBase, postalCode: '' })).toEqual({
-      valid: false,
-      error: 'Edmonton or Capital Region postal code is required.',
+    expect(validateLeadPayload({ ...validBase, postalCode: '' })).toMatchObject({
+      valid: true,
+      data: { postalCode: 'T5J' },
     });
     expect(validateLeadPayload({ ...validBase, postalCode: 'T2P 1J9' }).valid).toBe(false);
 

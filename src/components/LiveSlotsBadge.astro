@@ -11,15 +11,9 @@ const { compact = false } = Astro.props;
 <div
   data-live-slots
   data-compact={compact ? 'true' : 'false'}
-  class:list={[
-    'inline-flex items-center gap-2 rounded-full border border-brass/45 bg-brass/15 text-spruce font-semibold',
-    compact ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2 text-xs sm:text-sm',
-  ]}
+  class="inline-flex items-center gap-2 text-xs font-medium text-spruce/80"
 >
-  <span class="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
-    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-eucalyptus opacity-65"></span>
-    <span data-slots-dot class="relative inline-flex h-2.5 w-2.5 rounded-full bg-eucalyptus"></span>
-  </span>
+  <span data-slots-dot class="inline-block h-2 w-2 shrink-0 rounded-xs bg-eucalyptus" aria-hidden="true"></span>
   <span data-slots-text>
     {compact
       ? `${DEFAULT_WEEKLY_SLOTS} Edmonton slots open`

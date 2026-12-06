@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () => {
-  test('Homepage Hero Instant Postal Bar, Calculator preferred timing & 200 submit (zero live calendar)', async ({
+  test('Homepage modest layout, Instant Calculator preferred timing & 200 submit (zero postal search & zero live calendar)', async ({
     page,
   }) => {
     let leadPostCalls = 0;
@@ -16,8 +16,8 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
           body: JSON.stringify({
             ok: true,
             leadId: 'LU-CLEAN26',
-            finalPreTaxCad: 345,
-            areaName: 'Windermere, Keswick, Ambleside & Heritage Valley',
+            finalPreTaxCad: 370,
+            areaName: 'Edmonton Central',
             smsPrefillHref: `sms:+17807101503?&body=${encodeURIComponent(
               `Hi LevelUp Cleaning! I'm ${body.name} booking ${body.preferredDate || 'flexible'}.`,
             )}`,
@@ -33,17 +33,15 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
 
     await page.goto('/');
 
-    const heroForm = page.locator('[data-hero-postal-form]');
-    await heroForm.locator('[data-hero-postal]').fill('T6W');
-    await heroForm.getByRole('button', { name: /Check Instant Price/i }).click();
+    await expect(page.locator('[data-hero-postal-form]')).toHaveCount(0);
+    await expect(page.locator('[data-postal-input]')).toHaveCount(0);
+    await expect(page.locator('.rounded-3xl')).toHaveCount(0);
+    await expect(page.locator('.rounded-2xl')).toHaveCount(0);
+    await expect(page.locator('[data-booking-calendar]')).toHaveCount(0);
 
     const calc = page.locator('[data-calculator-root]');
-    await expect(calc.locator('[data-postal-input]')).toHaveValue('T6W');
-    await expect(calc.locator('[data-postal-badge]')).toContainText('Windermere');
-    await expect(calc.locator('[data-postal-badge]')).toContainText('$0 Travel');
-    await expect(calc.locator('[data-booking-calendar]')).toHaveCount(0);
-
     await calc.locator('[data-bed-btn="3"]').click();
+    await expect(calc.locator('[data-quote-final]')).toHaveText('$370');
     await calc.locator('[data-name-input]').fill('Jordan Taylor');
     await calc.locator('[data-phone-input]').fill('(780) 710-1503');
     await calc.locator('[data-date-input]').fill('Friday morning');
@@ -92,8 +90,6 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     await page.goto('/');
 
     const calc = page.locator('[data-calculator-root]');
-    await calc.locator('[data-postal-input]').fill('T6W');
-    await expect(calc.locator('[data-postal-badge]')).toContainText('$0 Travel');
 
     await calc.locator('[data-service-btn="deep_clean"]').click();
     await expect(calc.locator('[data-addon-price-pill="inside_oven"]')).toHaveText('+$45');
@@ -291,34 +287,5 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     const stickyBar = page.locator('[aria-label="Quick mobile booking actions"]');
     await expect(stickyBar).toBeVisible();
     await expect(stickyBar.locator('[data-sticky-sms]')).toBeVisible();
-  });
-
-  test('Pre-Design Lab (/design-lab): noindex, 3 visual prototype switcher, live CAD quote sync, and 390px mobile fit', async ({
-    page,
-  }) => {
-    await page.goto('/design-lab');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/i);
-
-    await expect(page.locator('[data-proto-panel="tactile"]')).toBeVisible();
-    await expect(page.locator('[data-proto-panel="editorial"]')).toBeHidden();
-    await expect(page.locator('[data-proto-panel="concierge"]')).toBeHidden();
-
-    await page.locator('[data-proto-panel="tactile"] [data-pick-bed="3"]').click();
-    await expect(page.locator('[data-proto-panel="tactile"] [data-out-total]')).toHaveText('$370');
-
-    await page.locator('[data-proto-tab="editorial"]').click();
-    await expect(page.locator('[data-proto-panel="editorial"]')).toBeVisible();
-    await expect(page.locator('[data-proto-panel="editorial"] [data-out-total]')).toHaveText('$370');
-
-    await page.locator('[data-proto-tab="concierge"]').click();
-    await expect(page.locator('[data-proto-panel="concierge"]')).toBeVisible();
-    await expect(page.locator('[data-proto-panel="concierge"] [data-out-total]')).toHaveText('$370');
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    const overflowCheck = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    expect(overflowCheck.scrollWidth).toBeLessThanOrEqual(overflowCheck.innerWidth);
   });
 });

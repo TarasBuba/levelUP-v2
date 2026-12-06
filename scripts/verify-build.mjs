@@ -30,8 +30,7 @@ const EXPECTED_INDEXABLE_ROUTES = [
 ];
 
 const EXPECTED_LP_ROUTES = ['/lp/move-out', '/lp/deep-reset', '/lp/pet-safe'];
-const EXPECTED_LAB_ROUTES = ['/design-lab'];
-const EXPECTED_NOINDEX_ROUTES = [...EXPECTED_LP_ROUTES, ...EXPECTED_LAB_ROUTES];
+const EXPECTED_NOINDEX_ROUTES = [...EXPECTED_LP_ROUTES];
 const ALL_EXPECTED_ROUTES = [...EXPECTED_INDEXABLE_ROUTES, ...EXPECTED_NOINDEX_ROUTES];
 
 const FORBIDDEN_CLAIM_RULES = [
@@ -159,8 +158,8 @@ for (const route of ALL_EXPECTED_ROUTES) {
 
 const allDistFiles = walkFiles(distDir);
 const htmlFiles = allDistFiles.filter((f) => extname(f).toLowerCase() === '.html');
-if (htmlFiles.length !== 22) {
-  errors.push(`Expected exactly 22 HTML pages in dist/, found ${htmlFiles.length}`);
+if (htmlFiles.length !== 21) {
+  errors.push(`Expected exactly 21 HTML pages in dist/, found ${htmlFiles.length}`);
 }
 
 for (const metaFile of ['sitemap.xml', 'robots.txt', 'llms.txt']) {
@@ -195,6 +194,21 @@ let verifiedInternalRefs = 0;
 for (const htmlPath of htmlFiles) {
   const rel = relative(distDir, htmlPath).replace(/\\/g, '/');
   const html = readFileSync(htmlPath, 'utf8');
+
+  const antiSlopPatterns = [
+    { label: 'rounded-3xl', regex: /\brounded-3xl\b/ },
+    { label: 'rounded-2xl', regex: /\brounded-2xl\b/ },
+    { label: 'animate-ping', regex: /\banimate-ping\b/ },
+    { label: 'surface-quiet-luxury', regex: /\bsurface-quiet-luxury\b/ },
+    { label: 'data-hero-postal', regex: /\bdata-hero-postal\b/ },
+    { label: 'data-postal-input', regex: /\bdata-postal-input\b/ },
+    { label: 'data-b2b-postal', regex: /\bdata-b2b-postal\b/ },
+  ];
+  for (const slopRule of antiSlopPatterns) {
+    if (slopRule.regex.test(html)) {
+      errors.push(`Anti-slop / postal violation "${slopRule.label}" matched in dist/${rel}`);
+    }
+  }
 
   const ldMatches = [
     ...html.matchAll(/<script\b[^>]*type=(['"])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script>/gi),
@@ -382,7 +396,7 @@ console.log(
   [
     `[verify-build] PASSED deterministic dist/ verification:`,
     `  - Zero-comment source audit: 0 files with comments`,
-    `  - HTML routes: ${htmlFiles.length}/22 (18 indexable + 3 /lp/* noindex + 1 /design-lab noindex; sitemap.xml=${sitemapLocs.length})`,
+    `  - HTML routes: ${htmlFiles.length}/21 (18 indexable + 3 /lp/* noindex; sitemap.xml=${sitemapLocs.length})`,
     `  - Forbidden claims & secret leaks: 0 across ${allDistFiles.length} built files`,
     `  - JSON-LD @graph (incl. OfferCatalog on /pricing & ItemList on /checklist) & /lp/* isolation: verified`,
     `  - Client JS bundle (${jsFiles.length} chunks): ${(totalGzipJsBytes / 1024).toFixed(2)} KB gzipped (${totalGzipJsBytes}/${MAX_GZIP_JS_BYTES} bytes; raw ${(totalRawJsBytes / 1024).toFixed(2)} KB)`,

@@ -33,7 +33,6 @@ export const NOINDEX_FUNNEL_ROUTES = [
 
 export const NOINDEX_ROUTES = [
   ...NOINDEX_FUNNEL_ROUTES,
-  '/design-lab',
 ] as const;
 
 export const CAPITAL_REGION_CITIES = [

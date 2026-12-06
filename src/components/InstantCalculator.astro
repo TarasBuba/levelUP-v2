@@ -74,15 +74,14 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     {!compact && (
       <div class="max-w-3xl mb-8 sm:mb-10">
-        <span class="inline-flex items-center gap-2 rounded-full border border-brass/45 bg-brass/15 px-3.5 py-1 text-xs font-semibold tracking-wider uppercase text-spruce">
-          <span class="h-1.5 w-1.5 rounded-full bg-brass" aria-hidden="true"></span>
-          45-Second Hybrid Quote Engine • $0 Upfront Deposit
-        </span>
-        <h2 class="mt-3 font-serif text-3xl sm:text-4xl font-semibold text-spruce">
-          Instant Edmonton Flat-Rate &amp; Hourly Price Calculator
+        <p class="text-xs font-semibold tracking-wider uppercase text-eucalyptus">
+          Online Estimate • $0 Upfront Deposit
+        </p>
+        <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-spruce">
+          Edmonton Flat-Rate &amp; Hourly Price Calculator
         </h2>
         <p class="mt-2.5 text-base leading-relaxed text-spruce/80">
-          Transparent pre-tax Canadian dollars (+ 5% AB GST where applicable). Check your Edmonton postal zone, customize your rooms, and reserve with $0 down today.
+          Pre-tax Canadian dollars (+ 5% AB GST where applicable). Select your rooms, customize add-ons, and reserve with $0 down today across Edmonton, St. Albert, and Sherwood Park.
         </p>
       </div>
     )}
@@ -92,70 +91,26 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       novalidate
       class="grid gap-6 lg:grid-cols-12 lg:items-start"
     >
-      <div class="lg:col-span-7 space-y-6">
-        <div class="rounded-3xl border border-mist/35 bg-card p-5 sm:p-7 shadow-2xs">
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-spruce font-mono text-xs font-bold text-linen">
-              1
-            </span>
-            <h3 class="font-serif text-lg sm:text-xl font-semibold text-spruce">
-              Check Your Greater Edmonton Postal Code
-            </h3>
-          </div>
-
-          <div class="mt-4 grid gap-3 sm:grid-cols-12 sm:items-center">
-            <div class="sm:col-span-5">
-              <label for="calc-postal-input" class="sr-only">
-                Edmonton or Capital Region Postal Code (FSA)
-              </label>
-              <input
-                id="calc-postal-input"
-                name="postalCode"
-                type="text"
-                inputmode="text"
-                maxlength="7"
-                autocomplete="postal-code"
-                placeholder="e.g. T5K, T6W, T8N"
-                data-postal-input
-                class="w-full min-h-[48px] rounded-2xl border border-mist/50 bg-linen px-4 py-3 text-base font-semibold uppercase tracking-wider text-spruce placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-spruce/50 focus:border-eucalyptus"
-              />
-            </div>
-            <div class="sm:col-span-7">
-              <div
-                data-postal-badge
-                aria-live="polite"
-                class="flex min-h-[48px] items-center rounded-2xl border border-mist/30 bg-linen/80 px-4 py-2.5 text-xs sm:text-sm text-spruce/80"
-              >
-                Enter your 3-character FSA (T5*, T6*, T8N, T8A, T7X, T9E…) to verify $0 travel zone.
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="rounded-3xl border border-mist/35 bg-card p-5 sm:p-7 shadow-2xs space-y-6">
+      <div class="lg:col-span-7 rounded-lg border border-spruce/15 bg-[#FFFDF9] p-5 sm:p-7 divide-y divide-spruce/12 space-y-6">
+        <div class="space-y-6 pb-6">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex items-center gap-2.5">
-              <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-spruce font-mono text-xs font-bold text-linen">
-                2
-              </span>
-              <h3 class="font-serif text-lg sm:text-xl font-semibold text-spruce">
-                Customize Your Clean
-              </h3>
-            </div>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-spruce">
+              1. Cleaning Package &amp; Home Size
+            </h3>
 
             <div
               role="group"
               aria-label="Pricing mode toggle"
-              class="inline-grid grid-cols-2 rounded-full border border-mist/40 bg-linen p-1"
+              class="inline-grid grid-cols-2 rounded-md border border-spruce/20 bg-linen p-0.5"
             >
               <button
                 type="button"
                 data-mode-btn="flat_rate"
                 aria-pressed={initialMode === 'flat_rate' ? 'true' : 'false'}
                 class:list={[
-                  'min-h-[44px] rounded-full px-3.5 py-2 text-xs font-semibold transition cursor-pointer',
+                  'min-h-[42px] rounded-md px-3.5 py-2 text-xs font-semibold transition cursor-pointer',
                   initialMode === 'flat_rate'
-                    ? 'bg-eucalyptus text-linen shadow-2xs'
+                    ? 'bg-eucalyptus text-linen'
                     : 'text-spruce hover:bg-card',
                 ]}
               >
@@ -166,9 +121,9 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                 data-mode-btn="hourly"
                 aria-pressed={initialMode === 'hourly' ? 'true' : 'false'}
                 class:list={[
-                  'min-h-[44px] rounded-full px-3.5 py-2 text-xs font-semibold transition cursor-pointer',
+                  'min-h-[42px] rounded-md px-3.5 py-2 text-xs font-semibold transition cursor-pointer',
                   initialMode === 'hourly'
-                    ? 'bg-eucalyptus text-linen shadow-2xs'
+                    ? 'bg-eucalyptus text-linen'
                     : 'text-spruce hover:bg-card',
                 ]}
               >
@@ -179,8 +134,8 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
 
           <div data-flat-rate-panel hidden={initialMode !== 'flat_rate'} class="space-y-6">
             <div>
-              <p class="text-xs font-bold uppercase tracking-wider text-spruce/75 mb-2.5">
-                Select Cleaning Package
+              <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70 mb-2.5">
+                Select Package
               </p>
               <div class="grid gap-2.5 sm:grid-cols-2">
                 {packageOptions.map((pkg) => {
@@ -191,22 +146,19 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                       data-service-btn={pkg.id}
                       aria-pressed={active ? 'true' : 'false'}
                       class:list={[
-                        'flex min-h-[64px] flex-col items-start justify-center rounded-2xl border p-3.5 text-left transition cursor-pointer',
+                        'flex min-h-[62px] flex-col items-start justify-center rounded-md border p-3.5 text-left transition cursor-pointer',
                         active
-                          ? 'border-eucalyptus bg-eucalyptus text-linen shadow-xs'
-                          : 'border-mist/35 bg-linen text-spruce hover:border-eucalyptus',
+                          ? 'border-eucalyptus bg-eucalyptus/12 text-spruce'
+                          : 'border-spruce/15 bg-linen text-spruce hover:border-eucalyptus',
                       ]}
                     >
                       <span class="flex w-full items-center justify-between gap-2 text-sm font-semibold">
                         <span>{pkg.label}</span>
-                        <span class="font-mono text-xs opacity-90">From ${pkg.fromCad}</span>
+                        <span class="font-mono tabular-nums text-xs text-eucalyptus font-semibold">From ${pkg.fromCad}</span>
                       </span>
                       <span
                         data-service-tag
-                        class:list={[
-                          'mt-0.5 text-xs',
-                          active ? 'text-linen/90' : 'text-spruce/75',
-                        ]}
+                        class="mt-0.5 text-xs text-spruce/75"
                       >
                         {pkg.tag}
                       </span>
@@ -218,7 +170,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
 
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-spruce/75 mb-2">
+                <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70 mb-2">
                   Bedrooms
                 </p>
                 <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Number of bedrooms">
@@ -231,10 +183,10 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                         aria-label={`${num} ${num === 1 ? 'bedroom' : 'bedrooms'}`}
                         aria-pressed={active ? 'true' : 'false'}
                         class:list={[
-                          'min-h-[44px] rounded-xl border text-sm font-semibold transition cursor-pointer',
+                          'min-h-[44px] rounded-md border font-mono tabular-nums text-sm font-semibold transition cursor-pointer',
                           active
                             ? 'border-eucalyptus bg-eucalyptus text-linen'
-                            : 'border-mist/35 bg-linen text-spruce hover:border-eucalyptus',
+                            : 'border-spruce/15 bg-linen text-spruce hover:border-eucalyptus',
                         ]}
                       >
                         {num}
@@ -246,7 +198,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
 
               <div>
                 <div class="flex items-center justify-between mb-2">
-                  <p class="text-xs font-bold uppercase tracking-wider text-spruce/75">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70">
                     Bathrooms
                   </p>
                   <span class="text-[11px] text-spruce/70">1st incl., +$25/extra</span>
@@ -261,10 +213,10 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                         aria-label={`${num} ${num === 1 ? 'bathroom' : 'bathrooms'}`}
                         aria-pressed={active ? 'true' : 'false'}
                         class:list={[
-                          'min-h-[44px] rounded-xl border text-sm font-semibold transition cursor-pointer',
+                          'min-h-[44px] rounded-md border font-mono tabular-nums text-sm font-semibold transition cursor-pointer',
                           active
                             ? 'border-eucalyptus bg-eucalyptus text-linen'
-                            : 'border-mist/35 bg-linen text-spruce hover:border-eucalyptus',
+                            : 'border-spruce/15 bg-linen text-spruce hover:border-eucalyptus',
                         ]}
                       >
                         {num}
@@ -277,13 +229,13 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
           </div>
 
           <div data-hourly-panel hidden={initialMode !== 'hourly'} class="space-y-5">
-            <div class="rounded-2xl border border-eucalyptus/30 bg-eucalyptus/8 p-4 text-xs sm:text-sm text-spruce">
-              <span class="font-semibold">$48/hr per specialist</span> (below the $50/hr Edmonton 30-company median). Hand us your priority room list—we work top-to-bottom with commercial HEPA &amp; botanical kits.
+            <div class="border-l-2 border-eucalyptus pl-3.5 py-1 text-xs sm:text-sm text-spruce/85">
+              <span class="font-semibold text-spruce">$48/hr per specialist</span> (below the $50/hr Edmonton 30-company median). Priority-room cleaning with HEPA &amp; botanical kits.
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-spruce/75 mb-2">
+                <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70 mb-2">
                   Hours (3 to 10 hrs)
                 </p>
                 <div class="flex items-center gap-2">
@@ -291,13 +243,13 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                     type="button"
                     data-hours-step="-1"
                     aria-label="Decrease hours"
-                    class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-mist/40 bg-linen text-base font-bold text-spruce hover:border-eucalyptus cursor-pointer"
+                    class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-spruce/20 bg-linen text-base font-bold text-spruce hover:border-eucalyptus cursor-pointer"
                   >
                     −
                   </button>
                   <div
                     data-hours-display
-                    class="flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-mist/35 bg-linen font-semibold text-spruce text-sm"
+                    class="flex min-h-[44px] flex-1 items-center justify-center rounded-md border border-spruce/15 bg-linen font-mono text-sm font-semibold text-spruce"
                   >
                     4 Hours
                   </div>
@@ -305,7 +257,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                     type="button"
                     data-hours-step="1"
                     aria-label="Increase hours"
-                    class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-mist/40 bg-linen text-base font-bold text-spruce hover:border-eucalyptus cursor-pointer"
+                    class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-spruce/20 bg-linen text-base font-bold text-spruce hover:border-eucalyptus cursor-pointer"
                   >
                     +
                   </button>
@@ -313,7 +265,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
               </div>
 
               <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-spruce/75 mb-2">
+                <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70 mb-2">
                   Specialists (1 to 3)
                 </p>
                 <div class="grid grid-cols-3 gap-2" role="group" aria-label="Number of cleaning specialists">
@@ -323,10 +275,10 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                       data-cleaner-btn={String(count)}
                       aria-pressed={count === 1 ? 'true' : 'false'}
                       class:list={[
-                        'min-h-[44px] rounded-xl border text-xs sm:text-sm font-semibold transition cursor-pointer',
+                        'min-h-[44px] rounded-md border text-xs sm:text-sm font-semibold transition cursor-pointer',
                         count === 1
                           ? 'border-eucalyptus bg-eucalyptus text-linen'
-                          : 'border-mist/35 bg-linen text-spruce hover:border-eucalyptus',
+                          : 'border-spruce/15 bg-linen text-spruce hover:border-eucalyptus',
                       ]}
                     >
                       {count} {count === 1 ? 'Cleaner' : 'Cleaners'}
@@ -339,7 +291,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
 
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <p class="text-xs font-bold uppercase tracking-wider text-spruce/75">
+              <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70">
                 Visit Frequency
               </p>
               <span
@@ -362,10 +314,10 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                     disabled={disabled}
                     aria-pressed={active ? 'true' : 'false'}
                     class:list={[
-                      'flex min-h-[48px] flex-col items-center justify-center rounded-xl border px-3 py-2 text-xs transition',
+                      'flex min-h-[48px] flex-col items-center justify-center rounded-md border px-3 py-2 text-xs transition',
                       active
                         ? 'border-eucalyptus bg-eucalyptus text-linen font-semibold'
-                        : 'border-mist/35 bg-linen text-spruce hover:border-eucalyptus',
+                        : 'border-spruce/15 bg-linen text-spruce hover:border-eucalyptus',
                       disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer',
                     ]}
                   >
@@ -379,13 +331,13 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
 
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <p class="text-xs font-bold uppercase tracking-wider text-spruce/75">
-                Precision Add-Ons
+              <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70">
+                Optional Add-Ons
               </p>
               <span
                 data-moveout-free-banner
                 hidden={!(initialMode === 'flat_rate' && defaultService === 'move_out')}
-                class="inline-flex items-center gap-1 rounded-full bg-eucalyptus/15 border border-eucalyptus/35 px-3 py-0.5 text-xs font-semibold text-eucalyptus"
+                class="text-xs font-semibold text-eucalyptus"
               >
                 ✓ Oven + Fridge + Cabinets Included FREE ($135 value)
               </span>
@@ -402,10 +354,10 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                   <label
                     data-addon-card={addonId}
                     class:list={[
-                      'flex min-h-[48px] items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs sm:text-sm transition cursor-pointer',
+                      'flex min-h-[46px] items-center justify-between gap-2.5 rounded-md border px-3.5 py-2 text-xs sm:text-sm transition cursor-pointer',
                       isChecked
                         ? 'border-eucalyptus bg-eucalyptus/10 text-spruce font-medium'
-                        : 'border-mist/35 bg-linen text-spruce hover:border-eucalyptus',
+                        : 'border-spruce/15 bg-linen text-spruce hover:border-eucalyptus',
                     ]}
                   >
                     <span class="flex items-center gap-2.5 min-w-0">
@@ -423,10 +375,8 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                       data-addon-price-pill={addonId}
                       data-regular-price={String(addonCfg.priceCad)}
                       class:list={[
-                        'shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
-                        isLockedFree
-                          ? 'bg-eucalyptus text-linen'
-                          : 'bg-card text-spruce/85',
+                        'shrink-0 font-mono tabular-nums text-xs font-semibold',
+                        isLockedFree ? 'text-eucalyptus' : 'text-spruce/80',
                       ]}
                     >
                       {isLockedFree ? 'Included FREE' : `+$${addonCfg.priceCad}`}
@@ -438,19 +388,14 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
           </div>
         </div>
 
-        <div class="rounded-3xl border border-mist/35 bg-card p-5 sm:p-7 shadow-2xs space-y-5">
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-spruce font-mono text-xs font-bold text-linen">
-              3
-            </span>
-            <div>
-              <h3 class="font-serif text-lg sm:text-xl font-semibold text-spruce">
-                Lock In Your Rate ($0 Upfront Deposit)
-              </h3>
-              <p class="text-xs text-spruce/75">
-                Pay only after your 50-point walkthrough sign-off (or SMS photo-verified report).
-              </p>
-            </div>
+        <div class="pt-6 space-y-5">
+          <div>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-spruce">
+              2. Reserve With $0 Upfront Deposit
+            </h3>
+            <p class="mt-1 text-xs text-spruce/75">
+              Pay only after your 50-point walkthrough sign-off (or SMS photo-verified report).
+            </p>
           </div>
 
           <div class="hidden" aria-hidden="true">
@@ -473,7 +418,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                 autocomplete="name"
                 placeholder="Jordan Taylor"
                 data-name-input
-                class="w-full min-h-[46px] rounded-xl border border-mist/45 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
+                class="w-full min-h-[46px] rounded-md border border-spruce/20 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
               />
             </div>
 
@@ -489,7 +434,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                 autocomplete="tel"
                 placeholder="(780) 710-1503"
                 data-phone-input
-                class="w-full min-h-[46px] rounded-xl border border-mist/45 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
+                class="w-full min-h-[46px] rounded-md border border-spruce/20 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
               />
             </div>
 
@@ -504,7 +449,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                 autocomplete="email"
                 placeholder="you@example.ca"
                 data-email-input
-                class="w-full min-h-[46px] rounded-xl border border-mist/45 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
+                class="w-full min-h-[46px] rounded-md border border-spruce/20 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
               />
             </div>
 
@@ -516,14 +461,14 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                 id="calc-preferred-date"
                 name="preferredDate"
                 type="text"
-                placeholder="e.g. Friday morning, Dec 28, or Flexible"
+                placeholder="e.g. Friday morning or Flexible"
                 data-date-input
-                class="w-full min-h-[46px] rounded-xl border border-mist/45 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
+                class="w-full min-h-[46px] rounded-md border border-spruce/20 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
               />
             </div>
           </div>
 
-          <label class="flex min-h-[44px] items-center gap-3 rounded-2xl border border-mist/35 bg-linen px-4 py-2.5 text-xs sm:text-sm font-medium text-spruce cursor-pointer">
+          <label class="flex min-h-[44px] items-center gap-3 text-xs sm:text-sm font-medium text-spruce cursor-pointer">
             <input
               type="checkbox"
               name="hasPets"
@@ -533,17 +478,17 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             <span>Pets at home (our 100% bleach-free botanical eucalyptus kit is standard on every visit)</span>
           </label>
 
-          <div class="rounded-2xl border border-dashed border-mist/60 bg-linen/90 p-4 space-y-2.5">
+          <div class="rounded-md border border-dashed border-spruce/25 bg-linen p-4 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p class="text-xs sm:text-sm font-semibold text-spruce">
                   Snap &amp; Lock Exact Price <span class="font-normal text-spruce/70">(Optional • 1–2 photos)</span>
                 </p>
                 <p class="text-xs text-spruce/75">
-                  Attach up to 2 quick kitchen/bath photos so our Edmonton lead team locks your exact rate before arrival.
+                  Attach up to 2 kitchen/bath photos so our Edmonton lead team locks your exact rate before arrival.
                 </p>
               </div>
-              <label class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-spruce/25 bg-card px-4 py-2 text-xs font-semibold text-spruce hover:border-eucalyptus cursor-pointer">
+              <label class="inline-flex min-h-[44px] items-center justify-center rounded-md border border-spruce/25 bg-[#FFFDF9] px-4 py-2 text-xs font-semibold text-spruce hover:border-eucalyptus cursor-pointer">
                 <span>+ Attach Photos</span>
                 <input
                   type="file"
@@ -567,13 +512,13 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
               rows="2"
               placeholder="e.g. Vacant condo with lockbox, Calacatta quartz island, need RTA landlord receipt..."
               data-notes-input
-              class="w-full rounded-xl border border-mist/45 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
+              class="w-full rounded-md border border-spruce/20 bg-linen px-3.5 py-2.5 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
             ></textarea>
           </div>
 
           <label
             data-casl-wrapper
-            class="flex min-h-[48px] items-start gap-3 rounded-2xl border border-mist/45 bg-linen p-3.5 text-xs leading-relaxed text-spruce cursor-pointer"
+            class="flex min-h-[48px] items-start gap-3 rounded-md border border-spruce/20 bg-linen p-3.5 text-xs leading-relaxed text-spruce cursor-pointer"
           >
             <input
               type="checkbox"
@@ -590,24 +535,24 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             data-form-error
             role="alert"
             hidden
-            class="rounded-2xl border border-brass bg-brass/20 px-4 py-3 text-xs sm:text-sm font-semibold text-spruce"
+            class="rounded-md border border-brass bg-brass/18 px-4 py-3 text-xs sm:text-sm font-semibold text-spruce"
           ></div>
 
           <div
             data-form-success
             role="status"
             hidden
-            class="rounded-2xl border border-eucalyptus bg-eucalyptus/12 p-5 space-y-3 text-spruce"
+            class="rounded-md border border-eucalyptus bg-eucalyptus/10 p-5 space-y-3 text-spruce"
           >
             <p class="font-serif text-xl font-semibold text-spruce">
-              ✓ Request Received — $0 Upfront Reserved!
+              ✓ Request Received — $0 Upfront Reserved
             </p>
             <p data-success-detail class="text-sm leading-relaxed text-spruce/90"></p>
             <div class="pt-1">
               <a
                 href={initialSmsHref}
                 data-success-sms
-                class="inline-flex min-h-[44px] items-center justify-center rounded-full bg-eucalyptus px-5 py-2.5 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
+                class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-5 py-2.5 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
               >
                 Send Instant 1-Tap SMS Confirmation →
               </a>
@@ -618,7 +563,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             <button
               type="submit"
               data-submit-btn
-              class="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-eucalyptus px-6 py-3 text-sm font-semibold text-linen shadow-sm transition hover:bg-eucalyptus-hover cursor-pointer"
+              class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-eucalyptus px-6 py-3 text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover cursor-pointer"
             >
               <span>Lock In My Rate ($0 Upfront)</span>
             </button>
@@ -626,7 +571,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             <a
               href={initialSmsHref}
               data-sms-prefill
-              class="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-spruce/30 bg-linen px-5 py-3 text-sm font-semibold text-spruce transition hover:border-eucalyptus"
+              class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border border-spruce/25 bg-linen px-5 py-3 text-sm font-semibold text-spruce transition hover:border-eucalyptus"
             >
               <span>1-Tap Pre-Filled SMS</span>
               <span aria-hidden="true">↗</span>
@@ -636,15 +581,15 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       </div>
 
       <aside class="lg:col-span-5 lg:sticky lg:top-24">
-        <div class="rounded-3xl border border-spruce/20 bg-spruce p-6 sm:p-8 text-linen shadow-xl space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-linen/75">
-              Live Estimated Total
+        <div class="rounded-lg border border-spruce/18 bg-[#FFFDF9] p-6 sm:p-7 text-spruce space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-spruce/12 pb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-spruce/70">
+              Itemized Estimated Total
             </span>
             <span
               data-quote-promo-badge
               hidden={initialQuote.promo.discountCad <= 0}
-              class="inline-flex items-center gap-1.5 rounded-full border border-brass/60 bg-brass/20 px-3 py-1 text-xs font-semibold text-linen"
+              class="text-xs font-semibold text-eucalyptus"
             >
               {initialQuote.promo.badge}
             </span>
@@ -654,22 +599,22 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             <div class="flex items-baseline gap-2">
               <span
                 data-quote-final
-                class="font-serif text-5xl sm:text-6xl font-semibold tracking-tight text-linen"
+                class="font-serif tabular-nums text-5xl font-semibold tracking-tight text-spruce"
               >
                 ${initialQuote.finalPreTaxCad}
               </span>
-              <span class="text-base font-semibold text-linen/80">CAD pre-tax</span>
+              <span class="text-sm font-semibold text-spruce/75">CAD pre-tax</span>
             </div>
-            <p data-quote-gst class="mt-1.5 text-xs text-linen/80">
+            <p data-quote-gst class="mt-1.5 text-xs text-spruce/75">
               + 5% AB GST where applicable (est. ${initialQuote.estimatedGstCad.toFixed(2)} GST)
             </p>
           </div>
 
-          <div class="space-y-2">
+          <div class="space-y-2 text-xs">
             <div
               data-quote-savings-pill
               hidden={initialQuote.competitorSavingsCad <= 0}
-              class="rounded-2xl border border-mist/35 bg-linen/10 px-4 py-2.5 text-xs font-semibold text-linen"
+              class="border-l-2 border-brass pl-3 py-0.5 font-medium text-spruce/85"
             >
               Saves ${initialQuote.competitorSavingsCad} CAD vs. ${initialQuote.competitorMedianCad} Edmonton 30-company median
             </div>
@@ -677,73 +622,71 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             <div
               data-quote-free-bundle
               hidden={initialQuote.includedFreeSavingsCad <= 0}
-              class="rounded-2xl border border-eucalyptus bg-eucalyptus/30 px-4 py-2.5 text-xs font-semibold text-linen"
+              class="border-l-2 border-eucalyptus pl-3 py-0.5 font-semibold text-eucalyptus"
             >
               ✓ Includes $135 Appliance Bundle FREE (Inside Oven, Fridge &amp; Cabinets)
             </div>
           </div>
 
-          <div class="space-y-2.5 border-y border-linen/15 py-4 text-xs sm:text-sm">
-            <div class="flex items-center justify-between gap-3">
-              <span data-line-service-label class="text-linen/85">{initialQuote.serviceTitle}</span>
-              <span data-line-base-price class="font-semibold text-linen">${initialQuote.basePriceCad}</span>
+          <div class="divide-y divide-spruce/10 border-y border-spruce/15 text-xs sm:text-sm">
+            <div class="flex items-center justify-between gap-3 py-2.5">
+              <span data-line-service-label class="text-spruce/85">{initialQuote.serviceTitle}</span>
+              <span data-line-base-price class="font-mono tabular-nums font-semibold text-spruce">${initialQuote.basePriceCad}</span>
             </div>
 
             <div
               data-row-baths
               hidden={initialQuote.extraBathroomFeeCad <= 0}
-              class="flex items-center justify-between gap-3"
+              class="flex items-center justify-between gap-3 py-2.5"
             >
-              <span class="text-linen/80">Extra Bathroom Detailing</span>
-              <span data-line-baths class="font-semibold text-linen">+${initialQuote.extraBathroomFeeCad}</span>
+              <span class="text-spruce/80">Extra Bathroom Detailing</span>
+              <span data-line-baths class="font-mono tabular-nums font-semibold text-spruce">+${initialQuote.extraBathroomFeeCad}</span>
             </div>
 
             <div
               data-row-addons
               hidden={initialQuote.addonsTotalCad <= 0}
-              class="flex items-center justify-between gap-3"
+              class="flex items-center justify-between gap-3 py-2.5"
             >
-              <span class="text-linen/80">Selected Precision Add-Ons</span>
-              <span data-line-addons class="font-semibold text-linen">+${initialQuote.addonsTotalCad}</span>
+              <span class="text-spruce/80">Selected Add-Ons</span>
+              <span data-line-addons class="font-mono tabular-nums font-semibold text-spruce">+${initialQuote.addonsTotalCad}</span>
             </div>
 
-            <div class="flex items-center justify-between gap-3">
-              <span data-line-travel-label class="text-linen/80">Greater Edmonton Travel Zone</span>
-              <span data-line-travel class="font-semibold text-linen">
-                {initialQuote.travelFeeCad === 0 ? '$0 Travel' : `+$${initialQuote.travelFeeCad}`}
-              </span>
+            <div class="flex items-center justify-between gap-3 py-2.5">
+              <span class="text-spruce/80">Edmonton, St. Albert &amp; Sherwood Park</span>
+              <span class="font-mono tabular-nums font-semibold text-spruce">$0 Travel</span>
             </div>
 
             <div
               data-row-freq
               hidden={initialQuote.frequencyDiscountCad <= 0}
-              class="flex items-center justify-between gap-3 text-linen"
+              class="flex items-center justify-between gap-3 py-2.5 text-eucalyptus"
             >
               <span data-line-freq-label>Recurring Plan Discount ({initialQuote.frequencyDiscountPct}%)</span>
-              <span data-line-freq class="font-semibold text-brass">−${initialQuote.frequencyDiscountCad}</span>
+              <span data-line-freq class="font-mono tabular-nums font-semibold">−${initialQuote.frequencyDiscountCad}</span>
             </div>
 
             <div
               data-row-promo
               hidden={initialQuote.promo.discountCad <= 0}
-              class="flex items-center justify-between gap-3 text-linen"
+              class="flex items-center justify-between gap-3 py-2.5 text-eucalyptus"
             >
               <span data-line-promo-label>Active Promo Savings</span>
-              <span data-line-promo class="font-semibold text-brass">−${initialQuote.promo.discountCad}</span>
+              <span data-line-promo class="font-mono tabular-nums font-semibold">−${initialQuote.promo.discountCad}</span>
             </div>
           </div>
 
-          <div class="rounded-2xl bg-linen/10 p-4 space-y-1.5">
-            <div class="flex items-center justify-between text-sm font-bold text-linen">
+          <div class="rounded-md bg-linen border border-spruce/15 p-4 space-y-1">
+            <div class="flex items-center justify-between text-sm font-bold text-spruce">
               <span>Due Today to Book</span>
-              <span class="text-brass">$0.00 CAD</span>
+              <span class="font-mono tabular-nums text-eucalyptus">$0.00 CAD</span>
             </div>
-            <p class="text-xs leading-relaxed text-linen/80">
-              Settle via Interac e-Transfer or card only after your on-site 50-point walkthrough sign-off (or SMS photo-verified report for lockbox homes).
+            <p class="text-xs leading-relaxed text-spruce/75">
+              Settle via Interac e-Transfer or card only after your on-site 50-point walkthrough sign-off (or SMS photo-verified report).
             </p>
           </div>
 
-          <ul class="space-y-1.5 text-xs text-linen/80">
+          <ul class="space-y-1.5 text-xs text-spruce/80">
             <li>• City of Edmonton Licensed &amp; Background-Checked Specialists</li>
             <li>• 100% Pet &amp; Kid Safe Botanical Eucalyptus Formulas</li>
             <li>• Official Itemized Receipt Issued Upon Completion</li>
@@ -765,7 +708,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     ServiceId,
     SnapPhotoAttachment,
   } from '../types/contracts';
-  import { lookupPostalCode } from '../lib/postal';
   import { buildSmsPrefillHref, calculateQuote } from '../lib/pricing';
   import { trackClientLeadConversion } from '../lib/tracking';
 
@@ -854,14 +796,11 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     let frequency: Frequency = (root.dataset.defaultFrequency as Frequency) || 'one_time';
     let hours = 4;
     let cleaners = 1;
-    let postalCode = '';
     let userAddons = new Set<AddonId>(
       JSON.parse(root.dataset.defaultAddons || '[]') as AddonId[],
     );
     let snapPhotos: SnapPhotoAttachment[] = [];
 
-    const postalInput = root.querySelector<HTMLInputElement>('[data-postal-input]');
-    const postalBadge = root.querySelector<HTMLElement>('[data-postal-badge]');
     const flatPanel = root.querySelector<HTMLElement>('[data-flat-rate-panel]');
     const hourlyPanel = root.querySelector<HTMLElement>('[data-hourly-panel]');
     const hoursDisplay = root.querySelector<HTMLElement>('[data-hours-display]');
@@ -897,8 +836,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     const lineBaths = root.querySelector<HTMLElement>('[data-line-baths]');
     const rowAddons = root.querySelector<HTMLElement>('[data-row-addons]');
     const lineAddons = root.querySelector<HTMLElement>('[data-line-addons]');
-    const lineTravelLabel = root.querySelector<HTMLElement>('[data-line-travel-label]');
-    const lineTravel = root.querySelector<HTMLElement>('[data-line-travel]');
     const rowFreq = root.querySelector<HTMLElement>('[data-row-freq]');
     const lineFreqLabel = root.querySelector<HTMLElement>('[data-line-freq-label]');
     const lineFreq = root.querySelector<HTMLElement>('[data-line-freq]');
@@ -917,7 +854,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         addons: Array.from(userAddons),
         hours,
         cleaners,
-        postalCode,
+        postalCode: 'T5J',
         promoQuery: initialPromo,
       };
     }
@@ -936,7 +873,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         btn.setAttribute('aria-pressed', String(active));
         btn.classList.toggle('bg-eucalyptus', active);
         btn.classList.toggle('text-linen', active);
-        btn.classList.toggle('shadow-2xs', active);
         btn.classList.toggle('text-spruce', !active);
       });
 
@@ -944,16 +880,9 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         const active = btn.dataset.serviceBtn === service;
         btn.setAttribute('aria-pressed', String(active));
         btn.classList.toggle('border-eucalyptus', active);
-        btn.classList.toggle('bg-eucalyptus', active);
-        btn.classList.toggle('text-linen', active);
-        btn.classList.toggle('border-mist/35', !active);
+        btn.classList.toggle('bg-eucalyptus/12', active);
+        btn.classList.toggle('border-spruce/15', !active);
         btn.classList.toggle('bg-linen', !active);
-        btn.classList.toggle('text-spruce', !active);
-        const tag = btn.querySelector<HTMLElement>('[data-service-tag]');
-        if (tag) {
-          tag.classList.toggle('text-linen/90', active);
-          tag.classList.toggle('text-spruce/75', !active);
-        }
       });
 
       root.querySelectorAll<HTMLButtonElement>('[data-bed-btn]').forEach((btn) => {
@@ -962,7 +891,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         btn.classList.toggle('border-eucalyptus', active);
         btn.classList.toggle('bg-eucalyptus', active);
         btn.classList.toggle('text-linen', active);
-        btn.classList.toggle('border-mist/35', !active);
+        btn.classList.toggle('border-spruce/15', !active);
         btn.classList.toggle('bg-linen', !active);
         btn.classList.toggle('text-spruce', !active);
       });
@@ -973,7 +902,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         btn.classList.toggle('border-eucalyptus', active);
         btn.classList.toggle('bg-eucalyptus', active);
         btn.classList.toggle('text-linen', active);
-        btn.classList.toggle('border-mist/35', !active);
+        btn.classList.toggle('border-spruce/15', !active);
         btn.classList.toggle('bg-linen', !active);
         btn.classList.toggle('text-spruce', !active);
       });
@@ -984,7 +913,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         btn.classList.toggle('border-eucalyptus', active);
         btn.classList.toggle('bg-eucalyptus', active);
         btn.classList.toggle('text-linen', active);
-        btn.classList.toggle('border-mist/35', !active);
+        btn.classList.toggle('border-spruce/15', !active);
         btn.classList.toggle('bg-linen', !active);
         btn.classList.toggle('text-spruce', !active);
       });
@@ -999,7 +928,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         btn.classList.toggle('bg-eucalyptus', active);
         btn.classList.toggle('text-linen', active);
         btn.classList.toggle('font-semibold', active);
-        btn.classList.toggle('border-mist/35', !active);
+        btn.classList.toggle('border-spruce/15', !active);
         btn.classList.toggle('bg-linen', !active);
         btn.classList.toggle('text-spruce', !active);
         btn.classList.toggle('opacity-45', disabled);
@@ -1018,7 +947,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
           card.classList.toggle('border-eucalyptus', cb.checked);
           card.classList.toggle('bg-eucalyptus/10', cb.checked);
           card.classList.toggle('font-medium', cb.checked);
-          card.classList.toggle('border-mist/35', !cb.checked);
+          card.classList.toggle('border-spruce/15', !cb.checked);
           card.classList.toggle('bg-linen', !cb.checked);
         }
 
@@ -1026,17 +955,14 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         if (pill) {
           const regPrice = pill.dataset.regularPrice || '45';
           pill.textContent = lockedFree ? 'Included FREE' : `+$${regPrice}`;
-          pill.classList.toggle('bg-eucalyptus', lockedFree);
-          pill.classList.toggle('text-linen', lockedFree);
-          pill.classList.toggle('bg-card', !lockedFree);
-          pill.classList.toggle('text-spruce/85', !lockedFree);
+          pill.classList.toggle('text-eucalyptus', lockedFree);
+          pill.classList.toggle('text-spruce/80', !lockedFree);
         }
       });
     }
 
     function updateSummaryUI() {
       const quote = calculateQuote(buildCurrentQuoteInput());
-      const postalCheck = postalCode ? lookupPostalCode(postalCode) : null;
 
       if (finalEl) finalEl.textContent = `$${quote.finalPreTaxCad}`;
       if (gstEl) {
@@ -1071,17 +997,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       if (rowAddons) rowAddons.hidden = quote.addonsTotalCad <= 0;
       if (lineAddons) lineAddons.textContent = `+$${quote.addonsTotalCad}`;
 
-      if (lineTravelLabel) {
-        lineTravelLabel.textContent =
-          postalCheck && postalCheck.valid
-            ? `Travel Zone (${postalCheck.municipality})`
-            : 'Greater Edmonton Travel Zone';
-      }
-      if (lineTravel) {
-        lineTravel.textContent =
-          quote.travelFeeCad === 0 ? '$0 Travel' : `+$${quote.travelFeeCad}`;
-      }
-
       if (rowFreq) rowFreq.hidden = quote.frequencyDiscountCad <= 0;
       if (lineFreqLabel) {
         lineFreqLabel.textContent = `Recurring Plan Discount (${quote.frequencyDiscountPct}%)`;
@@ -1091,69 +1006,12 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       if (rowPromo) rowPromo.hidden = quote.promo.discountCad <= 0;
       if (linePromo) linePromo.textContent = `−$${quote.promo.discountCad}`;
 
-      const smsHref = buildSmsPrefillHref(
-        quote,
-        postalCheck?.valid ? postalCheck.normalizedFsa : postalCode,
-        nameInput?.value,
-      );
+      const smsHref = buildSmsPrefillHref(quote, 'Edmonton', nameInput?.value);
       if (smsPrefillLink) smsPrefillLink.href = smsHref;
       document.querySelectorAll<HTMLAnchorElement>('[data-sticky-sms]').forEach((el) => {
         el.href = smsHref;
       });
     }
-
-    function updatePostalUI() {
-      postalCode = (postalInput?.value || '').trim().toUpperCase();
-      if (!postalBadge) return;
-
-      if (!postalCode) {
-        postalBadge.className =
-          'flex min-h-[48px] items-center rounded-2xl border border-mist/30 bg-linen/80 px-4 py-2.5 text-xs sm:text-sm text-spruce/80';
-        postalBadge.textContent =
-          'Enter your 3-character FSA (T5*, T6*, T8N, T8A, T7X, T9E…) to verify $0 travel zone.';
-        return;
-      }
-
-      const cleaned = postalCode.replace(/[\s-]+/g, '');
-      if (cleaned.length < 3) {
-        postalBadge.className =
-          'flex min-h-[48px] items-center rounded-2xl border border-mist/30 bg-linen/80 px-4 py-2.5 text-xs sm:text-sm text-spruce/80';
-        postalBadge.textContent = 'Keep typing your 3-character Edmonton FSA (e.g. T5K, T6W, T8N)…';
-        return;
-      }
-
-      const res = lookupPostalCode(postalCode);
-      if (res.valid && res.travelFeeCad === 0) {
-        postalBadge.className =
-          'flex min-h-[48px] items-center rounded-2xl border border-eucalyptus/45 bg-eucalyptus/12 px-4 py-2.5 text-xs sm:text-sm font-semibold text-spruce';
-        postalBadge.textContent = `✓ ${res.areaName} — $0 Travel`;
-      } else if (res.valid && res.travelFeeCad > 0) {
-        postalBadge.className =
-          'flex min-h-[48px] items-center rounded-2xl border border-brass/60 bg-brass/18 px-4 py-2.5 text-xs sm:text-sm font-semibold text-spruce';
-        postalBadge.textContent = `✓ ${res.areaName} — +$${res.travelFeeCad} Greater Edmonton Ring`;
-      } else {
-        postalBadge.className =
-          'flex min-h-[48px] items-center rounded-2xl border border-brass bg-brass/20 px-4 py-2.5 text-xs sm:text-sm font-medium text-spruce';
-        postalBadge.textContent = res.message;
-      }
-    }
-
-    window.addEventListener('levelup:hero-postal', ((
-      ev: CustomEvent<{ postalCode?: string }>,
-    ) => {
-      const incoming = (ev.detail?.postalCode || '').trim().toUpperCase();
-      if (postalInput && incoming) {
-        postalInput.value = incoming;
-        updatePostalUI();
-        updateSummaryUI();
-      }
-      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }) as EventListener);
-
-    postalInput?.addEventListener('input', () => {
-      updatePostalUI();
-      updateSummaryUI();
-    });
 
     nameInput?.addEventListener('input', () => {
       updateSummaryUI();
@@ -1281,17 +1139,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       if (errorBox) errorBox.hidden = true;
       if (successBox) successBox.hidden = true;
 
-      const currentPostal = (postalInput?.value || '').trim();
-      const postalCheck = lookupPostalCode(currentPostal);
-      if (!postalCheck.valid) {
-        showError(
-          postalCheck.message ||
-            'Please enter a valid Greater Edmonton postal code (e.g. T5K, T6W, T8N) in Step 1.',
-        );
-        postalInput?.focus();
-        return;
-      }
-
       const nameVal = (nameInput?.value || '').trim();
       if (!nameVal) {
         showError('Please enter your full name so we can prepare your quote.');
@@ -1348,7 +1195,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         name: nameVal,
         phone: phoneVal,
         ...(emailVal ? { email: emailVal } : {}),
-        postalCode: currentPostal.toUpperCase(),
+        postalCode: 'T5J',
         ...(preferredDateVal ? { preferredDate: preferredDateVal } : {}),
         hasPets: Boolean(petsInput?.checked),
         ...(notesInput?.value.trim() ? { notes: notesInput.value.trim() } : {}),
@@ -1387,13 +1234,13 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             service: quoteInput.service,
             email: emailVal || undefined,
             phone: phoneVal,
-            postalCode: currentPostal.toUpperCase(),
+            postalCode: 'T5J',
           });
 
           const timingText = preferredDateVal ? ` Preferred timing: ${preferredDateVal}.` : '';
 
           if (successDetail) {
-            successDetail.textContent = `Reference #${result.leadId} for ${result.areaName}: $${result.finalPreTaxCad} CAD pre-tax (+ 5% AB GST where applicable).${timingText} $0 due today — our Edmonton team will text ${phoneVal} shortly to confirm.`;
+            successDetail.textContent = `Reference #${result.leadId} for Edmonton: $${result.finalPreTaxCad} CAD pre-tax (+ 5% AB GST where applicable).${timingText} $0 due today — our Edmonton team will text ${phoneVal} shortly to confirm.`;
           }
           if (successSms && result.smsPrefillHref) {
             successSms.href = result.smsPrefillHref;
@@ -1404,9 +1251,9 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
           }
         } else {
           const localQuote = calculateQuote(quoteInput);
-          const fallbackHref = buildSmsPrefillHref(localQuote, postalCheck.normalizedFsa, nameVal);
+          const fallbackHref = buildSmsPrefillHref(localQuote, 'Edmonton', nameVal);
           if (successDetail) {
-            successDetail.textContent = `Estimated Quote for ${postalCheck.areaName}: $${localQuote.finalPreTaxCad} CAD pre-tax (+ 5% AB GST where applicable) with $0 upfront deposit. Tap below to send directly to our Edmonton dispatch via SMS.`;
+            successDetail.textContent = `Estimated Quote: $${localQuote.finalPreTaxCad} CAD pre-tax (+ 5% AB GST where applicable) with $0 upfront deposit. Tap below to send directly to our Edmonton dispatch via SMS.`;
           }
           if (successSms) successSms.href = fallbackHref;
           if (successBox) successBox.hidden = false;
@@ -1422,12 +1269,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         }
       }
     });
-
-    const urlPostal = urlParams.get('fsa') || urlParams.get('postal');
-    if (urlPostal && postalInput) {
-      postalInput.value = urlPostal.trim().toUpperCase();
-      updatePostalUI();
-    }
 
     syncControlStates();
     updateSummaryUI();

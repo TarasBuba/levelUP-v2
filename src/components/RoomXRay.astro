@@ -9,15 +9,14 @@ const bathPhoto = mediaManifest.photos.xray_bathroom;
 const firstKitchen = xray.kitchenHotspots[0];
 ---
 
-<section id="room-xray" class="py-16 sm:py-22" data-xray-widget>
+<section id="room-xray" class="py-16 sm:py-20" data-xray-widget>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
       <div class="max-w-2xl">
-        <span class="inline-flex items-center gap-2 rounded-full border border-brass/45 bg-brass/15 px-3.5 py-1 text-xs font-semibold tracking-wider uppercase text-spruce">
-          <span class="h-1.5 w-1.5 rounded-full bg-brass" aria-hidden="true"></span>
-          Interactive 50-Point Surface X-Ray
-        </span>
-        <h2 data-xray-heading class="mt-3 font-serif text-3xl sm:text-4xl font-semibold text-spruce">
+        <p class="text-xs font-semibold tracking-wider uppercase text-eucalyptus">
+          Interactive 50-Point Surface Inspection
+        </p>
+        <h2 data-xray-heading class="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-spruce">
           {xray.kitchenTitle}
         </h2>
         <p data-xray-subtitle class="mt-2.5 text-base leading-relaxed text-spruce/80">
@@ -28,7 +27,7 @@ const firstKitchen = xray.kitchenHotspots[0];
       <div
         role="tablist"
         aria-label="Choose room to inspect"
-        class="inline-flex self-start rounded-full border border-mist/35 bg-card p-1.5"
+        class="inline-flex self-start rounded-md border border-spruce/20 bg-card p-1"
       >
         <button
           type="button"
@@ -37,7 +36,7 @@ const firstKitchen = xray.kitchenHotspots[0];
           data-xray-room-btn="kitchen"
           data-room-title={xray.kitchenTitle}
           data-room-subtitle={xray.kitchenSubtitle}
-          class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-eucalyptus px-5 py-2 text-xs sm:text-sm font-semibold text-linen shadow-2xs transition cursor-pointer"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-eucalyptus px-4 py-2 text-xs sm:text-sm font-semibold text-linen transition cursor-pointer"
         >
           <span>Kitchen X-Ray (7)</span>
         </button>
@@ -48,7 +47,7 @@ const firstKitchen = xray.kitchenHotspots[0];
           data-xray-room-btn="bathroom"
           data-room-title={xray.bathroomTitle}
           data-room-subtitle={xray.bathroomSubtitle}
-          class="inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold text-spruce transition hover:bg-linen cursor-pointer"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-md px-4 py-2 text-xs sm:text-sm font-semibold text-spruce transition hover:bg-linen cursor-pointer"
         >
           <span>Spa Bathroom X-Ray (6)</span>
         </button>
@@ -58,7 +57,7 @@ const firstKitchen = xray.kitchenHotspots[0];
     <div class="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
       <div class="lg:col-span-7">
         <div data-xray-stage="kitchen" class="space-y-4">
-          <div class="relative aspect-video w-full overflow-hidden rounded-3xl border border-mist/35 bg-spruce shadow-md">
+          <div class="relative aspect-video w-full overflow-hidden rounded-lg border border-spruce/15 bg-card">
             <picture>
               <source type="image/avif" srcset={kitchenPhoto.srcset.avif} sizes="(min-width: 1024px) 58vw, 100vw" />
               <source type="image/webp" srcset={kitchenPhoto.srcset.webp} sizes="(min-width: 1024px) 58vw, 100vw" />
@@ -71,7 +70,7 @@ const firstKitchen = xray.kitchenHotspots[0];
                 class="h-full w-full object-cover"
               />
             </picture>
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-spruce/35 via-transparent to-spruce/10"></div>
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-spruce/30 via-transparent to-transparent"></div>
 
             {xray.kitchenHotspots.map((spot, idx) => (
               <button
@@ -86,16 +85,14 @@ const firstKitchen = xray.kitchenHotspots[0];
                 aria-label={`Inspect kitchen hotspot ${idx + 1}: ${spot.label}`}
                 aria-pressed={idx === 0 ? 'true' : 'false'}
                 style={`left: ${spot.xPct}%; top: ${spot.yPct}%;`}
-                class:list={[
-                  'group absolute -translate-x-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full focus:outline-none cursor-pointer',
-                ]}
+                class="group absolute -translate-x-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center focus:outline-none cursor-pointer"
               >
                 <span
                   data-pin-core
                   class:list={[
-                    'inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold shadow-md ring-2 transition-transform duration-200 group-hover:scale-110',
+                    'inline-flex h-8 w-8 items-center justify-center rounded-md font-mono text-xs font-bold shadow-sm ring-2 transition-transform duration-200 group-hover:scale-105',
                     idx === 0
-                      ? 'bg-eucalyptus text-linen ring-linen scale-110'
+                      ? 'bg-eucalyptus text-linen ring-linen'
                       : 'bg-linen/95 text-spruce ring-eucalyptus/70',
                   ]}
                 >
@@ -112,10 +109,10 @@ const firstKitchen = xray.kitchenHotspots[0];
                 data-xray-pill="kitchen"
                 data-spot-id={spot.id}
                 class:list={[
-                  'inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer',
+                  'inline-flex min-h-[42px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition cursor-pointer',
                   idx === 0
                     ? 'border-eucalyptus bg-eucalyptus text-linen'
-                    : 'border-mist/35 bg-card text-spruce hover:border-eucalyptus',
+                    : 'border-spruce/15 bg-[#FFFDF9] text-spruce hover:border-eucalyptus',
                 ]}
               >
                 <span class="font-mono text-[11px] opacity-80">0{idx + 1}</span>
@@ -126,7 +123,7 @@ const firstKitchen = xray.kitchenHotspots[0];
         </div>
 
         <div data-xray-stage="bathroom" hidden class="space-y-4">
-          <div class="relative aspect-video w-full overflow-hidden rounded-3xl border border-mist/35 bg-spruce shadow-md">
+          <div class="relative aspect-video w-full overflow-hidden rounded-lg border border-spruce/15 bg-card">
             <picture>
               <source type="image/avif" srcset={bathPhoto.srcset.avif} sizes="(min-width: 1024px) 58vw, 100vw" />
               <source type="image/webp" srcset={bathPhoto.srcset.webp} sizes="(min-width: 1024px) 58vw, 100vw" />
@@ -140,7 +137,7 @@ const firstKitchen = xray.kitchenHotspots[0];
                 class="h-full w-full object-cover"
               />
             </picture>
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-spruce/35 via-transparent to-spruce/10"></div>
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-spruce/30 via-transparent to-transparent"></div>
 
             {xray.bathroomHotspots.map((spot, idx) => (
               <button
@@ -155,14 +152,14 @@ const firstKitchen = xray.kitchenHotspots[0];
                 aria-label={`Inspect bathroom hotspot ${idx + 1}: ${spot.label}`}
                 aria-pressed={idx === 0 ? 'true' : 'false'}
                 style={`left: ${spot.xPct}%; top: ${spot.yPct}%;`}
-                class="group absolute -translate-x-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full focus:outline-none cursor-pointer"
+                class="group absolute -translate-x-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center focus:outline-none cursor-pointer"
               >
                 <span
                   data-pin-core
                   class:list={[
-                    'inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold shadow-md ring-2 transition-transform duration-200 group-hover:scale-110',
+                    'inline-flex h-8 w-8 items-center justify-center rounded-md font-mono text-xs font-bold shadow-sm ring-2 transition-transform duration-200 group-hover:scale-105',
                     idx === 0
-                      ? 'bg-eucalyptus text-linen ring-linen scale-110'
+                      ? 'bg-eucalyptus text-linen ring-linen'
                       : 'bg-linen/95 text-spruce ring-eucalyptus/70',
                   ]}
                 >
@@ -179,10 +176,10 @@ const firstKitchen = xray.kitchenHotspots[0];
                 data-xray-pill="bathroom"
                 data-spot-id={spot.id}
                 class:list={[
-                  'inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer',
+                  'inline-flex min-h-[42px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition cursor-pointer',
                   idx === 0
                     ? 'border-eucalyptus bg-eucalyptus text-linen'
-                    : 'border-mist/35 bg-card text-spruce hover:border-eucalyptus',
+                    : 'border-spruce/15 bg-[#FFFDF9] text-spruce hover:border-eucalyptus',
                 ]}
               >
                 <span class="font-mono text-[11px] opacity-80">0{idx + 1}</span>
@@ -195,45 +192,43 @@ const firstKitchen = xray.kitchenHotspots[0];
 
       <div
         aria-live="polite"
-        class="lg:col-span-5 rounded-3xl border border-mist/40 bg-card p-6 sm:p-8 shadow-sm space-y-5"
+        class="lg:col-span-5 rounded-lg border border-spruce/15 bg-[#FFFDF9] p-6 sm:p-7 divide-y divide-spruce/12 space-y-5"
       >
-        <div class="flex items-center justify-between gap-3 border-b border-mist/25 pb-4">
-          <div class="flex items-center gap-2.5">
-            <span
-              data-inspector-index
-              class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-eucalyptus font-mono text-xs font-bold text-linen"
-            >
-              01
-            </span>
-            <div>
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-spruce/70">
-                Selected Inspection Zone
-              </p>
-              <h3 data-inspector-label class="font-serif text-xl sm:text-2xl font-semibold text-spruce">
-                {firstKitchen.label}
-              </h3>
-            </div>
+        <div class="flex items-center gap-3 pb-4">
+          <span
+            data-inspector-index
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-eucalyptus font-mono text-xs font-bold text-linen"
+          >
+            01
+          </span>
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-spruce/65">
+              Selected Inspection Zone
+            </p>
+            <h3 data-inspector-label class="font-serif text-xl sm:text-2xl font-semibold text-spruce">
+              {firstKitchen.label}
+            </h3>
           </div>
         </div>
 
-        <div class="space-y-2">
-          <p class="text-xs font-bold uppercase tracking-wider text-spruce/75">What We Detail</p>
+        <div class="pt-4 space-y-1.5 pb-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70">What We Detail</p>
           <p data-inspector-detail class="text-sm sm:text-base leading-relaxed text-spruce">
             {firstKitchen.detail}
           </p>
         </div>
 
-        <div class="rounded-2xl border border-spruce/15 bg-linen p-4 space-y-1.5">
-          <p class="text-xs font-bold uppercase tracking-wider text-spruce/75">
+        <div class="pt-4 space-y-1.5 pb-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70">
             What Typical Cleaners Miss or Upcharge
           </p>
-          <p data-inspector-competitor class="text-xs sm:text-sm leading-relaxed text-spruce/85">
+          <p data-inspector-competitor class="text-xs sm:text-sm leading-relaxed text-spruce/80">
             {firstKitchen.competitorNote}
           </p>
         </div>
 
-        <div class="rounded-2xl border border-eucalyptus/35 bg-eucalyptus/10 p-4 space-y-1.5">
-          <p class="text-xs font-bold uppercase tracking-wider text-eucalyptus">
+        <div class="pt-4 border-l-2 border-eucalyptus pl-3.5 space-y-1">
+          <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
             The LevelUp Botanical Standard
           </p>
           <p data-inspector-standard class="text-xs sm:text-sm font-medium leading-relaxed text-spruce">
@@ -241,11 +236,11 @@ const firstKitchen = xray.kitchenHotspots[0];
           </p>
         </div>
 
-        <div class="pt-1 flex flex-wrap items-center justify-between gap-3">
-          <span class="text-xs text-spruce/75">Tap any numbered pin on the photo to inspect</span>
+        <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs text-spruce/70">Tap any numbered pin on the photo to inspect</span>
           <a
             href="#quote-calculator"
-            class="inline-flex min-h-[44px] items-center justify-center rounded-full bg-eucalyptus px-5 py-2.5 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-5 py-2.5 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
           >
             Quote My Home →
           </a>
@@ -282,7 +277,6 @@ const firstKitchen = xray.kitchenHotspots[0];
           core.classList.toggle('bg-eucalyptus', active);
           core.classList.toggle('text-linen', active);
           core.classList.toggle('ring-linen', active);
-          core.classList.toggle('scale-110', active);
           core.classList.toggle('bg-linen/95', !active);
           core.classList.toggle('text-spruce', !active);
           core.classList.toggle('ring-eucalyptus/70', !active);
@@ -294,8 +288,8 @@ const firstKitchen = xray.kitchenHotspots[0];
         pill.classList.toggle('border-eucalyptus', active);
         pill.classList.toggle('bg-eucalyptus', active);
         pill.classList.toggle('text-linen', active);
-        pill.classList.toggle('border-mist/35', !active);
-        pill.classList.toggle('bg-card', !active);
+        pill.classList.toggle('border-spruce/15', !active);
+        pill.classList.toggle('bg-[#FFFDF9]', !active);
         pill.classList.toggle('text-spruce', !active);
       });
 
@@ -314,7 +308,6 @@ const firstKitchen = xray.kitchenHotspots[0];
           b.setAttribute('aria-selected', String(active));
           b.classList.toggle('bg-eucalyptus', active);
           b.classList.toggle('text-linen', active);
-          b.classList.toggle('shadow-2xs', active);
           b.classList.toggle('text-spruce', !active);
         });
 
