@@ -33,6 +33,11 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
 
     await page.goto('/');
 
+    const stripBox = await page.locator('[data-seasonal-strip]').boundingBox();
+    expect(stripBox?.height ?? 99).toBeLessThanOrEqual(36);
+    await expect(page.locator('header nav a', { hasText: 'Partners' })).toBeVisible();
+    await expect(page.locator('#partner-desk')).toBeVisible();
+
     await expect(page.locator('[data-hero-postal-form]')).toHaveCount(0);
     await expect(page.locator('[data-postal-input]')).toHaveCount(0);
     await expect(page.locator('.rounded-3xl')).toHaveCount(0);
@@ -144,6 +149,8 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     await secondKitchenPin.click();
     await expect(xray.locator('[data-inspector-index]')).toHaveText('02');
     await expect(xray.locator('[data-inspector-label]')).toHaveText(kLabel!);
+    await xray.locator('[data-xray-next]').click();
+    await expect(xray.locator('[data-inspector-index]')).toHaveText('03');
 
     const bathTab = xray.locator('[data-xray-room-btn="bathroom"]');
     await bathTab.click();

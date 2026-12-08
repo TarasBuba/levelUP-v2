@@ -12,6 +12,9 @@ import type { PageSeoConfig } from '../types/contracts';
 
 const svc = siteCopy.services.move_out;
 const photo = mediaManifest.photos.moveout_condo;
+const ovenPhoto = mediaManifest.photos.clean_oven_interior;
+const cabinetsPhoto = mediaManifest.photos.clean_inside_cabinets;
+const stovetopPhoto = mediaManifest.photos.clean_stovetop_hood;
 
 const seoConfig: PageSeoConfig = {
   title: svc.metaTitle,
@@ -120,6 +123,25 @@ const seoConfig: PageSeoConfig = {
           ))}
         </ul>
       </div>
+    </div>
+
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-10 grid gap-5 sm:grid-cols-3">
+      {[
+        { title: 'Inside Oven Cavity & Racks', p: ovenPhoto },
+        { title: 'Inside Empty Cabinets & Drawers', p: cabinetsPhoto },
+        { title: 'Range Hood Filter & Cooktop', p: stovetopPhoto },
+      ].map(({ title, p }) => (
+        <figure class="overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+          <picture>
+            <source type="image/avif" srcset={p.srcset.avif} sizes="(min-width: 640px) 32vw, 100vw" />
+            <source type="image/webp" srcset={p.srcset.webp} sizes="(min-width: 640px) 32vw, 100vw" />
+            <img src={p.fallback.path} alt={p.alt} width="640" height="480" loading="lazy" class="aspect-[4/3] w-full object-cover" />
+          </picture>
+          <figcaption class="px-4 py-2.5 text-xs font-semibold text-spruce border-t border-spruce/10">
+            Included Free ($135 Bundle): {title}
+          </figcaption>
+        </figure>
+      ))}
     </div>
   </section>
 

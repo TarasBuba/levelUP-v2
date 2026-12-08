@@ -21,9 +21,11 @@ import {
 } from './capi';
 import {
   dispatchGoogleSheetsLead,
+  dispatchWebhookFormProvider,
   type LeadLedgerEnv,
   type LeadLedgerRecord,
   saveLeadRecord,
+  sendAdminNotificationEmail,
   sendCustomerConfirmationEmail,
 } from './lead-ledger';
 import { lookupPostalCode } from './postal';
@@ -76,6 +78,7 @@ const VALID_GIFT_DELIVERY: readonly GiftCertificateDetails['deliveryMethod'][] =
 
 export interface LeadPipelineEnv extends CapiEnv, LeadLedgerEnv {
   TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
   TELEGRAM_WEBHOOK_SECRET?: string;
   ADMIN_ACTION_SECRET?: string;
 }
@@ -682,6 +685,7 @@ async function dispatchTelegramAlerts(
   signingSecret: string,
   origin: string,
   fetchImpl: typeof fetch,
+  chatIdOverride?: string,
 ): Promise<boolean> {
   const htmlMessage = formatTelegramLeadMessage(leadId, data, quote, postal);
   const inlineKeyboard = await buildTelegramInlineKeyboard(
@@ -694,9 +698,16 @@ async function dispatchTelegramAlerts(
   const sendMessageUrl = `https://api.telegram.org/bot${botToken}/sendMessage`;
   const sendPhotoUrl = `https://api.telegram.org/bot${botToken}/sendPhoto`;
 
+  const customChatIds = (chatIdOverride ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+  const targetChatIds: readonly string[] =
+    customChatIds.length > 0 ? customChatIds : AUTHORIZED_TELEGRAM_ADMIN_IDS;
+
   let anyMessageSent = false;
 
-  for (const chatId of AUTHORIZED_TELEGRAM_ADMIN_IDS) {
+  for (const chatId of targetChatIds) {
     try {
       const msgRes = await fetchImpl(sendMessageUrl, {
         method: 'POST',
@@ -761,7 +772,15 @@ export async function processLeadSubmission(
 ): Promise<LeadSubmissionResult> {
   const hasTelegramSecret = Boolean(env?.TELEGRAM_BOT_TOKEN?.trim());
   const hasCapiSecrets = Boolean(env?.META_PIXEL_ID?.trim() && env?.META_CAPI_TOKEN?.trim());
-  const mode: 'live' | 'demo' = hasTelegramSecret || hasCapiSecrets ? 'live' : 'demo';
+  const mode: 'live' | 'demo' =
+    hasTelegramSecret ||
+    hasCapiSecrets ||
+    Boolean(env?.RESEND_API_KEY?.trim()) ||
+    Boolean(env?.WEB3FORMS_ACCESS_KEY?.trim()) ||
+    Boolean(env?.FORMSPREE_ENDPOINT?.trim()) ||
+    Boolean(env?.GOOGLE_SHEETS_WEBHOOK_URL?.trim())
+      ? 'live'
+      : 'demo';
 
   const validation = validateLeadPayload(body);
   if (!validation.valid) {
@@ -845,13 +864,22 @@ export async function processLeadSubmission(
       signingSecret,
       origin,
       fetcher,
+      env.TELEGRAM_CHAT_ID,
     );
   }
 
-  const [ledgerSaved, sheetsDispatched, confirmationEmailSent] = await Promise.all([
+  const [
+    ledgerSaved,
+    sheetsDispatched,
+    confirmationEmailSent,
+    adminEmailSent,
+    formProviderDispatched,
+  ] = await Promise.all([
     saveLeadRecord(ledgerRecord, env, fetcher),
     dispatchGoogleSheetsLead(ledgerRecord, env, fetcher),
     sendCustomerConfirmationEmail(data, leadId, quote, env, fetcher),
+    sendAdminNotificationEmail(ledgerRecord, env, fetcher),
+    dispatchWebhookFormProvider(ledgerRecord, env, fetcher),
   ]);
 
   const capiPayload = await buildCapiEventPayload({
@@ -887,6 +915,8 @@ export async function processLeadSubmission(
     ledgerSaved,
     sheetsDispatched,
     confirmationEmailSent,
+    adminEmailSent,
+    formProviderDispatched,
     mode,
   };
 }

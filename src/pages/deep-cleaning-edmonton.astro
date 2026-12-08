@@ -12,7 +12,10 @@ import mediaManifest from '../data/media_manifest.json';
 import type { PageSeoConfig } from '../types/contracts';
 
 const svc = siteCopy.services.deep_clean;
-const photo = mediaManifest.photos.hero_kitchen;
+const photo = mediaManifest.photos.clean_quartz_island_wipe;
+const showerPhoto = mediaManifest.photos.clean_shower_squeegee;
+const baseboardsPhoto = mediaManifest.photos.clean_baseboards_trim;
+const stovetopPhoto = mediaManifest.photos.clean_stovetop_hood;
 
 const seoConfig: PageSeoConfig = {
   title: svc.metaTitle,
@@ -120,6 +123,25 @@ const seoConfig: PageSeoConfig = {
           ))}
         </ul>
       </div>
+    </div>
+
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-10 grid gap-5 sm:grid-cols-3">
+      {[
+        { title: 'Frameless Glass & Rain Shower Descale', p: showerPhoto },
+        { title: 'Hand-Brushed Baseboards & Trim', p: baseboardsPhoto },
+        { title: 'Degreased Range Hood & Baffles', p: stovetopPhoto },
+      ].map(({ title, p }) => (
+        <figure class="overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+          <picture>
+            <source type="image/avif" srcset={p.srcset.avif} sizes="(min-width: 640px) 32vw, 100vw" />
+            <source type="image/webp" srcset={p.srcset.webp} sizes="(min-width: 640px) 32vw, 100vw" />
+            <img src={p.fallback.path} alt={p.alt} width="640" height="480" loading="lazy" class="aspect-[4/3] w-full object-cover" />
+          </picture>
+          <figcaption class="px-4 py-2.5 text-xs font-semibold text-spruce border-t border-spruce/10">
+            50-Point Detail: {title}
+          </figcaption>
+        </figure>
+      ))}
     </div>
   </section>
 

@@ -20,12 +20,131 @@ const PHOTOS_RAW_DIRS = [
 const PHOTOS_OUT_DIR = path.join(MEDIA_DIR, 'photos');
 const VIDEOS_OUT_DIR = path.join(MEDIA_DIR, 'videos');
 
+const MANIFEST_PATH = path.join(WEBSITE_ROOT, 'src', 'data', 'media_manifest.json');
+
 const PHOTO_SPECS = [
-  { id: 'hero_kitchen', slug: 'hero-kitchen', aspect: '16:9', targetRatio: 16 / 9 },
-  { id: 'xray_bathroom', slug: 'xray-bathroom', aspect: '16:9', targetRatio: 16 / 9 },
-  { id: 'moveout_condo', slug: 'moveout-condo', aspect: '4:3', targetRatio: 4 / 3 },
-  { id: 'winter_entryway', slug: 'winter-entryway', aspect: '4:3', targetRatio: 4 / 3 },
-  { id: 'holiday_living', slug: 'holiday-living', aspect: '4:3', targetRatio: 4 / 3 },
+  { id: 'hero_kitchen', slug: 'hero-kitchen', aspect: '16:9', targetRatio: 16 / 9, focalY: 0.5 },
+  { id: 'xray_bathroom', slug: 'xray-bathroom', aspect: '16:9', targetRatio: 16 / 9, focalY: 0.5 },
+  { id: 'moveout_condo', slug: 'moveout-condo', aspect: '4:3', targetRatio: 4 / 3, focalY: 0.5 },
+  { id: 'winter_entryway', slug: 'winter-entryway', aspect: '4:3', targetRatio: 4 / 3, focalY: 0.5 },
+  { id: 'holiday_living', slug: 'holiday-living', aspect: '4:3', targetRatio: 4 / 3, focalY: 0.5 },
+  {
+    id: 'clean_oven_interior',
+    slug: 'clean-oven-interior',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.5,
+    alt: 'LevelUp Cleaning specialist wiping spotless stainless-steel oven interior cavity and chrome racks with sage microfiber cloth and botanical degreaser',
+    usage: 'Hero Action Mosaic, Move-Out Oven Card & Kitchen Checklist Proof',
+  },
+  {
+    id: 'clean_stovetop_hood',
+    slug: 'clean-stovetop-hood',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.5,
+    alt: 'Hand polishing brushed stainless range-hood baffle filter and induction cooktop streak-free with sage microfiber cloth and amber botanical spray',
+    usage: 'Deep Reset Card & Kitchen Surface Craftsmanship Grid',
+  },
+  {
+    id: 'clean_inside_cabinets',
+    slug: 'clean-inside-cabinets',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.52,
+    alt: 'Empty white-oak Edmonton condo kitchen upper cabinet shelf being wiped clean inside corners with folded sage microfiber cloth for move-out walkthrough',
+    usage: 'Move-Out Cabinet Detailing, Kitchen Checklist & RTA Guide',
+  },
+  {
+    id: 'clean_shower_squeegee',
+    slug: 'clean-shower-squeegee',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.5,
+    alt: 'Specialist using professional brass and stainless squeegee with sage microfiber cloth on crystal-clear frameless walk-in shower glass',
+    usage: 'Hero Action Mosaic, Bathroom Checklist & Deep Cleaning Page',
+  },
+  {
+    id: 'clean_baseboards_trim',
+    slug: 'clean-baseboards-trim',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.5,
+    alt: 'Detailing crisp white painted wood baseboards and white-oak floor edge using natural wooden bristle brush and folded sage microfiber cloth',
+    usage: 'Baseboards Craftsmanship Card & Bedrooms Checklist Proof',
+  },
+  {
+    id: 'clean_airbnb_staging',
+    slug: 'clean-airbnb-staging',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.5,
+    alt: 'Smoothing hotel-crisp white duvet linens with rolled spa towels in a downtown Edmonton high-rise condo overlooking the winter skyline',
+    usage: 'Airbnb Turnover Card, Sticky Partner Desk & Central Edmonton Hub',
+  },
+  {
+    id: 'clean_quartz_island_wipe',
+    slug: 'clean-quartz-island-wipe',
+    aspect: '16:9',
+    targetRatio: 16 / 9,
+    focalY: 0.68,
+    alt: 'Gleaming Calacatta quartz kitchen island prepared with amber glass botanical spray bottle and folded sage microfiber cloth in a winter Edmonton home',
+    usage: 'Primary Hero Cleaning Action Frame & Deep Cleaning Page',
+  },
+  {
+    id: 'clean_botanical_caddy',
+    slug: 'clean-botanical-caddy',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.68,
+    alt: 'Plant-derived eco-cleaning amber glass spray bottles, stacked waffle microfiber cloths, and wooden detail brush arranged on marble counter',
+    usage: 'Botanical Formulas Craftsmanship Card & Checklist Extras',
+  },
+  {
+    id: 'clean_winter_holiday_prep',
+    slug: 'clean-winter-holiday-prep',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.72,
+    alt: 'Amber glass botanical spray bottles, colour-coded sage and cream microfiber towels, and scrub brush ready for an Edmonton winter holiday home reset',
+    usage: 'Seasonal Reset Craftsmanship Card & Gift a Clean Hero',
+  },
+  {
+    id: 'clean_eucalyptus_spray_kit',
+    slug: 'clean-eucalyptus-spray-kit',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.6,
+    alt: 'pH-neutral amber botanical spray bottles, fresh eucalyptus stem, and folded sage microfiber cloth on spotless white quartz kitchen counter',
+    usage: 'Partner Portfolio Card & Checklist Extras Proof',
+  },
+  {
+    id: 'clean_hardwood_floors',
+    slug: 'clean-hardwood-floors',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.62,
+    alt: 'Spotless residue-free white-oak hardwood planks and crisp white trim detailed with pH-neutral floor care in a sunlit Edmonton hallway',
+    usage: 'Recurring Eco Clean Card, Floor Checklist & West Edmonton Hub',
+  },
+  {
+    id: 'clean_salt_porcelain_foyer',
+    slug: 'clean-salt-porcelain-foyer',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.58,
+    alt: 'Salt-free porcelain tile entryway floor and tidy winter mudroom bench in an Edmonton home with snow visible outside the front door',
+    usage: 'Winter Road Salt Card & Winter Salt Safety Guide',
+  },
+  {
+    id: 'clean_marble_vanity_bath',
+    slug: 'clean-marble-vanity-bath',
+    aspect: '4:3',
+    targetRatio: 4 / 3,
+    focalY: 0.68,
+    alt: 'Spotless marble bathroom vanity with rolled white spa towels, polished chrome faucet, and crystal-clear glass shower enclosure',
+    usage: 'Hard-Water Bath Craftsmanship Card & Bathroom Checklist Proof',
+  },
 ];
 
 const PHOTO_WIDTHS = [640, 1024, 1440];
@@ -215,12 +334,16 @@ async function processPhotos() {
       }
     }
     const cropLeft = Math.floor((srcW - cropW) / 2);
-    const cropTop = Math.floor((srcH - cropH) / 2);
+    const cropTop = Math.max(0, Math.min(srcH - cropH, Math.round((srcH - cropH) * (spec.focalY ?? 0.5))));
 
     const entry = {
       id: spec.id,
       slug: spec.slug,
       aspect: spec.aspect,
+      srcset: {
+        avif: PHOTO_WIDTHS.map((w) => `/media/photos/${spec.slug}-${w}w.avif ${w}w`).join(', '),
+        webp: PHOTO_WIDTHS.map((w) => `/media/photos/${spec.slug}-${w}w.webp ${w}w`).join(', '),
+      },
       variants: {},
     };
 
@@ -240,23 +363,23 @@ async function processPhotos() {
         path.join(PHOTOS_OUT_DIR, avifName),
         'avif',
         w === 1440 ? 56 : 58,
-        34,
+        32,
         maxBytes
       );
       const webpRes = await writeUnderBudget(
         makePipe,
         path.join(PHOTOS_OUT_DIR, webpName),
         'webp',
-        w === 1440 ? 78 : 80,
-        52,
+        w === 1440 ? 76 : 78,
+        38,
         maxBytes
       );
 
-      entry.variants[w] = {
+      entry.variants[String(w)] = {
         width: w,
         height: h,
-        avif: { path: `/media/photos/${avifName}`, bytes: avifRes.bytes, quality: avifRes.quality },
-        webp: { path: `/media/photos/${webpName}`, bytes: webpRes.bytes, quality: webpRes.quality },
+        avif: { path: `/media/photos/${avifName}`, width: w, height: h, bytes: avifRes.bytes },
+        webp: { path: `/media/photos/${webpName}`, width: w, height: h, bytes: webpRes.bytes },
       };
     }
 
@@ -270,8 +393,8 @@ async function processPhotos() {
           .resize(fbW, fbH, { kernel: 'lanczos3' }),
       path.join(PHOTOS_OUT_DIR, fbName),
       'jpeg',
-      82,
-      58,
+      80,
+      42,
       145 * 1024
     );
     entry.fallback = {
@@ -279,16 +402,35 @@ async function processPhotos() {
       width: fbW,
       height: fbH,
       bytes: fbRes.bytes,
-      quality: fbRes.quality,
     };
 
     report.push(entry);
     console.log(`[photos] Processed ${spec.id}:`, {
-      '640w': `${Math.round(entry.variants[640].avif.bytes / 1024)}KB avif / ${Math.round(entry.variants[640].webp.bytes / 1024)}KB webp`,
-      '1024w': `${Math.round(entry.variants[1024].avif.bytes / 1024)}KB avif / ${Math.round(entry.variants[1024].webp.bytes / 1024)}KB webp`,
-      '1440w': `${Math.round(entry.variants[1440].avif.bytes / 1024)}KB avif / ${Math.round(entry.variants[1440].webp.bytes / 1024)}KB webp`,
+      '640w': `${Math.round(entry.variants['640'].avif.bytes / 1024)}KB avif / ${Math.round(entry.variants['640'].webp.bytes / 1024)}KB webp`,
+      '1024w': `${Math.round(entry.variants['1024'].avif.bytes / 1024)}KB avif / ${Math.round(entry.variants['1024'].webp.bytes / 1024)}KB webp`,
+      '1440w': `${Math.round(entry.variants['1440'].avif.bytes / 1024)}KB avif / ${Math.round(entry.variants['1440'].webp.bytes / 1024)}KB webp`,
       fallback: `${Math.round(fbRes.bytes / 1024)}KB jpg`,
     });
+  }
+
+  if (fs.existsSync(MANIFEST_PATH)) {
+    const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+    manifest.photos = manifest.photos || {};
+    for (const item of report) {
+      const prev = manifest.photos[item.id] || {};
+      const spec = PHOTO_SPECS.find((s) => s.id === item.id);
+      manifest.photos[item.id] = {
+        id: item.id,
+        slug: item.slug,
+        aspect: item.aspect,
+        alt: spec?.alt || prev.alt || '',
+        usage: spec?.usage || prev.usage || '',
+        srcset: item.srcset,
+        variants: item.variants,
+        fallback: item.fallback,
+      };
+    }
+    fs.writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
   }
 
   return report;

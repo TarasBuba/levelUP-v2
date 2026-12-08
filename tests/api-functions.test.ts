@@ -241,6 +241,41 @@ describe('functions/api/lead.ts — CORS preflight and POST lead endpoint', () =
     });
     const res2 = await leadPost({ request: req2, env: {} });
     expect(res2.status).toBe(200);
+
+    const dispatchedUrls: string[] = [];
+    const mockFetch = vi.fn(async (url: string | URL | Request) => {
+      dispatchedUrls.push(String(url));
+      return new Response('{"ok":true}', { status: 200 });
+    });
+
+    const liveReq = new Request('https://levelupcleaning.ca/api/lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(validPayload),
+    });
+    const liveRes = await leadPost({
+      request: liveReq,
+      env: {
+        TELEGRAM_BOT_TOKEN: 'bot_tok',
+        TELEGRAM_CHAT_ID: '555666',
+        RESEND_API_KEY: 're_live',
+        LEAD_NOTIFY_EMAIL: 'dispatch@levelupcleaning.ca',
+        WEB3FORMS_ACCESS_KEY: 'w3f_live',
+        FORMSPREE_ENDPOINT: 'https://formspree.io/f/test',
+      },
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+    expect(liveRes.status).toBe(200);
+    const liveJson = await liveRes.json();
+    expect(liveJson.mode).toBe('live');
+    expect(liveJson.telegramDispatched).toBe(true);
+    expect(liveJson.confirmationEmailSent).toBe(true);
+    expect(liveJson.adminEmailSent).toBe(true);
+    expect(liveJson.formProviderDispatched).toBe(true);
+    expect(dispatchedUrls.some((u) => u.includes('api.telegram.org'))).toBe(true);
+    expect(dispatchedUrls.some((u) => u.includes('api.resend.com/emails'))).toBe(true);
+    expect(dispatchedUrls.some((u) => u.includes('api.web3forms.com/submit'))).toBe(true);
+    expect(dispatchedUrls.some((u) => u.includes('formspree.io/f/test'))).toBe(true);
   });
 });
 

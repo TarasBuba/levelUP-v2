@@ -7,7 +7,9 @@ import {
 } from '../src/lib/admin-signing';
 import {
   dispatchGoogleSheetsLead,
+  dispatchWebhookFormProvider,
   saveLeadRecord,
+  sendAdminNotificationEmail,
   sendCustomerConfirmationEmail,
   type LeadLedgerRecord,
 } from '../src/lib/lead-ledger';
@@ -405,6 +407,175 @@ describe('lead-ledger.ts — Lead persistence, Google Sheets webhook, and Resend
         quote,
         { RESEND_API_KEY: 're_test_key' },
         failFetch as unknown as typeof fetch,
+      ),
+    ).toBe(false);
+  });
+
+  it('sends Resend owner notification emails to LEAD_NOTIFY_EMAIL or default fallback even when customer email is blank', async () => {
+    expect(await sendAdminNotificationEmail(sampleRecord)).toBe(false);
+
+    const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const okFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+      return new Response('{"id":"admin_email_1"}', { status: 200 });
+    });
+
+    const recordWithoutEmail: LeadLedgerRecord = {
+      ...sampleRecord,
+      email: undefined,
+      preferredDate: undefined,
+      notes: undefined,
+      snapPhotosCount: 0,
+    };
+
+    expect(
+      await sendAdminNotificationEmail(
+        recordWithoutEmail,
+        { RESEND_API_KEY: 're_owner_key' },
+        okFetch as unknown as typeof fetch,
+      ),
+    ).toBe(true);
+    expect(calls[0].body.to).toEqual(['hello@levelupcleaning.ca']);
+    expect(calls[0].body.reply_to).toBeUndefined();
+    expect(String(calls[0].body.html)).toContain('Not provided');
+
+    expect(
+      await sendAdminNotificationEmail(
+        {
+          ...sampleRecord,
+          notes: 'Side gate <1234>',
+          b2bDetails: {
+            companyOrRole: 'property_manager',
+            propertiesCount: 12,
+            preferredTurnoverWindow: '11am-3pm',
+            monthlyFrequency: 'Weekly',
+          },
+          giftDetails: {
+            amountCad: 300,
+            recipientName: 'Alex',
+            deliveryMethod: 'email',
+          },
+          snapPhotosCount: 2,
+        },
+        {
+          RESEND_API_KEY: 're_owner_key',
+          LEAD_NOTIFY_EMAIL: 'owner@levelupcleaning.ca',
+          RESEND_FROM_EMAIL: 'Alerts <alerts@levelupcleaning.ca>',
+        },
+        okFetch as unknown as typeof fetch,
+      ),
+    ).toBe(true);
+    expect(calls[1].body.to).toEqual(['owner@levelupcleaning.ca']);
+    expect(calls[1].body.from).toBe('Alerts <alerts@levelupcleaning.ca>');
+    expect(calls[1].body.reply_to).toBe('jordan@example.ca');
+    expect(String(calls[1].body.html)).toContain('Side gate &lt;1234&gt;');
+    expect(String(calls[1].body.html)).toContain('property_manager');
+    expect(String(calls[1].body.html)).toContain('$300 CAD for Alex');
+    expect(String(calls[1].body.html)).toContain('Snap &amp; Lock Photos:</strong> 2');
+
+    const httpFailFetch = vi.fn(async () => new Response('Forbidden', { status: 403 }));
+    expect(
+      await sendAdminNotificationEmail(
+        sampleRecord,
+        { RESEND_API_KEY: 're_owner_key' },
+        httpFailFetch as unknown as typeof fetch,
+      ),
+    ).toBe(false);
+
+    const networkFailFetch = vi.fn(async () => {
+      throw new Error('Resend network error');
+    });
+    expect(
+      await sendAdminNotificationEmail(
+        sampleRecord,
+        { RESEND_API_KEY: 're_owner_key' },
+        networkFailFetch as unknown as typeof fetch,
+      ),
+    ).toBe(false);
+  });
+
+  it('dispatches Web3Forms and Formspree form webhooks and handles HTTP and network errors', async () => {
+    expect(await dispatchWebhookFormProvider(sampleRecord)).toBe(false);
+
+    const captured: Array<{ url: string; init?: RequestInit }> = [];
+    const okFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      captured.push({ url: String(url), init });
+      return new Response('{"success":true}', { status: 200 });
+    });
+
+    expect(
+      await dispatchWebhookFormProvider(
+        {
+          ...sampleRecord,
+          email: undefined,
+          preferredDate: undefined,
+          notes: undefined,
+        },
+        { WEB3FORMS_ACCESS_KEY: 'w3f_key_123' },
+        okFetch as unknown as typeof fetch,
+      ),
+    ).toBe(true);
+    expect(captured[0].url).toBe('https://api.web3forms.com/submit');
+    const w3fPayload = JSON.parse(String(captured[0].init?.body));
+    expect(w3fPayload).toMatchObject({
+      access_key: 'w3f_key_123',
+      from_name: 'LevelUp Cleaning Website',
+      name: sampleRecord.name,
+      phone: sampleRecord.phone,
+      email: '',
+      service: sampleRecord.serviceTitle,
+      total_cad: sampleRecord.finalPreTaxCad,
+      preferred_date: '',
+      notes: '',
+      lead_id: sampleRecord.leadId,
+    });
+
+    expect(
+      await dispatchWebhookFormProvider(
+        { ...sampleRecord, notes: 'Door code 4455' },
+        {
+          WEB3FORMS_ACCESS_KEY: 'w3f_key_456',
+          FORMSPREE_ENDPOINT: 'https://formspree.io/f/xyzabc',
+        },
+        okFetch as unknown as typeof fetch,
+      ),
+    ).toBe(true);
+    const formspreeCall = captured.find((c) => c.url === 'https://formspree.io/f/xyzabc');
+    expect(formspreeCall).toBeDefined();
+    expect((formspreeCall?.init?.headers as Record<string, string>)?.Accept).toBe('application/json');
+    expect(JSON.parse(String(formspreeCall?.init?.body)).leadId).toBe(sampleRecord.leadId);
+
+    const partialFailFetch = vi.fn(async (url: string | URL | Request) => {
+      if (String(url).includes('web3forms.com')) {
+        throw new Error('Web3Forms timeout');
+      }
+      return new Response('{"ok":true}', { status: 200 });
+    });
+    expect(
+      await dispatchWebhookFormProvider(
+        sampleRecord,
+        {
+          WEB3FORMS_ACCESS_KEY: 'w3f_key',
+          FORMSPREE_ENDPOINT: 'https://formspree.io/f/xyzabc',
+        },
+        partialFailFetch as unknown as typeof fetch,
+      ),
+    ).toBe(true);
+
+    const allFailFetch = vi.fn(async (url: string | URL | Request) => {
+      if (String(url).includes('web3forms.com')) {
+        return new Response('bad', { status: 500 });
+      }
+      throw new Error('Formspree network down');
+    });
+    expect(
+      await dispatchWebhookFormProvider(
+        sampleRecord,
+        {
+          WEB3FORMS_ACCESS_KEY: 'w3f_key',
+          FORMSPREE_ENDPOINT: 'https://formspree.io/f/xyzabc',
+        },
+        allFailFetch as unknown as typeof fetch,
       ),
     ).toBe(false);
   });

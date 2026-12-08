@@ -147,6 +147,8 @@ export interface LeadSubmissionResult {
   ledgerSaved?: boolean;
   sheetsDispatched?: boolean;
   confirmationEmailSent?: boolean;
+  adminEmailSent?: boolean;
+  formProviderDispatched?: boolean;
   mode: 'live' | 'demo';
   error?: string;
 }

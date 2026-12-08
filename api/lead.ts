@@ -14,6 +14,7 @@ export default async function handler(request: Request): Promise<Response> {
       request,
       env: {
         TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+        TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID,
         TELEGRAM_WEBHOOK_SECRET: process.env.TELEGRAM_WEBHOOK_SECRET,
         ADMIN_ACTION_SECRET: process.env.ADMIN_ACTION_SECRET,
         META_PIXEL_ID: process.env.META_PIXEL_ID,
@@ -25,6 +26,9 @@ export default async function handler(request: Request): Promise<Response> {
         GOOGLE_SHEETS_WEBHOOK_URL: process.env.GOOGLE_SHEETS_WEBHOOK_URL,
         RESEND_API_KEY: process.env.RESEND_API_KEY,
         RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
+        LEAD_NOTIFY_EMAIL: process.env.LEAD_NOTIFY_EMAIL,
+        WEB3FORMS_ACCESS_KEY: process.env.WEB3FORMS_ACCESS_KEY,
+        FORMSPREE_ENDPOINT: process.env.FORMSPREE_ENDPOINT,
       },
     });
   }

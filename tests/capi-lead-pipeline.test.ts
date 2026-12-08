@@ -505,6 +505,8 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     expect(demoRes.mode).toBe('demo');
     expect(demoRes.telegramDispatched).toBe(false);
     expect(demoRes.capiDispatched).toBe(false);
+    expect(demoRes.adminEmailSent).toBe(false);
+    expect(demoRes.formProviderDispatched).toBe(false);
     expect(demoRes.finalPreTaxCad).toBe(335);
     expect(demoFetch).not.toHaveBeenCalled();
 
@@ -570,6 +572,8 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     expect(signedRes.ledgerSaved).toBe(true);
     expect(signedRes.sheetsDispatched).toBe(true);
     expect(signedRes.confirmationEmailSent).toBe(true);
+    expect(signedRes.adminEmailSent).toBe(true);
+    expect(signedRes.formProviderDispatched).toBe(false);
     expect(signedRes.telegramDispatched).toBe(true);
     expect(signedRes.capiDispatched).toBe(true);
 
@@ -628,5 +632,78 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
       { eventSourceUrl: 'not-a-valid-url', fetchImpl: badOriginFetch as unknown as typeof fetch },
     );
     expect(badOriginRes.ok).toBe(true);
+  });
+
+  it('routes Telegram messages to TELEGRAM_CHAT_ID when set and enables live mode for email/webhook channels without Telegram', async () => {
+    const tgCalls: Array<{ url: string; chatId: string }> = [];
+    const tgFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const u = String(url);
+      if (u.endsWith('/sendMessage')) {
+        tgCalls.push({ url: u, chatId: JSON.parse(String(init?.body)).chat_id });
+      }
+      return new Response('{"ok":true}', { status: 200 });
+    });
+
+    const singleChatRes = await processLeadSubmission(
+      validBase,
+      { TELEGRAM_BOT_TOKEN: 'bot_tok', TELEGRAM_CHAT_ID: '99887766' },
+      { fetchImpl: tgFetch as unknown as typeof fetch },
+    );
+    expect(singleChatRes.ok).toBe(true);
+    expect(singleChatRes.telegramDispatched).toBe(true);
+    expect(tgCalls.map((c) => c.chatId)).toEqual(['99887766']);
+
+    tgCalls.length = 0;
+    const multiChatRes = await processLeadSubmission(
+      validBase,
+      { TELEGRAM_BOT_TOKEN: 'bot_tok', TELEGRAM_CHAT_ID: ' 111222 , 333444 , ' },
+      { fetchImpl: tgFetch as unknown as typeof fetch },
+    );
+    expect(multiChatRes.ok).toBe(true);
+    expect(tgCalls.map((c) => c.chatId)).toEqual(['111222', '333444']);
+
+    const channelCalls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const channelFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      channelCalls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+      return new Response('{"ok":true}', { status: 200 });
+    });
+
+    const resendOnlyRes = await processLeadSubmission(
+      { ...validBase, email: undefined },
+      { RESEND_API_KEY: 're_live_only' },
+      { fetchImpl: channelFetch as unknown as typeof fetch },
+    );
+    expect(resendOnlyRes.ok).toBe(true);
+    expect(resendOnlyRes.mode).toBe('live');
+    expect(resendOnlyRes.telegramDispatched).toBe(false);
+    expect(resendOnlyRes.capiDispatched).toBe(false);
+    expect(resendOnlyRes.confirmationEmailSent).toBe(false);
+    expect(resendOnlyRes.adminEmailSent).toBe(true);
+    expect(channelCalls).toHaveLength(1);
+    expect(channelCalls[0].body.to).toEqual(['hello@levelupcleaning.ca']);
+
+    const web3Res = await processLeadSubmission(
+      validBase,
+      { WEB3FORMS_ACCESS_KEY: 'w3f_only' },
+      { fetchImpl: channelFetch as unknown as typeof fetch },
+    );
+    expect(web3Res.mode).toBe('live');
+    expect(web3Res.formProviderDispatched).toBe(true);
+
+    const formspreeRes = await processLeadSubmission(
+      validBase,
+      { FORMSPREE_ENDPOINT: 'https://formspree.io/f/live' },
+      { fetchImpl: channelFetch as unknown as typeof fetch },
+    );
+    expect(formspreeRes.mode).toBe('live');
+    expect(formspreeRes.formProviderDispatched).toBe(true);
+
+    const sheetsRes = await processLeadSubmission(
+      validBase,
+      { GOOGLE_SHEETS_WEBHOOK_URL: 'https://script.google.com/macros/s/live/exec' },
+      { fetchImpl: channelFetch as unknown as typeof fetch },
+    );
+    expect(sheetsRes.mode).toBe('live');
+    expect(sheetsRes.sheetsDispatched).toBe(true);
   });
 });

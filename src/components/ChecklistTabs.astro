@@ -1,4 +1,6 @@
 ---
+import mediaManifest from '../data/media_manifest.json';
+
 interface ChecklistRooms {
   kitchen: string[];
   bathrooms: string[];
@@ -24,10 +26,30 @@ const {
 
 const uid = `checklist-${Math.random().toString(36).slice(2, 8)}`;
 const tabs = [
-  { key: 'kitchen', label: 'Kitchen & Appliances', items: checklistByRoom.kitchen },
-  { key: 'bathrooms', label: 'Bathrooms & Glass', items: checklistByRoom.bathrooms },
-  { key: 'bedroomsAndLiving', label: 'Bedrooms, Trim & Floors', items: checklistByRoom.bedroomsAndLiving },
-  { key: 'specialExtras', label: 'Verification & Extras', items: checklistByRoom.specialExtras },
+  {
+    key: 'kitchen',
+    label: 'Kitchen & Appliances',
+    items: checklistByRoom.kitchen,
+    photos: [mediaManifest.photos.clean_oven_interior, mediaManifest.photos.clean_inside_cabinets],
+  },
+  {
+    key: 'bathrooms',
+    label: 'Bathrooms & Glass',
+    items: checklistByRoom.bathrooms,
+    photos: [mediaManifest.photos.clean_shower_squeegee, mediaManifest.photos.clean_marble_vanity_bath],
+  },
+  {
+    key: 'bedroomsAndLiving',
+    label: 'Bedrooms, Trim & Floors',
+    items: checklistByRoom.bedroomsAndLiving,
+    photos: [mediaManifest.photos.clean_baseboards_trim, mediaManifest.photos.clean_hardwood_floors],
+  },
+  {
+    key: 'specialExtras',
+    label: 'Verification & Extras',
+    items: checklistByRoom.specialExtras,
+    photos: [mediaManifest.photos.clean_botanical_caddy, mediaManifest.photos.clean_eucalyptus_spray_kit],
+  },
 ];
 ---
 
@@ -76,16 +98,36 @@ const tabs = [
             aria-labelledby={`${uid}-tab-${tab.key}`}
             data-tab-panel={tab.key}
             hidden={index !== 0}
-            class="grid gap-x-8 sm:grid-cols-2"
+            class="space-y-6"
           >
-            {tab.items.map((line) => (
-              <div class="flex items-start gap-2.5 border-b border-spruce/10 py-3">
-                <span class="mt-0.5 shrink-0 font-bold text-eucalyptus text-sm" aria-hidden="true">
-                  ✓
-                </span>
-                <p class="text-sm leading-relaxed text-spruce/90">{line}</p>
-              </div>
-            ))}
+            <div class="grid gap-4 sm:grid-cols-2">
+              {tab.photos.map((photo) => (
+                <figure class="overflow-hidden rounded-lg border border-spruce/12 bg-linen">
+                  <picture>
+                    <source type="image/avif" srcset={photo.srcset.avif} sizes="(min-width: 640px) 45vw, 100vw" />
+                    <source type="image/webp" srcset={photo.srcset.webp} sizes="(min-width: 640px) 45vw, 100vw" />
+                    <img
+                      src={photo.fallback.path}
+                      alt={photo.alt}
+                      width="1024"
+                      height="768"
+                      loading="lazy"
+                      class="aspect-[16/9] w-full object-cover"
+                    />
+                  </picture>
+                </figure>
+              ))}
+            </div>
+            <div class="grid gap-x-8 sm:grid-cols-2">
+              {tab.items.map((line) => (
+                <div class="flex items-start gap-2.5 border-b border-spruce/10 py-3">
+                  <span class="mt-0.5 shrink-0 font-bold text-eucalyptus text-sm" aria-hidden="true">
+                    ✓
+                  </span>
+                  <p class="text-sm leading-relaxed text-spruce/90">{line}</p>
+                </div>
+              ))}
+            </div>
           </div>
         ))}
       </div>
@@ -125,7 +167,13 @@ const tabs = [
         btn.classList.toggle('text-spruce/65', !isActive);
       });
       panels.forEach((panel) => {
-        panel.hidden = panel.dataset.tabPanel !== targetKey;
+        const show = panel.dataset.tabPanel === targetKey;
+        panel.hidden = !show;
+        if (show) {
+          panel.classList.remove('calc-row-in');
+          void panel.offsetWidth;
+          panel.classList.add('calc-row-in');
+        }
       });
     };
 

@@ -23,10 +23,10 @@ interface Props {
 const { hub } = Astro.props;
 
 const photoBySlug: Record<string, typeof mediaManifest.photos.hero_kitchen> = {
-  'central-edmonton-condos': mediaManifest.photos.moveout_condo,
-  'southwest-edmonton-homes': mediaManifest.photos.hero_kitchen,
-  'west-mature-edmonton': mediaManifest.photos.xray_bathroom,
-  'st-albert-sherwood-park': mediaManifest.photos.holiday_living,
+  'central-edmonton-condos': mediaManifest.photos.clean_airbnb_staging,
+  'southwest-edmonton-homes': mediaManifest.photos.clean_quartz_island_wipe,
+  'west-mature-edmonton': mediaManifest.photos.clean_hardwood_floors,
+  'st-albert-sherwood-park': mediaManifest.photos.clean_winter_holiday_prep,
 };
 
 const heroPhoto = photoBySlug[hub.slug] || mediaManifest.photos.hero_kitchen;

@@ -46,7 +46,7 @@
             "path": "/media/photos/hero-kitchen-640w.webp",
             "width": 640,
             "height": 360,
-            "bytes": 18912
+            "bytes": 17358
           }
         },
         "1024": {
@@ -62,7 +62,7 @@
             "path": "/media/photos/hero-kitchen-1024w.webp",
             "width": 1024,
             "height": 576,
-            "bytes": 38242
+            "bytes": 34898
           }
         },
         "1440": {
@@ -78,7 +78,7 @@
             "path": "/media/photos/hero-kitchen-1440w.webp",
             "width": 1440,
             "height": 810,
-            "bytes": 53534
+            "bytes": 48354
           }
         }
       },
@@ -86,7 +86,7 @@
         "path": "/media/photos/hero-kitchen-fallback.jpg",
         "width": 1200,
         "height": 675,
-        "bytes": 84557
+        "bytes": 79843
       }
     },
     "xray_bathroom": {
@@ -113,7 +113,7 @@
             "path": "/media/photos/xray-bathroom-640w.webp",
             "width": 640,
             "height": 360,
-            "bytes": 10476
+            "bytes": 9644
           }
         },
         "1024": {
@@ -129,7 +129,7 @@
             "path": "/media/photos/xray-bathroom-1024w.webp",
             "width": 1024,
             "height": 576,
-            "bytes": 20908
+            "bytes": 19178
           }
         },
         "1440": {
@@ -145,7 +145,7 @@
             "path": "/media/photos/xray-bathroom-1440w.webp",
             "width": 1440,
             "height": 810,
-            "bytes": 30234
+            "bytes": 27828
           }
         }
       },
@@ -153,7 +153,7 @@
         "path": "/media/photos/xray-bathroom-fallback.jpg",
         "width": 1200,
         "height": 675,
-        "bytes": 55013
+        "bytes": 51698
       }
     },
     "moveout_condo": {
@@ -180,7 +180,7 @@
             "path": "/media/photos/moveout-condo-640w.webp",
             "width": 640,
             "height": 480,
-            "bytes": 21814
+            "bytes": 19954
           }
         },
         "1024": {
@@ -196,7 +196,7 @@
             "path": "/media/photos/moveout-condo-1024w.webp",
             "width": 1024,
             "height": 768,
-            "bytes": 44180
+            "bytes": 40522
           }
         },
         "1440": {
@@ -212,7 +212,7 @@
             "path": "/media/photos/moveout-condo-1440w.webp",
             "width": 1440,
             "height": 1080,
-            "bytes": 61138
+            "bytes": 55768
           }
         }
       },
@@ -220,7 +220,7 @@
         "path": "/media/photos/moveout-condo-fallback.jpg",
         "width": 1200,
         "height": 900,
-        "bytes": 88152
+        "bytes": 83932
       }
     },
     "winter_entryway": {
@@ -247,7 +247,7 @@
             "path": "/media/photos/winter-entryway-640w.webp",
             "width": 640,
             "height": 480,
-            "bytes": 17678
+            "bytes": 16372
           }
         },
         "1024": {
@@ -263,7 +263,7 @@
             "path": "/media/photos/winter-entryway-1024w.webp",
             "width": 1024,
             "height": 768,
-            "bytes": 38094
+            "bytes": 34790
           }
         },
         "1440": {
@@ -279,7 +279,7 @@
             "path": "/media/photos/winter-entryway-1440w.webp",
             "width": 1440,
             "height": 1080,
-            "bytes": 53674
+            "bytes": 48332
           }
         }
       },
@@ -287,7 +287,7 @@
         "path": "/media/photos/winter-entryway-fallback.jpg",
         "width": 1200,
         "height": 900,
-        "bytes": 87910
+        "bytes": 83132
       }
     },
     "holiday_living": {
@@ -314,7 +314,7 @@
             "path": "/media/photos/holiday-living-640w.webp",
             "width": 640,
             "height": 480,
-            "bytes": 41878
+            "bytes": 38838
           }
         },
         "1024": {
@@ -330,7 +330,7 @@
             "path": "/media/photos/holiday-living-1024w.webp",
             "width": 1024,
             "height": 768,
-            "bytes": 75388
+            "bytes": 81282
           }
         },
         "1440": {
@@ -346,7 +346,7 @@
             "path": "/media/photos/holiday-living-1440w.webp",
             "width": 1440,
             "height": 1080,
-            "bytes": 121932
+            "bytes": 113806
           }
         }
       },
@@ -354,7 +354,878 @@
         "path": "/media/photos/holiday-living-fallback.jpg",
         "width": 1200,
         "height": 900,
-        "bytes": 143294
+        "bytes": 135135
+      }
+    },
+    "clean_oven_interior": {
+      "id": "clean_oven_interior",
+      "slug": "clean-oven-interior",
+      "aspect": "4:3",
+      "alt": "LevelUp Cleaning specialist wiping spotless stainless-steel oven interior cavity and chrome racks with sage microfiber cloth and botanical degreaser",
+      "usage": "Hero Action Mosaic, Move-Out Oven Card & Kitchen Checklist Proof",
+      "srcset": {
+        "avif": "/media/photos/clean-oven-interior-640w.avif 640w, /media/photos/clean-oven-interior-1024w.avif 1024w, /media/photos/clean-oven-interior-1440w.avif 1440w",
+        "webp": "/media/photos/clean-oven-interior-640w.webp 640w, /media/photos/clean-oven-interior-1024w.webp 1024w, /media/photos/clean-oven-interior-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-oven-interior-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 26658
+          },
+          "webp": {
+            "path": "/media/photos/clean-oven-interior-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 36896
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-oven-interior-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 48049
+          },
+          "webp": {
+            "path": "/media/photos/clean-oven-interior-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 70172
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-oven-interior-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 59428
+          },
+          "webp": {
+            "path": "/media/photos/clean-oven-interior-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 95764
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-oven-interior-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 126095
+      }
+    },
+    "clean_stovetop_hood": {
+      "id": "clean_stovetop_hood",
+      "slug": "clean-stovetop-hood",
+      "aspect": "4:3",
+      "alt": "Hand polishing brushed stainless range-hood baffle filter and induction cooktop streak-free with sage microfiber cloth and amber botanical spray",
+      "usage": "Deep Reset Card & Kitchen Surface Craftsmanship Grid",
+      "srcset": {
+        "avif": "/media/photos/clean-stovetop-hood-640w.avif 640w, /media/photos/clean-stovetop-hood-1024w.avif 1024w, /media/photos/clean-stovetop-hood-1440w.avif 1440w",
+        "webp": "/media/photos/clean-stovetop-hood-640w.webp 640w, /media/photos/clean-stovetop-hood-1024w.webp 1024w, /media/photos/clean-stovetop-hood-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-stovetop-hood-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 18701
+          },
+          "webp": {
+            "path": "/media/photos/clean-stovetop-hood-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 26272
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-stovetop-hood-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 34815
+          },
+          "webp": {
+            "path": "/media/photos/clean-stovetop-hood-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 51038
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-stovetop-hood-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 43126
+          },
+          "webp": {
+            "path": "/media/photos/clean-stovetop-hood-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 70864
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-stovetop-hood-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 98363
+      }
+    },
+    "clean_inside_cabinets": {
+      "id": "clean_inside_cabinets",
+      "slug": "clean-inside-cabinets",
+      "aspect": "4:3",
+      "alt": "Empty white-oak Edmonton condo kitchen upper cabinet shelf being wiped clean inside corners with folded sage microfiber cloth for move-out walkthrough",
+      "usage": "Move-Out Cabinet Detailing, Kitchen Checklist & RTA Guide",
+      "srcset": {
+        "avif": "/media/photos/clean-inside-cabinets-640w.avif 640w, /media/photos/clean-inside-cabinets-1024w.avif 1024w, /media/photos/clean-inside-cabinets-1440w.avif 1440w",
+        "webp": "/media/photos/clean-inside-cabinets-640w.webp 640w, /media/photos/clean-inside-cabinets-1024w.webp 1024w, /media/photos/clean-inside-cabinets-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-inside-cabinets-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 8933
+          },
+          "webp": {
+            "path": "/media/photos/clean-inside-cabinets-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 13044
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-inside-cabinets-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 14562
+          },
+          "webp": {
+            "path": "/media/photos/clean-inside-cabinets-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 23468
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-inside-cabinets-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 18428
+          },
+          "webp": {
+            "path": "/media/photos/clean-inside-cabinets-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 34554
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-inside-cabinets-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 62358
+      }
+    },
+    "clean_shower_squeegee": {
+      "id": "clean_shower_squeegee",
+      "slug": "clean-shower-squeegee",
+      "aspect": "4:3",
+      "alt": "Specialist using professional brass and stainless squeegee with sage microfiber cloth on crystal-clear frameless walk-in shower glass",
+      "usage": "Hero Action Mosaic, Bathroom Checklist & Deep Cleaning Page",
+      "srcset": {
+        "avif": "/media/photos/clean-shower-squeegee-640w.avif 640w, /media/photos/clean-shower-squeegee-1024w.avif 1024w, /media/photos/clean-shower-squeegee-1440w.avif 1440w",
+        "webp": "/media/photos/clean-shower-squeegee-640w.webp 640w, /media/photos/clean-shower-squeegee-1024w.webp 1024w, /media/photos/clean-shower-squeegee-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-shower-squeegee-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 14264
+          },
+          "webp": {
+            "path": "/media/photos/clean-shower-squeegee-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 18644
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-shower-squeegee-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 27396
+          },
+          "webp": {
+            "path": "/media/photos/clean-shower-squeegee-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 36798
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-shower-squeegee-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 34099
+          },
+          "webp": {
+            "path": "/media/photos/clean-shower-squeegee-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 51470
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-shower-squeegee-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 84399
+      }
+    },
+    "clean_baseboards_trim": {
+      "id": "clean_baseboards_trim",
+      "slug": "clean-baseboards-trim",
+      "aspect": "4:3",
+      "alt": "Detailing crisp white painted wood baseboards and white-oak floor edge using natural wooden bristle brush and folded sage microfiber cloth",
+      "usage": "Baseboards Craftsmanship Card & Bedrooms Checklist Proof",
+      "srcset": {
+        "avif": "/media/photos/clean-baseboards-trim-640w.avif 640w, /media/photos/clean-baseboards-trim-1024w.avif 1024w, /media/photos/clean-baseboards-trim-1440w.avif 1440w",
+        "webp": "/media/photos/clean-baseboards-trim-640w.webp 640w, /media/photos/clean-baseboards-trim-1024w.webp 1024w, /media/photos/clean-baseboards-trim-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-baseboards-trim-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 8958
+          },
+          "webp": {
+            "path": "/media/photos/clean-baseboards-trim-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 12364
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-baseboards-trim-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 17851
+          },
+          "webp": {
+            "path": "/media/photos/clean-baseboards-trim-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 26454
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-baseboards-trim-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 22301
+          },
+          "webp": {
+            "path": "/media/photos/clean-baseboards-trim-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 37104
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-baseboards-trim-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 58690
+      }
+    },
+    "clean_airbnb_staging": {
+      "id": "clean_airbnb_staging",
+      "slug": "clean-airbnb-staging",
+      "aspect": "4:3",
+      "alt": "Smoothing hotel-crisp white duvet linens with rolled spa towels in a downtown Edmonton high-rise condo overlooking the winter skyline",
+      "usage": "Airbnb Turnover Card, Sticky Partner Desk & Central Edmonton Hub",
+      "srcset": {
+        "avif": "/media/photos/clean-airbnb-staging-640w.avif 640w, /media/photos/clean-airbnb-staging-1024w.avif 1024w, /media/photos/clean-airbnb-staging-1440w.avif 1440w",
+        "webp": "/media/photos/clean-airbnb-staging-640w.webp 640w, /media/photos/clean-airbnb-staging-1024w.webp 1024w, /media/photos/clean-airbnb-staging-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-airbnb-staging-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 23960
+          },
+          "webp": {
+            "path": "/media/photos/clean-airbnb-staging-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 29116
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-airbnb-staging-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 48464
+          },
+          "webp": {
+            "path": "/media/photos/clean-airbnb-staging-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 62832
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-airbnb-staging-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 59772
+          },
+          "webp": {
+            "path": "/media/photos/clean-airbnb-staging-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 85734
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-airbnb-staging-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 110661
+      }
+    },
+    "clean_quartz_island_wipe": {
+      "id": "clean_quartz_island_wipe",
+      "slug": "clean-quartz-island-wipe",
+      "aspect": "16:9",
+      "alt": "Gleaming Calacatta quartz kitchen island prepared with amber glass botanical spray bottle and folded sage microfiber cloth in a winter Edmonton home",
+      "usage": "Primary Hero Cleaning Action Frame & Deep Cleaning Page",
+      "srcset": {
+        "avif": "/media/photos/clean-quartz-island-wipe-640w.avif 640w, /media/photos/clean-quartz-island-wipe-1024w.avif 1024w, /media/photos/clean-quartz-island-wipe-1440w.avif 1440w",
+        "webp": "/media/photos/clean-quartz-island-wipe-640w.webp 640w, /media/photos/clean-quartz-island-wipe-1024w.webp 1024w, /media/photos/clean-quartz-island-wipe-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 360,
+          "avif": {
+            "path": "/media/photos/clean-quartz-island-wipe-640w.avif",
+            "width": 640,
+            "height": 360,
+            "bytes": 12138
+          },
+          "webp": {
+            "path": "/media/photos/clean-quartz-island-wipe-640w.webp",
+            "width": 640,
+            "height": 360,
+            "bytes": 15406
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 576,
+          "avif": {
+            "path": "/media/photos/clean-quartz-island-wipe-1024w.avif",
+            "width": 1024,
+            "height": 576,
+            "bytes": 19690
+          },
+          "webp": {
+            "path": "/media/photos/clean-quartz-island-wipe-1024w.webp",
+            "width": 1024,
+            "height": 576,
+            "bytes": 27050
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 810,
+          "avif": {
+            "path": "/media/photos/clean-quartz-island-wipe-1440w.avif",
+            "width": 1440,
+            "height": 810,
+            "bytes": 23958
+          },
+          "webp": {
+            "path": "/media/photos/clean-quartz-island-wipe-1440w.webp",
+            "width": 1440,
+            "height": 810,
+            "bytes": 37416
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-quartz-island-wipe-fallback.jpg",
+        "width": 1200,
+        "height": 675,
+        "bytes": 62346
+      }
+    },
+    "clean_botanical_caddy": {
+      "id": "clean_botanical_caddy",
+      "slug": "clean-botanical-caddy",
+      "aspect": "4:3",
+      "alt": "Plant-derived eco-cleaning amber glass spray bottles, stacked waffle microfiber cloths, and wooden detail brush arranged on marble counter",
+      "usage": "Botanical Formulas Craftsmanship Card & Checklist Extras",
+      "srcset": {
+        "avif": "/media/photos/clean-botanical-caddy-640w.avif 640w, /media/photos/clean-botanical-caddy-1024w.avif 1024w, /media/photos/clean-botanical-caddy-1440w.avif 1440w",
+        "webp": "/media/photos/clean-botanical-caddy-640w.webp 640w, /media/photos/clean-botanical-caddy-1024w.webp 1024w, /media/photos/clean-botanical-caddy-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-botanical-caddy-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 26655
+          },
+          "webp": {
+            "path": "/media/photos/clean-botanical-caddy-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 33434
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-botanical-caddy-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 42536
+          },
+          "webp": {
+            "path": "/media/photos/clean-botanical-caddy-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 58252
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-botanical-caddy-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 50538
+          },
+          "webp": {
+            "path": "/media/photos/clean-botanical-caddy-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 77064
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-botanical-caddy-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 106666
+      }
+    },
+    "clean_winter_holiday_prep": {
+      "id": "clean_winter_holiday_prep",
+      "slug": "clean-winter-holiday-prep",
+      "aspect": "4:3",
+      "alt": "Amber glass botanical spray bottles, colour-coded sage and cream microfiber towels, and scrub brush ready for an Edmonton winter holiday home reset",
+      "usage": "Seasonal Reset Craftsmanship Card & Gift a Clean Hero",
+      "srcset": {
+        "avif": "/media/photos/clean-winter-holiday-prep-640w.avif 640w, /media/photos/clean-winter-holiday-prep-1024w.avif 1024w, /media/photos/clean-winter-holiday-prep-1440w.avif 1440w",
+        "webp": "/media/photos/clean-winter-holiday-prep-640w.webp 640w, /media/photos/clean-winter-holiday-prep-1024w.webp 1024w, /media/photos/clean-winter-holiday-prep-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-winter-holiday-prep-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 36682
+          },
+          "webp": {
+            "path": "/media/photos/clean-winter-holiday-prep-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 44630
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-winter-holiday-prep-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 57024
+          },
+          "webp": {
+            "path": "/media/photos/clean-winter-holiday-prep-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 76504
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-winter-holiday-prep-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 67627
+          },
+          "webp": {
+            "path": "/media/photos/clean-winter-holiday-prep-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 99808
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-winter-holiday-prep-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 129772
+      }
+    },
+    "clean_eucalyptus_spray_kit": {
+      "id": "clean_eucalyptus_spray_kit",
+      "slug": "clean-eucalyptus-spray-kit",
+      "aspect": "4:3",
+      "alt": "pH-neutral amber botanical spray bottles, fresh eucalyptus stem, and folded sage microfiber cloth on spotless white quartz kitchen counter",
+      "usage": "Partner Portfolio Card & Checklist Extras Proof",
+      "srcset": {
+        "avif": "/media/photos/clean-eucalyptus-spray-kit-640w.avif 640w, /media/photos/clean-eucalyptus-spray-kit-1024w.avif 1024w, /media/photos/clean-eucalyptus-spray-kit-1440w.avif 1440w",
+        "webp": "/media/photos/clean-eucalyptus-spray-kit-640w.webp 640w, /media/photos/clean-eucalyptus-spray-kit-1024w.webp 1024w, /media/photos/clean-eucalyptus-spray-kit-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-eucalyptus-spray-kit-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 22220
+          },
+          "webp": {
+            "path": "/media/photos/clean-eucalyptus-spray-kit-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 28794
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-eucalyptus-spray-kit-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 35350
+          },
+          "webp": {
+            "path": "/media/photos/clean-eucalyptus-spray-kit-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 48554
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-eucalyptus-spray-kit-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 40842
+          },
+          "webp": {
+            "path": "/media/photos/clean-eucalyptus-spray-kit-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 64448
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-eucalyptus-spray-kit-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 91835
+      }
+    },
+    "clean_hardwood_floors": {
+      "id": "clean_hardwood_floors",
+      "slug": "clean-hardwood-floors",
+      "aspect": "4:3",
+      "alt": "Spotless residue-free white-oak hardwood planks and crisp white trim detailed with pH-neutral floor care in a sunlit Edmonton hallway",
+      "usage": "Recurring Eco Clean Card, Floor Checklist & West Edmonton Hub",
+      "srcset": {
+        "avif": "/media/photos/clean-hardwood-floors-640w.avif 640w, /media/photos/clean-hardwood-floors-1024w.avif 1024w, /media/photos/clean-hardwood-floors-1440w.avif 1440w",
+        "webp": "/media/photos/clean-hardwood-floors-640w.webp 640w, /media/photos/clean-hardwood-floors-1024w.webp 1024w, /media/photos/clean-hardwood-floors-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-hardwood-floors-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 6871
+          },
+          "webp": {
+            "path": "/media/photos/clean-hardwood-floors-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 10822
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-hardwood-floors-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 11956
+          },
+          "webp": {
+            "path": "/media/photos/clean-hardwood-floors-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 19686
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-hardwood-floors-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 15504
+          },
+          "webp": {
+            "path": "/media/photos/clean-hardwood-floors-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 29652
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-hardwood-floors-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 52885
+      }
+    },
+    "clean_salt_porcelain_foyer": {
+      "id": "clean_salt_porcelain_foyer",
+      "slug": "clean-salt-porcelain-foyer",
+      "aspect": "4:3",
+      "alt": "Salt-free porcelain tile entryway floor and tidy winter mudroom bench in an Edmonton home with snow visible outside the front door",
+      "usage": "Winter Road Salt Card & Winter Salt Safety Guide",
+      "srcset": {
+        "avif": "/media/photos/clean-salt-porcelain-foyer-640w.avif 640w, /media/photos/clean-salt-porcelain-foyer-1024w.avif 1024w, /media/photos/clean-salt-porcelain-foyer-1440w.avif 1440w",
+        "webp": "/media/photos/clean-salt-porcelain-foyer-640w.webp 640w, /media/photos/clean-salt-porcelain-foyer-1024w.webp 1024w, /media/photos/clean-salt-porcelain-foyer-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-salt-porcelain-foyer-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 15302
+          },
+          "webp": {
+            "path": "/media/photos/clean-salt-porcelain-foyer-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 20016
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-salt-porcelain-foyer-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 26282
+          },
+          "webp": {
+            "path": "/media/photos/clean-salt-porcelain-foyer-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 37844
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-salt-porcelain-foyer-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 33040
+          },
+          "webp": {
+            "path": "/media/photos/clean-salt-porcelain-foyer-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 53618
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-salt-porcelain-foyer-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 80112
+      }
+    },
+    "clean_marble_vanity_bath": {
+      "id": "clean_marble_vanity_bath",
+      "slug": "clean-marble-vanity-bath",
+      "aspect": "4:3",
+      "alt": "Spotless marble bathroom vanity with rolled white spa towels, polished chrome faucet, and crystal-clear glass shower enclosure",
+      "usage": "Hard-Water Bath Craftsmanship Card & Bathroom Checklist Proof",
+      "srcset": {
+        "avif": "/media/photos/clean-marble-vanity-bath-640w.avif 640w, /media/photos/clean-marble-vanity-bath-1024w.avif 1024w, /media/photos/clean-marble-vanity-bath-1440w.avif 1440w",
+        "webp": "/media/photos/clean-marble-vanity-bath-640w.webp 640w, /media/photos/clean-marble-vanity-bath-1024w.webp 1024w, /media/photos/clean-marble-vanity-bath-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 480,
+          "avif": {
+            "path": "/media/photos/clean-marble-vanity-bath-640w.avif",
+            "width": 640,
+            "height": 480,
+            "bytes": 18139
+          },
+          "webp": {
+            "path": "/media/photos/clean-marble-vanity-bath-640w.webp",
+            "width": 640,
+            "height": 480,
+            "bytes": 22060
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 768,
+          "avif": {
+            "path": "/media/photos/clean-marble-vanity-bath-1024w.avif",
+            "width": 1024,
+            "height": 768,
+            "bytes": 28577
+          },
+          "webp": {
+            "path": "/media/photos/clean-marble-vanity-bath-1024w.webp",
+            "width": 1024,
+            "height": 768,
+            "bytes": 38300
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 1080,
+          "avif": {
+            "path": "/media/photos/clean-marble-vanity-bath-1440w.avif",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 33994
+          },
+          "webp": {
+            "path": "/media/photos/clean-marble-vanity-bath-1440w.webp",
+            "width": 1440,
+            "height": 1080,
+            "bytes": 53414
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/clean-marble-vanity-bath-fallback.jpg",
+        "width": 1200,
+        "height": 900,
+        "bytes": 84592
       }
     }
   },

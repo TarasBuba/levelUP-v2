@@ -88,9 +88,17 @@ const firstKitchen = xray.kitchenHotspots[0];
                 class="group absolute -translate-x-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center focus:outline-none cursor-pointer"
               >
                 <span
+                  data-pin-halo
+                  class:list={[
+                    'pointer-events-none absolute h-8 w-8 rounded-md border border-eucalyptus/70',
+                    idx === 0 ? 'xray-pin-halo' : 'hidden',
+                  ]}
+                  aria-hidden="true"
+                ></span>
+                <span
                   data-pin-core
                   class:list={[
-                    'inline-flex h-8 w-8 items-center justify-center rounded-md font-mono text-xs font-bold shadow-sm ring-2 transition-transform duration-200 group-hover:scale-105',
+                    'relative inline-flex h-8 w-8 items-center justify-center rounded-md font-mono text-xs font-bold shadow-sm ring-2 transition-transform duration-200 group-hover:scale-105',
                     idx === 0
                       ? 'bg-eucalyptus text-linen ring-linen'
                       : 'bg-linen/95 text-spruce ring-eucalyptus/70',
@@ -155,9 +163,17 @@ const firstKitchen = xray.kitchenHotspots[0];
                 class="group absolute -translate-x-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center focus:outline-none cursor-pointer"
               >
                 <span
+                  data-pin-halo
+                  class:list={[
+                    'pointer-events-none absolute h-8 w-8 rounded-md border border-eucalyptus/70',
+                    idx === 0 ? 'xray-pin-halo' : 'hidden',
+                  ]}
+                  aria-hidden="true"
+                ></span>
+                <span
                   data-pin-core
                   class:list={[
-                    'inline-flex h-8 w-8 items-center justify-center rounded-md font-mono text-xs font-bold shadow-sm ring-2 transition-transform duration-200 group-hover:scale-105',
+                    'relative inline-flex h-8 w-8 items-center justify-center rounded-md font-mono text-xs font-bold shadow-sm ring-2 transition-transform duration-200 group-hover:scale-105',
                     idx === 0
                       ? 'bg-eucalyptus text-linen ring-linen'
                       : 'bg-linen/95 text-spruce ring-eucalyptus/70',
@@ -192,23 +208,32 @@ const firstKitchen = xray.kitchenHotspots[0];
 
       <div
         aria-live="polite"
-        class="lg:col-span-5 rounded-lg border border-spruce/15 bg-[#FFFDF9] p-6 sm:p-7 divide-y divide-spruce/12 space-y-5"
+        data-xray-inspector-card
+        class="lg:col-span-5 rounded-lg border border-spruce/15 bg-[#FFFDF9] p-6 sm:p-7 divide-y divide-spruce/12 space-y-5 shadow-2xs"
       >
-        <div class="flex items-center gap-3 pb-4">
-          <span
-            data-inspector-index
-            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-eucalyptus font-mono text-xs font-bold text-linen"
-          >
-            01
-          </span>
-          <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-spruce/65">
-              Selected Inspection Zone
-            </p>
-            <h3 data-inspector-label class="font-serif text-xl sm:text-2xl font-semibold text-spruce">
-              {firstKitchen.label}
-            </h3>
+        <div class="flex items-center justify-between gap-3 pb-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <span
+              data-inspector-index
+              class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-eucalyptus font-mono text-xs font-bold text-linen"
+            >
+              01
+            </span>
+            <div class="min-w-0">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-spruce/65">
+                Selected Inspection Zone
+              </p>
+              <h3 data-inspector-label class="font-serif text-xl sm:text-2xl font-semibold text-spruce truncate">
+                {firstKitchen.label}
+              </h3>
+            </div>
           </div>
+          <span
+            data-xray-progress
+            class="shrink-0 rounded-md border border-spruce/15 bg-card px-2.5 py-1 font-mono text-[11px] font-semibold text-spruce/80"
+          >
+            01 / 0{xray.kitchenHotspots.length}
+          </span>
         </div>
 
         <div class="pt-4 space-y-1.5 pb-4">
@@ -236,8 +261,25 @@ const firstKitchen = xray.kitchenHotspots[0];
           </p>
         </div>
 
-        <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
-          <span class="text-xs text-spruce/70">Tap any numbered pin on the photo to inspect</span>
+        <div class="pt-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-xray-prev
+              aria-label="Previous inspection zone"
+              class="inline-flex min-h-[40px] items-center rounded-md border border-spruce/20 bg-linen px-3 py-1.5 text-xs font-semibold text-spruce transition hover:border-eucalyptus cursor-pointer"
+            >
+              ← Prev
+            </button>
+            <button
+              type="button"
+              data-xray-next
+              aria-label="Next inspection zone"
+              class="inline-flex min-h-[40px] items-center rounded-md border border-spruce/20 bg-linen px-3 py-1.5 text-xs font-semibold text-spruce transition hover:border-eucalyptus cursor-pointer"
+            >
+              Next →
+            </button>
+          </div>
           <a
             href="#quote-calculator"
             class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-5 py-2.5 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
@@ -257,21 +299,37 @@ const firstKitchen = xray.kitchenHotspots[0];
     const roomBtns = Array.from(widget.querySelectorAll<HTMLButtonElement>('[data-xray-room-btn]'));
     const stages = Array.from(widget.querySelectorAll<HTMLElement>('[data-xray-stage]'));
 
+    const inspectorCard = widget.querySelector<HTMLElement>('[data-xray-inspector-card]');
     const indexEl = widget.querySelector<HTMLElement>('[data-inspector-index]');
+    const progressEl = widget.querySelector<HTMLElement>('[data-xray-progress]');
     const labelEl = widget.querySelector<HTMLElement>('[data-inspector-label]');
     const detailEl = widget.querySelector<HTMLElement>('[data-inspector-detail]');
     const compEl = widget.querySelector<HTMLElement>('[data-inspector-competitor]');
     const stdEl = widget.querySelector<HTMLElement>('[data-inspector-standard]');
+    const prevBtn = widget.querySelector<HTMLButtonElement>('[data-xray-prev]');
+    const nextBtn = widget.querySelector<HTMLButtonElement>('[data-xray-next]');
+
+    let activeRoom = 'kitchen';
+    let activeSpotIdx = 0;
 
     const selectHotspot = (room: string, spotId: string) => {
+      activeRoom = room;
       const pins = Array.from(widget.querySelectorAll<HTMLButtonElement>(`[data-xray-pin="${room}"]`));
       const pills = Array.from(widget.querySelectorAll<HTMLButtonElement>(`[data-xray-pill="${room}"]`));
-      const targetPin = pins.find((p) => p.dataset.spotId === spotId) || pins[0];
+      const foundIdx = pins.findIndex((p) => p.dataset.spotId === spotId);
+      const safeIdx = foundIdx >= 0 ? foundIdx : 0;
+      activeSpotIdx = safeIdx;
+      const targetPin = pins[safeIdx];
       if (!targetPin) return;
 
       pins.forEach((pin) => {
         const active = pin === targetPin;
         pin.setAttribute('aria-pressed', String(active));
+        const halo = pin.querySelector<HTMLElement>('[data-pin-halo]');
+        if (halo) {
+          halo.classList.toggle('xray-pin-halo', active);
+          halo.classList.toggle('hidden', !active);
+        }
         const core = pin.querySelector<HTMLElement>('[data-pin-core]');
         if (core) {
           core.classList.toggle('bg-eucalyptus', active);
@@ -293,12 +351,31 @@ const firstKitchen = xray.kitchenHotspots[0];
         pill.classList.toggle('text-spruce', !active);
       });
 
-      if (indexEl) indexEl.textContent = targetPin.dataset.spotIndex || '01';
+      const zoneIdx = targetPin.dataset.spotIndex || `0${safeIdx + 1}`;
+      if (indexEl) indexEl.textContent = zoneIdx;
+      if (progressEl) progressEl.textContent = `${zoneIdx} / 0${pins.length}`;
       if (labelEl) labelEl.textContent = targetPin.dataset.spotLabel || '';
       if (detailEl) detailEl.textContent = targetPin.dataset.spotDetail || '';
       if (compEl) compEl.textContent = targetPin.dataset.spotCompetitor || '';
       if (stdEl) stdEl.textContent = targetPin.dataset.spotStandard || '';
+
+      if (inspectorCard) {
+        inspectorCard.classList.remove('xray-panel-in');
+        void inspectorCard.offsetWidth;
+        inspectorCard.classList.add('xray-panel-in');
+      }
     };
+
+    const stepSpot = (delta: number) => {
+      const pins = Array.from(widget.querySelectorAll<HTMLButtonElement>(`[data-xray-pin="${activeRoom}"]`));
+      if (!pins.length) return;
+      const nextIdx = (activeSpotIdx + delta + pins.length) % pins.length;
+      const id = pins[nextIdx]?.dataset.spotId;
+      if (id) selectHotspot(activeRoom, id);
+    };
+
+    prevBtn?.addEventListener('click', () => stepSpot(-1));
+    nextBtn?.addEventListener('click', () => stepSpot(1));
 
     roomBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -312,7 +389,13 @@ const firstKitchen = xray.kitchenHotspots[0];
         });
 
         stages.forEach((s) => {
-          s.hidden = s.dataset.xrayStage !== room;
+          const visible = s.dataset.xrayStage === room;
+          s.hidden = !visible;
+          if (visible) {
+            s.classList.remove('xray-panel-in');
+            void s.offsetWidth;
+            s.classList.add('xray-panel-in');
+          }
         });
 
         if (headingEl && btn.dataset.roomTitle) headingEl.textContent = btn.dataset.roomTitle;

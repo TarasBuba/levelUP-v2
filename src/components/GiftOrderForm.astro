@@ -246,6 +246,36 @@ const { brand } = siteContext;
     const successDetail = form.querySelector<HTMLElement>('[data-gift-success-detail]');
     const submitBtn = form.querySelector<HTMLButtonElement>('[data-gift-submit]');
 
+    const DRAFT_KEY = 'lu_lead_draft_v1';
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as Record<string, string>;
+        if (nameEl && !nameEl.value && d.name) nameEl.value = d.name;
+        if (phoneEl && !phoneEl.value && d.phone) phoneEl.value = d.phone;
+        if (emailEl && !emailEl.value && d.email) emailEl.value = d.email;
+      }
+    } catch {
+    }
+    const saveDraft = () => {
+      try {
+        const raw = sessionStorage.getItem(DRAFT_KEY);
+        const prev = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+        sessionStorage.setItem(
+          DRAFT_KEY,
+          JSON.stringify({
+            ...prev,
+            name: nameEl?.value || prev.name || '',
+            phone: phoneEl?.value || prev.phone || '',
+            email: emailEl?.value || prev.email || '',
+          }),
+        );
+      } catch {
+        return;
+      }
+    };
+    [nameEl, phoneEl, emailEl].forEach((el) => el?.addEventListener('input', saveDraft));
+
     const syncAmountUI = () => {
       presetBtns.forEach((btn) => {
         const val = btn.dataset.giftPreset;

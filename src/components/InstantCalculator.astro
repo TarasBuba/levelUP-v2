@@ -596,7 +596,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
           </div>
 
           <div>
-            <div class="flex items-baseline gap-2">
+            <div class="flex flex-wrap items-baseline gap-2.5">
               <span
                 data-quote-final
                 class="font-serif tabular-nums text-5xl font-semibold tracking-tight text-spruce"
@@ -604,10 +604,16 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                 ${initialQuote.finalPreTaxCad}
               </span>
               <span class="text-sm font-semibold text-spruce/75">CAD pre-tax</span>
+              <span
+                data-quote-delta
+                hidden
+                class="rounded-md bg-eucalyptus/12 border border-eucalyptus/30 px-2 py-0.5 font-mono text-xs font-semibold text-eucalyptus"
+              ></span>
             </div>
             <p data-quote-gst class="mt-1.5 text-xs text-spruce/75">
               + 5% AB GST where applicable (est. ${initialQuote.estimatedGstCad.toFixed(2)} GST)
             </p>
+            <div data-live-scope-chips class="mt-3 flex flex-wrap gap-1.5 text-[11px]"></div>
           </div>
 
           <div class="space-y-2 text-xs">
@@ -826,6 +832,8 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     const smsPrefillLink = root.querySelector<HTMLAnchorElement>('[data-sms-prefill]');
 
     const finalEl = root.querySelector<HTMLElement>('[data-quote-final]');
+    const deltaEl = root.querySelector<HTMLElement>('[data-quote-delta]');
+    const scopeChipsEl = root.querySelector<HTMLElement>('[data-live-scope-chips]');
     const gstEl = root.querySelector<HTMLElement>('[data-quote-gst]');
     const promoBadgeEl = root.querySelector<HTMLElement>('[data-quote-promo-badge]');
     const savingsPillEl = root.querySelector<HTMLElement>('[data-quote-savings-pill]');
@@ -841,6 +849,90 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     const lineFreq = root.querySelector<HTMLElement>('[data-line-freq]');
     const rowPromo = root.querySelector<HTMLElement>('[data-row-promo]');
     const linePromo = root.querySelector<HTMLElement>('[data-line-promo]');
+
+    const DRAFT_KEY = 'lu_lead_draft_v1';
+    let lastRenderedFinal = Number((finalEl?.textContent || '').replace(/\D+/g, '')) || 0;
+    let priceAnimRaf = 0;
+
+    function triggerAnimateClass(el: HTMLElement | null, className: string) {
+      if (!el) return;
+      el.classList.remove(className);
+      void el.offsetWidth;
+      el.classList.add(className);
+    }
+
+    function animateFinalPrice(targetVal: number) {
+      if (!finalEl) return;
+      const startVal = lastRenderedFinal || targetVal;
+      const diff = targetVal - startVal;
+      lastRenderedFinal = targetVal;
+
+      if (deltaEl) {
+        if (diff !== 0) {
+          deltaEl.textContent = diff > 0 ? `+$${diff} updated` : `−$${Math.abs(diff)} updated`;
+          deltaEl.hidden = false;
+          triggerAnimateClass(deltaEl, 'calc-row-in');
+        } else {
+          deltaEl.hidden = true;
+        }
+      }
+
+      if (diff === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        finalEl.textContent = `$${targetVal}`;
+        return;
+      }
+
+      if (priceAnimRaf) cancelAnimationFrame(priceAnimRaf);
+      triggerAnimateClass(finalEl, 'price-bump');
+      const durationMs = 170;
+      const startTime = performance.now();
+
+      const tick = (now: number) => {
+        const progress = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(startVal + diff * eased);
+        finalEl.textContent = `$${current}`;
+        if (progress < 1) {
+          priceAnimRaf = requestAnimationFrame(tick);
+        } else {
+          finalEl.textContent = `$${targetVal}`;
+          priceAnimRaf = 0;
+        }
+      };
+      priceAnimRaf = requestAnimationFrame(tick);
+    }
+
+    function persistDraftFields() {
+      try {
+        const draft = {
+          name: nameInput?.value || '',
+          phone: phoneInput?.value || '',
+          email: emailInput?.value || '',
+          preferredDate: dateInput?.value || '',
+          notes: notesInput?.value || '',
+        };
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      } catch {
+        return;
+      }
+    }
+
+    function hydrateDraftFields() {
+      try {
+        const raw = sessionStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const draft = JSON.parse(raw) as Record<string, string>;
+        if (nameInput && !nameInput.value && draft.name) nameInput.value = draft.name;
+        if (phoneInput && !phoneInput.value && draft.phone) phoneInput.value = draft.phone;
+        if (emailInput && !emailInput.value && draft.email) emailInput.value = draft.email;
+        if (dateInput && !dateInput.value && draft.preferredDate) dateInput.value = draft.preferredDate;
+        if (notesInput && !notesInput.value && draft.notes) notesInput.value = draft.notes;
+      } catch {
+        return;
+      }
+    }
+
+    hydrateDraftFields();
 
     function buildCurrentQuoteInput(): QuoteInput {
       const effectiveFreq: Frequency =
@@ -964,9 +1056,30 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     function updateSummaryUI() {
       const quote = calculateQuote(buildCurrentQuoteInput());
 
-      if (finalEl) finalEl.textContent = `$${quote.finalPreTaxCad}`;
+      animateFinalPrice(quote.finalPreTaxCad);
       if (gstEl) {
         gstEl.textContent = `+ 5% AB GST where applicable (est. $${quote.estimatedGstCad.toFixed(2)} GST)`;
+      }
+
+      if (scopeChipsEl) {
+        const chipLabels: string[] =
+          quote.mode === 'hourly'
+            ? [`${hours} hrs`, `${cleaners} ${cleaners === 1 ? 'Specialist' : 'Specialists'}`]
+            : [`${bedrooms} Bed`, `${bathrooms} Bath`];
+        if (quote.mode === 'flat_rate' && quote.service === 'move_out') {
+          chipLabels.push('✓ Oven Free', '✓ Fridge Free', '✓ Cabinets Free');
+        } else if (userAddons.size > 0) {
+          chipLabels.push(`+${userAddons.size} Add-on${userAddons.size === 1 ? '' : 's'}`);
+        }
+        if (quote.frequencyDiscountCad > 0) {
+          chipLabels.push(`−${quote.frequencyDiscountPct}% Plan`);
+        }
+        scopeChipsEl.innerHTML = chipLabels
+          .map(
+            (label) =>
+              `<span class="calc-row-in inline-flex items-center rounded-md border border-spruce/15 bg-linen px-2 py-0.5 font-medium text-spruce/85">${label}</span>`,
+          )
+          .join('');
       }
 
       if (promoBadgeEl) {
@@ -980,7 +1093,9 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       }
 
       if (freeBundleEl) {
+        const wasHidden = freeBundleEl.hidden;
         freeBundleEl.hidden = quote.includedFreeSavingsCad <= 0;
+        if (wasHidden && !freeBundleEl.hidden) triggerAnimateClass(freeBundleEl, 'calc-row-in');
       }
 
       if (serviceLabelEl) {
@@ -991,20 +1106,26 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       }
       if (basePriceEl) basePriceEl.textContent = `$${quote.basePriceCad}`;
 
-      if (rowBaths) rowBaths.hidden = quote.extraBathroomFeeCad <= 0;
-      if (lineBaths) lineBaths.textContent = `+$${quote.extraBathroomFeeCad}`;
+      const updateRow = (row: HTMLElement | null, line: HTMLElement | null, show: boolean, text: string) => {
+        if (!row) return;
+        const wasHidden = row.hidden;
+        row.hidden = !show;
+        if (line && show && (wasHidden || line.textContent !== text)) {
+          line.textContent = text;
+          triggerAnimateClass(row, 'calc-row-in');
+        } else if (line) {
+          line.textContent = text;
+        }
+      };
 
-      if (rowAddons) rowAddons.hidden = quote.addonsTotalCad <= 0;
-      if (lineAddons) lineAddons.textContent = `+$${quote.addonsTotalCad}`;
+      updateRow(rowBaths, lineBaths, quote.extraBathroomFeeCad > 0, `+$${quote.extraBathroomFeeCad}`);
+      updateRow(rowAddons, lineAddons, quote.addonsTotalCad > 0, `+$${quote.addonsTotalCad}`);
 
-      if (rowFreq) rowFreq.hidden = quote.frequencyDiscountCad <= 0;
       if (lineFreqLabel) {
         lineFreqLabel.textContent = `Recurring Plan Discount (${quote.frequencyDiscountPct}%)`;
       }
-      if (lineFreq) lineFreq.textContent = `−$${quote.frequencyDiscountCad}`;
-
-      if (rowPromo) rowPromo.hidden = quote.promo.discountCad <= 0;
-      if (linePromo) linePromo.textContent = `−$${quote.promo.discountCad}`;
+      updateRow(rowFreq, lineFreq, quote.frequencyDiscountCad > 0, `−$${quote.frequencyDiscountCad}`);
+      updateRow(rowPromo, linePromo, quote.promo.discountCad > 0, `−$${quote.promo.discountCad}`);
 
       const smsHref = buildSmsPrefillHref(quote, 'Edmonton', nameInput?.value);
       if (smsPrefillLink) smsPrefillLink.href = smsHref;
@@ -1014,7 +1135,11 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     }
 
     nameInput?.addEventListener('input', () => {
+      persistDraftFields();
       updateSummaryUI();
+    });
+    [phoneInput, emailInput, dateInput, notesInput].forEach((field) => {
+      field?.addEventListener('input', persistDraftFields);
     });
 
     root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((btn) => {
