@@ -51,7 +51,7 @@ const seoConfig: PageSeoConfig = {
       <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
         <div class="lg:col-span-7 space-y-5">
           <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
-            Same-Day Digital Gift Certificates • Zero Expiry
+            Never Expires • Instant Digital Delivery
           </p>
 
           <h1 class="font-serif text-4xl sm:text-5xl font-semibold leading-tight text-spruce">
@@ -61,6 +61,12 @@ const seoConfig: PageSeoConfig = {
           <p class="text-base sm:text-lg leading-relaxed text-spruce/85">
             {gift.subtitle}
           </p>
+
+          <div class="rounded-md border border-spruce/15 bg-[#FFFDF9] px-4 py-3 text-xs sm:text-sm text-spruce flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span class="font-semibold text-eucalyptus">✓ Never Expires in Alberta</span>
+            <span class="text-spruce/30" aria-hidden="true">•</span>
+            <span class="font-semibold text-spruce">Instant Digital Delivery (Email or Printable PDF)</span>
+          </div>
 
           <p class="border-l-2 border-brass pl-4 py-1 text-xs sm:text-sm leading-relaxed text-spruce/85">
             {gift.holidayBannerNote}
@@ -83,7 +89,10 @@ const seoConfig: PageSeoConfig = {
         </div>
 
         <div class="lg:col-span-5">
-          <div class="overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+          <div class="relative overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+            <span class="pointer-events-none absolute top-3 left-3 z-10 rounded-md border border-spruce/20 bg-[#FFFDF9]/95 px-2.5 py-1 text-[11px] font-semibold text-spruce shadow-xs">
+              Never Expires • Instant Digital Delivery
+            </span>
             <picture>
               <source type="image/avif" srcset={photo.srcset.avif} sizes="(min-width: 1024px) 42vw, 100vw" />
               <source type="image/webp" srcset={photo.srcset.webp} sizes="(min-width: 1024px) 42vw, 100vw" />

@@ -5,6 +5,7 @@ import ChecklistTabs from '../components/ChecklistTabs.astro';
 import FurrySupervisors from '../components/FurrySupervisors.astro';
 import InstantCalculator from '../components/InstantCalculator.astro';
 import TrustProtocol from '../components/TrustProtocol.astro';
+import ReferralStrip from '../components/ReferralStrip.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
 
 import siteCopy from '../data/site_copy.json';
@@ -23,8 +24,8 @@ const seoConfig: PageSeoConfig = {
   serviceSchema: {
     name: svc.h1,
     description: svc.metaDescription,
-    lowPriceCad: 130,
-    highPriceCad: 325,
+    lowPriceCad: 139,
+    highPriceCad: 335,
   },
   faqs: svc.faqs,
   breadcrumbs: [
@@ -59,7 +60,7 @@ const seoConfig: PageSeoConfig = {
               From ${svc.startingPriceCad} CAD pre-tax (1-Bed) • Save 15% Weekly / 10% Bi-Weekly / 5% Monthly
             </p>
             <p class="mt-0.5 text-xs text-spruce/80">
-              + 5% AB GST where applicable • Zero Lock-In Contracts • $0 Upfront Deposit • 100% Pet &amp; Kid Safe.
+              + 5% AB GST where applicable • 30-Point Eco-Maintenance + Detail-Clean Rotation • No Contracts • Free 24h Reschedule • $0 Upfront Deposit.
             </p>
           </div>
 
@@ -118,8 +119,9 @@ const seoConfig: PageSeoConfig = {
   </section>
 
   <ChecklistTabs
-    eyebrow="RECURRING ECO-MAINTENANCE CHECKLIST"
-    title="Every Visit Standard Scope"
+    eyebrow="30-POINT ECO-MAINTENANCE + DETAIL-CLEAN ROTATION"
+    title="Every-Visit 30-Point Scope & Rotation Standard"
+    subtitle="No contracts, free 24h reschedule, and one extra detail zone rotated in each visit."
     checklistByRoom={svc.checklistByRoom}
     whatIsExcluded={svc.whatIsExcluded}
   />
@@ -132,6 +134,8 @@ const seoConfig: PageSeoConfig = {
       defaultFrequency="biweekly"
     />
   </div>
+
+  <ReferralStrip />
 
   <FurrySupervisors />
 

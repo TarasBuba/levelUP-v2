@@ -116,8 +116,8 @@ describe('seo.ts, llms.txt, sitemap.xml, zero-comment policy, and JSON data inte
       serviceSchema: {
         name: 'Move-Out / Move-In Inspection Clean',
         description: 'Includes inside oven, fridge, and cabinets FREE.',
-        lowPriceCad: 235,
-        highPriceCad: 575,
+        lowPriceCad: 245,
+        highPriceCad: 595,
       },
       offerCatalogSchema: {
         name: 'LevelUp Cleaning Edmonton Pre-Tax CAD Pricing Catalog',
@@ -126,7 +126,7 @@ describe('seo.ts, llms.txt, sitemap.xml, zero-comment policy, and JSON data inte
           {
             name: 'Move-Out Clean',
             description: 'Includes oven, fridge, and cabinets FREE.',
-            priceCad: 235,
+            priceCad: 245,
             urlPath: '/move-out-cleaning-edmonton',
           },
           {
@@ -190,7 +190,7 @@ describe('seo.ts, llms.txt, sitemap.xml, zero-comment policy, and JSON data inte
     const llmsText = renderLlmsTxt();
     expect(llmsText).toContain('+1 (780) 710-1503');
     expect(llmsText).toContain('hello@levelupcleaning.ca');
-    expect(llmsText).toContain('$120–$575');
+    expect(llmsText).toContain('$129–$595');
     expect(llmsText).toContain('https://levelupcleaning.ca/pricing');
     expect(llmsText).toContain('https://levelupcleaning.ca/checklist');
     expect(llmsText).toContain('https://levelupcleaning.ca/airbnb-cleaning-edmonton#partner-inquiry');
@@ -237,6 +237,22 @@ describe('seo.ts, llms.txt, sitemap.xml, zero-comment policy, and JSON data inte
       expect(serialized).not.toMatch(/Edmonton median/i);
       expect(serialized).not.toMatch(/30 Greater Edmonton cleaning companies/i);
     }
+
+    const countChecklistPoints = (rooms: {
+      kitchen: string[];
+      bathrooms: string[];
+      bedroomsAndLiving: string[];
+      specialExtras: string[];
+    }): number =>
+      rooms.kitchen.length +
+      rooms.bathrooms.length +
+      rooms.bedroomsAndLiving.length +
+      rooms.specialExtras.length;
+
+    expect(countChecklistPoints(siteCopy.services.move_out.checklistByRoom)).toBe(50);
+    expect(countChecklistPoints(siteCopy.services.deep_clean.checklistByRoom)).toBe(50);
+    expect(countChecklistPoints(siteCopy.services.regular.checklistByRoom)).toBe(30);
+    expect(countChecklistPoints(siteCopy.services.airbnb.checklistByRoom)).toBe(30);
 
     for (const guide of siteCopy.guides) {
       const check = validateSurfaceSafetyCompliance(guide.surfaceSafetyWarning);

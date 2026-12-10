@@ -39,10 +39,10 @@ const initialQuote = calculateQuote({
 const initialSmsHref = buildSmsPrefillHref(initialQuote);
 
 const packageOptions: Array<{ id: Exclude<ServiceId, 'hourly'>; label: string; tag: string; fromCad: number }> = [
-  { id: 'move_out', label: 'Move-Out / Move-In', tag: 'Oven + Fridge + Cabinets FREE', fromCad: 235 },
-  { id: 'deep_clean', label: '50-Point Deep Reset', tag: 'Baseboards, Salt & Scale', fromCad: 210 },
-  { id: 'regular', label: 'Recurring Eco Clean', tag: 'Up to 15% Off Weekly', fromCad: 130 },
-  { id: 'airbnb', label: 'Airbnb 5-Star Turnover', tag: 'Same-Day Photo Staging', fromCad: 120 },
+  { id: 'move_out', label: 'Move-Out / Move-In', tag: 'Oven + Fridge + Cabinets FREE', fromCad: 245 },
+  { id: 'deep_clean', label: '50-Point Deep Reset', tag: 'Baseboards, Salt & Scale', fromCad: 219 },
+  { id: 'regular', label: 'Recurring Eco Clean', tag: 'Up to 15% Off Weekly', fromCad: 139 },
+  { id: 'airbnb', label: 'Airbnb 5-Star Turnover', tag: 'Same-Day Photo Staging', fromCad: 129 },
 ];
 
 const frequencyOptions: Array<{ id: Frequency; label: string; sub: string }> = [
@@ -75,7 +75,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     {!compact && (
       <div class="max-w-3xl mb-8 sm:mb-10">
         <p class="text-xs font-semibold tracking-wider uppercase text-eucalyptus">
-          Online Estimate • $0 Upfront Deposit
+          Instant Price in 30 Seconds • No Account Needed • $0 Upfront Deposit
         </p>
         <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-spruce">
           Edmonton Flat-Rate &amp; Hourly Price Calculator
@@ -327,6 +327,12 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                 );
               })}
             </div>
+            <p
+              data-recurring-perks
+              class="mt-2.5 border-t border-spruce/12 pt-2.5 text-[11px] sm:text-xs font-medium text-spruce/75"
+            >
+              No Contracts • Same Lead Crew Whenever Possible • Free 24h Reschedule • Detail-Clean Rotation Included
+            </p>
           </div>
 
           <div>
@@ -384,6 +390,41 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
                   </label>
                 );
               })}
+            </div>
+          </div>
+
+          <div data-promo-box class="border-t border-spruce/12 pt-5 space-y-2.5">
+            <div
+              data-referral-banner
+              hidden
+              class="rounded-md border border-eucalyptus/35 bg-eucalyptus/10 px-3.5 py-2 text-xs font-semibold text-eucalyptus"
+            ></div>
+            <div>
+              <label for="calc-promo-code" class="block text-xs font-semibold uppercase tracking-wider text-spruce/70 mb-2">
+                Promo or Friend Referral Code
+              </label>
+              <div class="flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="calc-promo-code"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Promo or friend referral code (e.g. WELCOME25, FRIEND30)"
+                  data-promo-code-input
+                  class="w-full flex-1 min-h-[44px] rounded-md border border-spruce/20 bg-linen px-3.5 py-2 text-sm text-spruce placeholder:text-spruce/45 focus:border-eucalyptus"
+                />
+                <button
+                  type="button"
+                  data-promo-apply-btn
+                  class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-spruce/25 bg-linen px-4 py-2 text-xs sm:text-sm font-semibold text-spruce transition hover:border-eucalyptus cursor-pointer"
+                >
+                  Apply Code
+                </button>
+              </div>
+              <p
+                data-promo-feedback
+                aria-live="polite"
+                class="mt-1.5 text-xs font-medium text-eucalyptus empty:hidden"
+              ></p>
             </div>
           </div>
         </div>
@@ -542,20 +583,49 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             data-form-success
             role="status"
             hidden
-            class="rounded-md border border-eucalyptus bg-eucalyptus/10 p-5 space-y-3 text-spruce"
+            class="rounded-md border border-eucalyptus bg-eucalyptus/10 p-5 space-y-4 text-spruce"
           >
-            <p class="font-serif text-xl font-semibold text-spruce">
-              ✓ Request Received — $0 Upfront Reserved
-            </p>
-            <p data-success-detail class="text-sm leading-relaxed text-spruce/90"></p>
-            <div class="pt-1">
-              <a
-                href={initialSmsHref}
-                data-success-sms
-                class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-5 py-2.5 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
-              >
-                Send Instant 1-Tap SMS Confirmation →
-              </a>
+            <div class="space-y-2">
+              <p class="font-serif text-xl font-semibold text-spruce">
+                ✓ Request Received — $0 Upfront Reserved
+              </p>
+              <p data-success-detail class="text-sm leading-relaxed text-spruce/90"></p>
+              <div class="pt-1">
+                <a
+                  href={initialSmsHref}
+                  data-success-sms
+                  class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-5 py-2.5 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
+                >
+                  Send Instant 1-Tap SMS Confirmation →
+                </a>
+              </div>
+            </div>
+
+            <div class="border-t border-spruce/15 pt-4 space-y-2.5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
+                Give $30, Get $30 — Share With an Edmonton Friend
+              </p>
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <code
+                  data-success-referral-link
+                  class="flex-1 rounded-md border border-spruce/15 bg-[#FFFDF9] px-3 py-2 font-mono text-xs text-spruce break-all"
+                >
+                  https://levelupcleaning.ca/?ref=FRIEND30
+                </code>
+                <button
+                  type="button"
+                  data-success-copy-ref
+                  class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-spruce/25 bg-[#FFFDF9] px-4 py-2 text-xs font-semibold text-spruce transition hover:border-eucalyptus cursor-pointer"
+                >
+                  Copy $30 Link
+                </button>
+              </div>
+              <p class="text-xs text-spruce/80">
+                Looking to treat someone?{' '}
+                <a href="/gift-a-clean" class="font-semibold text-eucalyptus underline underline-offset-4 hover:text-spruce">
+                  Digital Gift Cards — Never Expire
+                </a>
+              </p>
             </div>
           </div>
 
@@ -684,10 +754,11 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             </p>
           </div>
 
-          <ul class="space-y-1.5 text-xs text-spruce/80">
-            <li>• City of Edmonton Licensed &amp; Background-Checked Specialists</li>
-            <li>• 100% Pet &amp; Kid Safe Botanical Eucalyptus Formulas</li>
-            <li>• Official Itemized Receipt Issued Upon Completion</li>
+          <ul class="space-y-2 text-xs leading-relaxed text-spruce/85">
+            <li>✓ $0 Due Today — Pay Only After Walkthrough Sign-Off (Interac e-Transfer or Card)</li>
+            <li>✓ 100% Pet-Safe Botanical Supplies Included ($0 Eco Upcharge)</li>
+            <li>✓ pH-Neutral Safe on Quartz, Natural Stone, Hardwood &amp; Matte-Black Fixtures</li>
+            <li>✓ 30-Min &ldquo;Cleaner On The Way&rdquo; SMS Alert + Timestamped Lockbox Photo Report</li>
           </ul>
         </div>
       </aside>
@@ -707,9 +778,27 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     SnapPhotoAttachment,
   } from '../types/contracts';
   import { buildSmsPrefillHref, calculateQuote } from '../lib/pricing';
+  import { extractReferralCode, resolvePromo } from '../lib/promo';
   import { trackClientLeadConversion } from '../lib/tracking';
 
   const MOVE_OUT_FREE_IDS: readonly AddonId[] = ['inside_oven', 'inside_fridge', 'inside_cabinets'];
+  const CODE_MINS: Record<string, number> = {
+    '25': 175,
+    welcome25: 175,
+    '50': 200,
+    holiday50: 220,
+    move50: 240,
+    '100': 260,
+    friend30: 129,
+  };
+
+  function makePersonalRefCode(rawName: string): string {
+    const first = rawName.trim().split(/\s+/)[0] || '';
+    let clean = first.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14);
+    if (!clean || clean.length < 2) return 'FRIEND30';
+    if (/^T[4-9]/i.test(clean) || !/^[A-Z]/.test(clean)) clean = `REF${clean}`;
+    return `${clean}30`;
+  }
 
   function readCookie(name: string): string | undefined {
     const match = document.cookie
@@ -781,8 +870,10 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     if (!form) return;
 
     const urlParams = new URLSearchParams(window.location.search);
-    const urlPromo = urlParams.get('promo') || urlParams.get('offer');
-    const initialPromo = urlPromo || root.dataset.defaultPromo || null;
+    const urlPromo = (urlParams.get('promo') || urlParams.get('offer') || '').trim();
+    const urlRefCode = extractReferralCode(window.location.search);
+    let activePromoQuery = urlPromo || (urlRefCode ? `ref:${urlRefCode}` : root.dataset.defaultPromo || '');
+    let referralCode = urlRefCode || extractReferralCode(root.dataset.defaultPromo || '');
 
     let mode: 'flat_rate' | 'hourly' =
       root.dataset.defaultMode === 'hourly' ? 'hourly' : 'flat_rate';
@@ -804,6 +895,10 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     const hoursDisplay = root.querySelector<HTMLElement>('[data-hours-display]');
     const moveOutFreqNote = root.querySelector<HTMLElement>('[data-moveout-freq-note]');
     const moveOutFreeBanner = root.querySelector<HTMLElement>('[data-moveout-free-banner]');
+    const referralBanner = root.querySelector<HTMLElement>('[data-referral-banner]');
+    const promoCodeInput = root.querySelector<HTMLInputElement>('[data-promo-code-input]');
+    const promoApplyBtn = root.querySelector<HTMLButtonElement>('[data-promo-apply-btn]');
+    const promoFeedback = root.querySelector<HTMLElement>('[data-promo-feedback]');
 
     const nameInput = root.querySelector<HTMLInputElement>('[data-name-input]');
     const phoneInput = root.querySelector<HTMLInputElement>('[data-phone-input]');
@@ -820,6 +915,8 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     const successBox = root.querySelector<HTMLElement>('[data-form-success]');
     const successDetail = root.querySelector<HTMLElement>('[data-success-detail]');
     const successSms = root.querySelector<HTMLAnchorElement>('[data-success-sms]');
+    const successRefLink = root.querySelector<HTMLElement>('[data-success-referral-link]');
+    const successCopyRefBtn = root.querySelector<HTMLButtonElement>('[data-success-copy-ref]');
     const submitBtn = root.querySelector<HTMLButtonElement>('[data-submit-btn]');
     const smsPrefillLink = root.querySelector<HTMLAnchorElement>('[data-sms-prefill]');
 
@@ -844,6 +941,24 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     const DRAFT_KEY = 'lu_lead_draft_v1';
     let lastRenderedFinal = Number((finalEl?.textContent || '').replace(/\D+/g, '')) || 0;
     let priceAnimRaf = 0;
+    let lastEmittedQuoteKey = '';
+
+    function syncReferralBanner() {
+      if (!referralBanner) return;
+      if (referralCode) {
+        referralBanner.textContent = `✓ Friend Referral Active (${referralCode} — $30 Credit on $129+ Orders, Never Expires)`;
+        referralBanner.hidden = false;
+      } else {
+        referralBanner.hidden = true;
+      }
+    }
+
+    if (referralCode) {
+      syncReferralBanner();
+      if (promoCodeInput && !urlPromo) {
+        promoCodeInput.value = referralCode;
+      }
+    }
 
     function triggerAnimateClass(el: HTMLElement | null, className: string) {
       if (!el) return;
@@ -938,7 +1053,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         hours,
         cleaners,
         postalCode: 'T5J',
-        promoQuery: initialPromo,
+        promoQuery: activePromoQuery || window.location.search || null,
       };
     }
 
@@ -1044,8 +1159,21 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       });
     }
 
-    function updateSummaryUI() {
+    function updateSummaryUI(emitEvent = false) {
       const quote = calculateQuote(buildCurrentQuoteInput());
+
+      if (emitEvent) {
+        const key = `${quote.service}:${quote.finalPreTaxCad}:${quote.promo.appliedCode}`;
+        if (key !== lastEmittedQuoteKey) {
+          lastEmittedQuoteKey = key;
+          const detail = { service: quote.service, finalPreTaxCad: quote.finalPreTaxCad };
+          window.dispatchEvent(new CustomEvent('levelup:quote_calculated', { detail }));
+          const dl = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
+          if (Array.isArray(dl)) {
+            dl.push({ event: 'quote_calculated', ...detail });
+          }
+        }
+      }
 
       animateFinalPrice(quote.finalPreTaxCad);
       if (gstEl) {
@@ -1133,7 +1261,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         mode = btn.dataset.modeBtn === 'hourly' ? 'hourly' : 'flat_rate';
         if (mode === 'flat_rate' && service === 'hourly') service = 'move_out';
         syncControlStates();
-        updateSummaryUI();
+        updateSummaryUI(true);
       });
     });
 
@@ -1141,7 +1269,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       btn.addEventListener('click', () => {
         service = (btn.dataset.serviceBtn as ServiceId) || 'move_out';
         syncControlStates();
-        updateSummaryUI();
+        updateSummaryUI(true);
       });
     });
 
@@ -1149,7 +1277,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       btn.addEventListener('click', () => {
         bedrooms = Number(btn.dataset.bedBtn) || 2;
         syncControlStates();
-        updateSummaryUI();
+        updateSummaryUI(true);
       });
     });
 
@@ -1157,7 +1285,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       btn.addEventListener('click', () => {
         bathrooms = Number(btn.dataset.bathBtn) || 2;
         syncControlStates();
-        updateSummaryUI();
+        updateSummaryUI(true);
       });
     });
 
@@ -1166,7 +1294,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         const delta = Number(btn.dataset.hoursStep) || 0;
         hours = Math.min(10, Math.max(3, hours + delta));
         syncControlStates();
-        updateSummaryUI();
+        updateSummaryUI(true);
       });
     });
 
@@ -1174,7 +1302,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       btn.addEventListener('click', () => {
         cleaners = Number(btn.dataset.cleanerBtn) || 1;
         syncControlStates();
-        updateSummaryUI();
+        updateSummaryUI(true);
       });
     });
 
@@ -1183,7 +1311,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         if (btn.disabled) return;
         frequency = (btn.dataset.freqBtn as Frequency) || 'one_time';
         syncControlStates();
-        updateSummaryUI();
+        updateSummaryUI(true);
       });
     });
 
@@ -1197,8 +1325,92 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
           userAddons.delete(addonId);
         }
         syncControlStates();
-        updateSummaryUI();
+        updateSummaryUI(true);
       });
+    });
+
+    const applyPromoCode = () => {
+      const typedCode = (promoCodeInput?.value || '').trim();
+      if (!typedCode) {
+        activePromoQuery = urlRefCode ? `ref:${urlRefCode}` : root.dataset.defaultPromo || '';
+        if (!urlRefCode) {
+          referralCode = extractReferralCode(root.dataset.defaultPromo || '');
+          syncReferralBanner();
+        }
+        updateSummaryUI(true);
+        if (promoFeedback) promoFeedback.textContent = '';
+        return;
+      }
+
+      const currentQuote = calculateQuote(buildCurrentQuoteInput());
+      const subtotal = currentQuote.subtotalBeforeDiscountsCad;
+      const lower = typedCode.toLowerCase();
+      const typedRef = extractReferralCode(typedCode) || (lower === 'friend30' ? 'FRIEND30' : '');
+      const promo = resolvePromo(subtotal, typedCode);
+      const knownMin = CODE_MINS[lower] ?? (typedRef ? 129 : 0);
+
+      if (typedRef) {
+        referralCode = typedRef;
+        syncReferralBanner();
+      }
+
+      if (promo.isUrlOverride && promo.discountCad > 0) {
+        activePromoQuery = typedCode;
+        updateSummaryUI(true);
+        if (promoFeedback) {
+          promoFeedback.textContent = `✓ Applied: ${promo.badge} (−$${promo.discountCad} CAD)`;
+        }
+      } else if (typedRef && promo.discountCad > 0) {
+        activePromoQuery = lower === 'friend30' ? 'friend30' : `ref:${typedRef}`;
+        updateSummaryUI(true);
+        if (promoFeedback) {
+          promoFeedback.textContent = `✓ Friend referral ${typedRef} active — your larger $${promo.discountCad} discount is applied automatically.`;
+        }
+      } else if (knownMin > 0 && subtotal < knownMin) {
+        activePromoQuery = typedCode;
+        updateSummaryUI(true);
+        const needed = Math.max(1, knownMin - subtotal);
+        if (promoFeedback) {
+          promoFeedback.textContent = `Code valid on $${knownMin}+ orders — add $${needed} more or choose 2+ bedrooms.`;
+        }
+      } else {
+        updateSummaryUI(true);
+        if (promoFeedback) {
+          promoFeedback.textContent =
+            subtotal < 175 && promo.discountCad === 0
+              ? `Code valid on $175+ orders — add $${175 - subtotal} more or enter a friend's FRIEND30 referral code.`
+              : "Enter WELCOME25 ($175+), MOVE50 ($240+), or a friend's FRIEND30 referral code.";
+        }
+      }
+    };
+
+    promoApplyBtn?.addEventListener('click', applyPromoCode);
+    promoCodeInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyPromoCode();
+      }
+    });
+
+    successCopyRefBtn?.addEventListener('click', async () => {
+      const linkText = (successRefLink?.textContent || '').trim();
+      if (!linkText) return;
+      try {
+        await navigator.clipboard.writeText(linkText);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = linkText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        (document as unknown as { execCommand?: (cmd: string) => boolean }).execCommand?.('copy');
+        document.body.removeChild(ta);
+      }
+      successCopyRefBtn.textContent = '✓ Copied $30 Link';
+      window.setTimeout(() => {
+        successCopyRefBtn.textContent = 'Copy $30 Link';
+      }, 2000);
     });
 
     snapInput?.addEventListener('change', async () => {
@@ -1300,6 +1512,15 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       };
 
       const preferredDateVal = (dateInput?.value || '').trim();
+      const rawNotes = (notesInput?.value || '').trim();
+      const refNoteTag = referralCode ? `[Referral: ${referralCode}]` : '';
+      const combinedNotes = refNoteTag
+        ? rawNotes
+          ? rawNotes.includes(refNoteTag)
+            ? rawNotes
+            : `${rawNotes} ${refNoteTag}`
+          : refNoteTag
+        : rawNotes;
       const quoteInput = buildCurrentQuoteInput();
       const payload: LeadSubmissionPayload = {
         leadType: 'residential_quote',
@@ -1309,7 +1530,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         postalCode: 'T5J',
         ...(preferredDateVal ? { preferredDate: preferredDateVal } : {}),
         hasPets: Boolean(petsInput?.checked),
-        ...(notesInput?.value.trim() ? { notes: notesInput.value.trim() } : {}),
+        ...(combinedNotes ? { notes: combinedNotes } : {}),
         caslSmsConsent: true,
         honeypot: honeypotInput?.value || '',
         quoteInput,
@@ -1349,12 +1570,16 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
           });
 
           const timingText = preferredDateVal ? ` Preferred timing: ${preferredDateVal}.` : '';
+          const personalRefUrl = `https://levelupcleaning.ca/?ref=${makePersonalRefCode(nameVal)}`;
 
           if (successDetail) {
             successDetail.textContent = `Reference #${result.leadId} for Edmonton: $${result.finalPreTaxCad} CAD pre-tax (+ 5% AB GST where applicable).${timingText} $0 due today — our Edmonton team will text ${phoneVal} shortly to confirm.`;
           }
           if (successSms && result.smsPrefillHref) {
             successSms.href = result.smsPrefillHref;
+          }
+          if (successRefLink) {
+            successRefLink.textContent = personalRefUrl;
           }
           if (successBox) {
             successBox.hidden = false;
@@ -1363,10 +1588,14 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         } else {
           const localQuote = calculateQuote(quoteInput);
           const fallbackHref = buildSmsPrefillHref(localQuote, 'Edmonton', nameVal);
+          const personalRefUrl = `https://levelupcleaning.ca/?ref=${makePersonalRefCode(nameVal)}`;
           if (successDetail) {
             successDetail.textContent = `Estimated Quote: $${localQuote.finalPreTaxCad} CAD pre-tax (+ 5% AB GST where applicable) with $0 upfront deposit. Tap below to send directly to our Edmonton dispatch via SMS.`;
           }
           if (successSms) successSms.href = fallbackHref;
+          if (successRefLink) {
+            successRefLink.textContent = personalRefUrl;
+          }
           if (successBox) successBox.hidden = false;
         }
       } catch {

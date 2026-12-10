@@ -3,6 +3,7 @@ import MainLayout from '../layouts/MainLayout.astro';
 import LiveSlotsBadge from '../components/LiveSlotsBadge.astro';
 import InstantCalculator from '../components/InstantCalculator.astro';
 import TrustProtocol from '../components/TrustProtocol.astro';
+import ReferralStrip from '../components/ReferralStrip.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
 
 import strategy from '../data/strategy.json';
@@ -31,14 +32,14 @@ const packageRows = [
   {
     key: 'regular',
     title: packages.regular.title,
-    badge: 'Save 5% Monthly • 10% Bi-Weekly • 15% Weekly',
+    badge: '30-Point Eco-Maintenance • Save 5% Monthly • 10% Bi-Weekly • 15% Weekly',
     href: '/recurring-cleaning-edmonton',
     beds: packages.regular.baseByBedrooms,
   },
   {
     key: 'airbnb',
     title: packages.airbnb.title,
-    badge: '11am–3pm Same-Day Window • SMS Photo Proof',
+    badge: '30-Point 11am–3pm Window • Mandatory Photo Report',
     href: '/airbnb-cleaning-edmonton',
     beds: packages.airbnb.baseByBedrooms,
   },
@@ -75,9 +76,9 @@ const travelZones = [
 const pricingFaqs = siteCopy.home.faqs.slice(0, 6);
 
 const seoConfig: PageSeoConfig = {
-  title: 'House Cleaning Prices Edmonton (2026) | Transparent Pre-Tax CAD Rates | LevelUp',
+  title: 'House Cleaning Prices Edmonton — From $139 | Instant 30s CAD Rates | LevelUp',
   description:
-    'Transparent flat-rate and $48/hr house cleaning prices in Edmonton, St. Albert & Sherwood Park. Move-Out from $235 (oven, fridge & cabinets included), Deep Clean from $210, Recurring from $130 CAD pre-tax.',
+    'Transparent flat-rate and $48/hr house cleaning prices in Edmonton, St. Albert & Sherwood Park. Move-Out from $245 (oven, fridge & cabinets included), Deep Clean from $219, Recurring from $139, Airbnb from $129 CAD pre-tax.',
   canonicalPath: '/pricing',
   ogImage: heroPhoto.variants['1024'].webp.path,
   preloadHeroImage: heroPhoto.variants['1024'].avif.path,
@@ -89,25 +90,25 @@ const seoConfig: PageSeoConfig = {
       {
         name: 'Move-Out / Move-In Inspection Clean (1-Bed Starting)',
         description: 'Includes Inside Oven, Inside Fridge, Inside Cabinets ($135 value) and itemized Alberta RTA landlord receipt.',
-        priceCad: 235,
+        priceCad: 245,
         urlPath: '/move-out-cleaning-edmonton',
       },
       {
         name: 'The LevelUp 50-Point Deep Reset (1-Bed Starting)',
         description: 'Top-to-bottom baseboards, EPCOR hard-water glass, winter road salt and furnace dust reset.',
-        priceCad: 210,
+        priceCad: 219,
         urlPath: '/deep-cleaning-edmonton',
       },
       {
         name: 'Recurring Eco-Maintenance (1-Bed Starting)',
-        description: 'Weekly (-15%), Bi-Weekly (-10%), or Monthly (-5%) pet-safe botanical home maintenance.',
-        priceCad: 130,
+        description: '30-Point Eco-Maintenance + Detail-Clean Rotation. Weekly (-15%), Bi-Weekly (-10%), or Monthly (-5%).',
+        priceCad: 139,
         urlPath: '/recurring-cleaning-edmonton',
       },
       {
         name: 'Airbnb & Short-Term 5-Star Turnover (1-Bed Starting)',
-        description: 'Same-day 11am–3pm check-in staging with timestamped SMS photo verification.',
-        priceCad: 120,
+        description: '30-Point same-day 11am–3pm check-in staging with mandatory damage, restock & lockbox photo report.',
+        priceCad: 129,
         urlPath: '/airbnb-cleaning-edmonton',
       },
       {
@@ -143,7 +144,7 @@ const seoConfig: PageSeoConfig = {
         </h1>
 
         <p class="text-base sm:text-lg leading-relaxed text-spruce/85">
-          Zero phone-quote guesswork and zero hidden eco upcharges. Every rate below is shown in clear pre-tax Canadian dollars ({taxDisplayNote}) with $0 upfront deposit until walkthrough sign-off.
+          Zero phone-quote guesswork and zero hidden eco upcharges. Every rate below is shown in clear pre-tax Canadian dollars ({taxDisplayNote}) with $0 upfront deposit until walkthrough sign-off — plus automatic $25 OFF First Clean on $175+ orders.
         </p>
 
         <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -340,7 +341,7 @@ const seoConfig: PageSeoConfig = {
             ))}
           </div>
           <p class="border-t border-spruce/10 pt-3 text-xs text-spruce/75">
-            All headline prices are pre-tax CAD ({taxDisplayNote}). Minimum order floor: $95 CAD.
+            All headline prices are pre-tax CAD ({taxDisplayNote}). Automatic $25 OFF First Clean on $175+ orders ($50 OFF at $300+, $75 OFF at $480+). Minimum order floor: $95 CAD.
           </p>
         </div>
       </div>
@@ -357,6 +358,8 @@ const seoConfig: PageSeoConfig = {
   </div>
 
   <TrustProtocol includeModal={true} />
+
+  <ReferralStrip />
 
   <FaqAccordion
     eyebrow="PRICING & BILLING FAQS"

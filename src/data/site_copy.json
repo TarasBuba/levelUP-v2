@@ -137,7 +137,7 @@
       },
       {
         "question": "Are your prices shown before or after Alberta GST?",
-        "answer": "All headline flat-rate and hourly prices are displayed in transparent pre-tax Canadian dollars (CAD), with + 5% AB GST where applicable clearly noted in your quote breakdown and itemized receipt. There are never hidden fuel surcharges inside Edmonton, St. Albert, or core Sherwood Park."
+        "answer": "All headline flat-rate and hourly prices are displayed in transparent pre-tax Canadian dollars (CAD), with + 5% AB GST where applicable clearly noted in your quote breakdown and itemized receipt. First-time flat-rate bookings also qualify for automatic tiered savings starting at $25 OFF (on a $175+ minimum subtotal). There are never hidden fuel surcharges inside Edmonton, St. Albert, or core Sherwood Park."
       },
       {
         "question": "Which Edmonton and surrounding areas have $0 travel fee?",
@@ -166,11 +166,11 @@
       "id": "move_out",
       "slug": "move-out-cleaning-edmonton",
       "routePath": "/move-out-cleaning-edmonton",
-      "metaTitle": "Move-Out Cleaning Edmonton | Oven, Fridge & Cabinets Included | LevelUp Cleaning",
-      "metaDescription": "Inspection-ready Move-Out & Move-In Cleaning in Edmonton from $235 CAD (+ 5% AB GST where applicable). Inside oven, fridge & cabinets included ($135 value), $0 upfront deposit, itemized landlord receipt.",
+      "metaTitle": "Move-Out Cleaning Edmonton — From $245 (Instant 30s Price) | LevelUp",
+      "metaDescription": "Inspection-ready Move-Out & Move-In Cleaning in Edmonton from $245 CAD (+ 5% AB GST where applicable). Inside oven, fridge & cabinets included ($135 value), $0 upfront deposit, itemized landlord receipt.",
       "h1": "Move-Out & Move-In Inspection Cleaning in Edmonton",
-      "subtitle": "Built around Alberta RTA move-out walkthroughs—with Inside Oven, Inside Fridge, and Inside Cabinets included free ($135 value) and an official itemized landlord receipt.",
-      "startingPriceCad": 235,
+      "subtitle": "Built around Alberta RTA Section 19 move-out walkthroughs—with Inside Oven, Inside Fridge, and Inside Cabinets included free ($135 value) and an official itemized landlord receipt.",
+      "startingPriceCad": 245,
       "badge": "MOST POPULAR • $135 APPLIANCE BUNDLE INCLUDED",
       "idealFor": [
         "Edmonton renters preparing for a formal Alberta RTA move-out inspection and full security deposit return",
@@ -178,39 +178,65 @@
         "Buyers wanting a sanitized, allergen-free Move-In reset before unpacking boxes into a new home",
         "Property managers needing lockbox/concierge coordination and an SMS photo-verified completion report"
       ],
-      "edmontonContextParagraph": "Under the Alberta Residential Tenancies Act (RTA), landlords rely on side-by-side move-in and move-out inspection reports to evaluate cleaning deductions—and the top three triggers for deposit holdbacks in Edmonton are baked-on oven doors, sticky fridge crispers, and dusty upper cabinet shelves. While most local cleaning firms tack on $45 each for those three tasks, LevelUp builds all three directly into our flat-rate Move-Out Clean (1-bed from $235, 2-bed from $310, 3-bed from $395 pre-tax CAD + 5% AB GST where applicable). Whether you are vacating an Ice District high-rise condo after your booked elevator slot or handing over keys to a two-storey home in Terwillegar, we finish with a 50-point walkthrough sign-off and email your itemized receipt immediately.",
+      "edmontonContextParagraph": "Under Alberta Residential Tenancies Act (RTA) Section 19 move-out inspection standards, landlords compare move-in and move-out property condition reports to evaluate cleanliness—and the top three triggers for deposit holdbacks in Edmonton are baked-on oven doors, sticky fridge crispers, and dusty upper cabinet shelves. LevelUp builds all three directly into our flat-rate Move-Out Clean (1-bed from $245, 2-bed from $319, 3-bed from $409 pre-tax CAD + 5% AB GST where applicable). Every checklist item matches Alberta RTA Section 19 move-out inspection standards and comes with an official itemized landlord receipt, while we note transparently that pre-existing structural wear or deep carpet steam-cleaning remain governed by the landlord's property condition report. Whether you are vacating an Ice District high-rise condo after your booked elevator slot or handing over keys to a two-storey home in Terwillegar, we finish with a 50-point walkthrough sign-off and email your itemized receipt immediately.",
       "checklistByRoom": {
         "kitchen": [
-          "Inside oven cavity, racks, and tempered inner glass door degreased safely without caustic fumes or risky pyrolytic self-clean cycles (included free)",
-          "Inside refrigerator, freezer shelves, crisper bins, and door gaskets sanitized and dried (included free)",
-          "Inside and outside of all upper/lower kitchen cabinets, pantry shelves, and drawer interiors vacuumed and wiped (included free)",
-          "Range hood exterior and removable grease baffles degreased and polished",
-          "Quartz, granite, or laminate countertops and backsplash cleaned with pH-neutral stone-safe formulas",
-          "Undermount sink, drain rim, and chrome or matte-black faucet detailed and towel-buffed streak-free",
-          "Dishwasher front panel, handle, and door perimeter seal wiped clean",
-          "Kickplates (toe-kicks), baseboards, switch plates, and floor corners HEPA-vacuumed and damp-mopped"
+          "Inside oven cavity, racks, and tempered inner viewing glass hand-degreased safely without caustic fumes or risky self-clean cycles (included free)",
+          "Inside refrigerator, freezer shelves, crisper drawers, and rubber door gaskets sanitized and wiped dry (included free)",
+          "Inside and outside of all upper and lower kitchen cabinets and cutlery drawers vacuumed and wiped clean (included free)",
+          "Range hood canopy, underside lip, controls, and removable grease filter degreased and polished",
+          "Stovetop burners, grates, drip pans, or glass cooktop detailed and buffed streak-free",
+          "Kitchen backsplash tiles and grout lines wiped free of cooking oils and splatters",
+          "Quartz, granite, or laminate countertops cleaned and buffed with pH-neutral stone-safe botanical formulas",
+          "Kitchen sink basin, drain rim, strainer, and chrome or matte-black faucet detailed and towel-dried spot-free",
+          "Dishwasher front panel, handle, control edge, and inner door perimeter seal wiped clean",
+          "Microwave interior cavity, ceiling, turntable, and exterior keypad sanitized",
+          "Recessed cabinet toe-kicks and kickplates vacuumed and damp-wiped",
+          "Kitchen light switches, outlet plates, and wall edges sanitized",
+          "Walk-in or reach-in pantry shelving and floor corners vacuumed and wiped",
+          "Pull-out garbage and recycling bin cabinet interior wiped and deodorized",
+          "Interior kitchen window glass, balcony door glass, and window sills/tracks wiped clear",
+          "Kitchen floors edge-to-edge dry-HEPA vacuumed and damp-mopped with neutral finish-safe solution"
         ],
         "bathrooms": [
-          "Frameless glass shower enclosures, tracks, and acrylic/tiled surrounds cleaned safely for EPCOR hard-water spots (note: descaling vinegar/acids are safe ONLY on sealed ceramic/porcelain tile or chrome mesh; NEVER use vinegar or acids on marble, travertine, natural stone, quartz, hardwood, unsealed grout, or matte-black/brass fixtures; always spot-test first)",
-          "Matte-black, brushed-brass, or chrome rain showerheads and valves cleaned with pH-neutral microfiber care (zero harsh acids or abrasives)",
-          "Inside and outside of vanity drawers, medicine cabinets, and under-sink shelving wiped empty and fresh",
-          "Toilets thoroughly sanitized top-to-bottom including hinges, base bolts, and behind the bowl",
-          "Soaking tubs, tile grout lines, and sinks scrubbed with non-scratch tools",
-          "Mirrors, chrome trims, towel bars, and light fixtures polished lint-free",
-          "Exhaust fan grille dusted, baseboards hand-wiped, and bathroom floors sanitized"
+          "Shower tile walls and grout lines scrubbed with non-scratch tools to lift soap film",
+          "Frameless glass shower doors, hinges, bottom sweeps, and tracks detailed for EPCOR hard-water spots (finish-safe chemistry; acids safe ONLY on sealed ceramic/porcelain tile or chrome mesh; NEVER use vinegar or acids on marble, travertine, natural stone, quartz, hardwood, unsealed grout, or matte-black/brass fixtures; always spot-test first)",
+          "Rain and handheld showerheads plus matte-black, brushed-brass, or chrome fixtures gently cleaned and dry-buffed",
+          "Porcelain bathtub, soaker apron, overflow plate, and ledge scrubbed and rinsed clean",
+          "Vanity mirrors polished edge-to-edge completely lint-free",
+          "Natural stone, quartz, or porcelain vanity countertops and undermount basins sanitized with pH-neutral formulas",
+          "Inside and outside of medicine cabinets, vanity cabinets, and drawers vacuumed and wiped empty",
+          "Toilet bowl, under-rim, tank, seat hinges, base bolts, and rear floor area thoroughly sanitized",
+          "Towel bars, hooks, and toilet paper holders wiped and polished",
+          "Ceiling exhaust fan grilles HEPA-vacuumed and wiped free of humid lint",
+          "Bathroom baseboards, door trim, and door faces hand-wiped",
+          "Accessible bathroom light fixtures and vanity sconces dusted and wiped",
+          "Chrome trim, glass edges, and hardware spot-buffed with dry microfibre",
+          "Bathroom floors edge-to-edge HEPA-vacuumed and sanitized with damp microfibre mop"
         ],
         "bedroomsAndLiving": [
-          "All closet rods, upper shelving, closet tracks, and sliding mirror doors cleaned",
-          "Baseboards, door frames, window ledges, and sill tracks hand-wiped room-by-room",
-          "Ceiling fans, accessible light fixtures, and forced-air furnace vents/cold-air returns vacuumed and dusted",
-          "Light switches, outlets, stair spindles, and handrails sanitized",
-          "Carpets thoroughly vacuumed with sealed HEPA filtration including edge crevices",
-          "Hardwood, LVP, and tile floors dry-HEPA vacuumed first to lift winter grit, then damp-mopped with finish-safe pH-neutral solution"
+          "Empty closet rods, wire shelving, upper ledges, and closet floor tracks vacuumed and wiped",
+          "Closet sliding mirror doors and bi-fold panels wiped smudge-free",
+          "All accessible baseboards and quarter-round trim hand-wiped room-by-room",
+          "Interior door panels, frames, top ledges, and door handles sanitized",
+          "All light switches, dimmer plates, and electrical outlet covers wiped clean",
+          "Cold-air return vents and forced-air floor registers HEPA-vacuumed and dusted",
+          "Window sills, ledges, and interior window sash tracks vacuumed and wiped",
+          "Ceiling fan blades and accessible light globes dusted and wiped",
+          "Sliding patio door interior glass and bottom door tracks vacuumed and polished",
+          "Built-in shelving, niches, and fireplace mantels dusted and hand-wiped",
+          "Staircase spindles, banisters, handrails, treads, and risers detailed top-to-bottom",
+          "Hardwood, LVP, tile, and carpets edge-to-edge HEPA extracted (lifting winter grit before mopping)",
+          "Hardwood, LVP, and tile floors damp-mopped with finish-safe pH-neutral wood/stone cleaner",
+          "In-suite laundry closet shelving, washer/dryer exterior, and lint trap area vacuumed and wiped"
         ],
         "specialExtras": [
-          "Official itemized Move-Out Cleaning Receipt formatted for Edmonton landlords & property managers",
-          "On-site 50-point walkthrough sign-off OR timestamped SMS photo-verified report for lockbox/concierge empty units",
-          "Optional add-ons available in calculator: Interior Windows, Tracks & Sills (+$50), Wall Scuff & Door Frame Detailing (+$45), Heavy Pet Fur HEPA Extraction (+$35), Finished Basement Level (+$65)"
+          "Inside Oven + Racks + Inner Glass Included FREE ($45 value)",
+          "Inside Fridge + Freezer + Crispers Included FREE ($45 value)",
+          "Inside Kitchen & Bath Cabinets/Drawers Included FREE ($45 value)",
+          "30-Minute SMS \"Team On The Way\" Arrival Alert",
+          "Timestamped Lockbox / Concierge Key Photo-Verified Report",
+          "Official Itemized Edmonton Landlord Alberta RTA Receipt"
         ]
       },
       "whatIsExcluded": [
@@ -243,11 +269,11 @@
       "id": "deep_clean",
       "slug": "deep-cleaning-edmonton",
       "routePath": "/deep-cleaning-edmonton",
-      "metaTitle": "Deep Cleaning Edmonton | 50-Point Botanical Home Reset | LevelUp Cleaning",
-      "metaDescription": "The LevelUp 50-Point Deep Reset in Edmonton from $210 CAD (+ 5% AB GST where applicable). Baseboards, winter salt haze, EPCOR hard-water glass & matte-black care. $0 upfront deposit.",
+      "metaTitle": "50-Point Deep House Cleaning Edmonton — From $219 (Instant Price) | LevelUp",
+      "metaDescription": "The LevelUp 50-Point Deep Reset in Edmonton from $219 CAD (+ 5% AB GST where applicable). Baseboards, winter salt haze, EPCOR hard-water glass & matte-black care. $0 upfront deposit.",
       "h1": "The LevelUp 50-Point Deep Reset",
-      "subtitle": "A meticulous top-to-bottom restoration for lived-in Edmonton homes—tackling furnace dust, winter salt buildup, kitchen grease, and hard-water bathroom scale with 100% pet-safe botanical chemistry.",
-      "startingPriceCad": 210,
+      "subtitle": "A meticulous top-to-bottom restoration for lived-in Edmonton homes (1-bed from $219, 2-bed from $299, 3-bed from $369 CAD)—tackling furnace dust, winter salt buildup, kitchen grease, and hard-water bathroom scale with 100% pet-safe botanical chemistry.",
+      "startingPriceCad": 219,
       "badge": "IDEAL FOR FIRST VISIT & SEASONAL RESETS",
       "idealFor": [
         "Busy Edmonton households ready to erase months of winter furnace dust and entryway salt residue",
@@ -255,36 +281,65 @@
         "First-time clients establishing a spotless baseline before switching to bi-weekly Recurring Eco-Maintenance",
         "Homes with quartz, natural stone, oak millwork, or matte-black fixtures requiring finish-safe care"
       ],
-      "edmontonContextParagraph": "Living in Edmonton means five months of sealed winter windows, dry forced-air heat settling fine dust along every baseboard and blind slat, and North Saskatchewan River mineral spots creeping across shower glass. Our 50-Point Deep Reset goes far beyond surface tidying—hand-wiping cabinet fronts, trim, doors, light fixtures, and hard-to-reach corners with non-toxic botanical solutions so your home feels calm, bright, and genuinely refreshed without a trace of harsh chemical odour.",
+      "edmontonContextParagraph": "Living in Edmonton means five months of sealed winter windows, dry forced-air heat settling fine dust along every baseboard and blind slat, and North Saskatchewan River mineral spots creeping across shower glass. Our 50-Point Deep Reset (1-bed from $219, 2-bed from $299, 3-bed from $369 pre-tax CAD + 5% AB GST where applicable) goes far beyond surface tidying—hand-wiping cabinet fronts, trim, doors, light fixtures, and hard-to-reach corners with non-toxic botanical solutions so your home feels calm, bright, and genuinely refreshed without a trace of harsh chemical odour.",
       "checklistByRoom": {
         "kitchen": [
-          "Exterior of all upper and lower cabinets, handles, and toe-kicks hand-wiped to remove cooking oils and fingerprints",
-          "Range hood exterior, stovetop grates/burners, and backsplash degreased thoroughly",
-          "Microwave interior and exterior sanitized, plus small countertop appliances wiped down",
-          "Quartz, granite, or butcher-block countertops cleaned with pH-neutral finish-safe solutions",
-          "Sink basin, drain flange, and faucet detailed and towel-buffed to prevent water spots",
-          "Exterior of fridge, dishwasher, and oven polished streak-free (add Inside Oven, Fridge, or Cabinets anytime for $45 each)",
-          "Kitchen baseboards, window ledges, and floor edges HEPA-vacuumed and damp-mopped"
+          "Cabinet faces, shaker bevels, handles, and upper crown trim hand-degreased",
+          "Range hood canopy, underside lip, and removable stainless mesh filter degreased and rinsed",
+          "Stovetop grates, burner caps, knobs, or glass induction top detailed thoroughly",
+          "Backsplash tiles and grout lines scrubbed to lift cooking oil film",
+          "Microwave interior cavity, ceiling, and glass turntable sanitized",
+          "Small countertop appliances (kettle, toaster, coffee maker, stand mixer) exteriors wiped clean",
+          "Refrigerator top, doors, handles, water dispenser tray, and perimeter door seals polished",
+          "Dishwasher front panel, top control edge, and steam vent wiped clean",
+          "Quartz, granite, or natural stone countertops cleaned and buffed with pH-neutral stone-safe formulas",
+          "Sink basin, strainer rim, and faucet collar descaled gently and towel-buffed streak-free",
+          "Pull-out garbage/recycling drawer front and under-sink cabinet doors wiped and refreshed",
+          "Dining table surface, chairs, bar stools, and table legs wiped clean",
+          "High-touch light switches, electrical outlets, and pantry door handles sanitized",
+          "Cabinet toe-kicks and kickplates vacuumed and hand-wiped along floor edges",
+          "Over-sink window sill, frame, and interior glass smudges wiped clear",
+          "Kitchen floors edge-to-edge dry-HEPA vacuumed and damp-mopped with neutral floor cleaner"
         ],
         "bathrooms": [
-          "Detailed mineral-spot removal on frameless glass showers and tiled enclosures (finish-safe chemistry)",
-          "Matte-black, brass, or chrome faucets and rain fixtures cleaned with pH-neutral soap and dry-buffed",
-          "Tile grout lines scrubbed along wet zones with non-abrasive detail brushes",
-          "Vanity tops, sinks, exterior cabinetry, mirrors, and light sconces detailed lint-free",
-          "Toilets sanitized completely from tank to floor bolts and rear base",
-          "Exhaust vent covers vacuumed, baseboards hand-wiped, and floors thoroughly washed"
+          "Full shower tile walls, corner niches, and grout lines scrubbed with non-abrasive detail brushes",
+          "Frameless shower glass detailed for EPCOR hard-water mineral spotting using finish-safe chemistry",
+          "Shower door tracks, hinges, and bottom rubber sweeps detailed clean",
+          "Rain showerheads and matte-black, brushed-brass, or chrome fixtures gently cleaned and dry-buffed",
+          "Tub surround, soaking basin, overflow trim, and tub ledges scrubbed and rinsed",
+          "Vanity mirrors polished edge-to-edge completely lint-free",
+          "Quartz, marble, or natural stone vanity tops and basins cleaned with pH-neutral stone-safe spray",
+          "Bathroom cabinet and drawer fronts, bevels, and pulls hand-wiped",
+          "Complete toilet sanitation including tank, bowl, under-rim, hinges, base caps, and rear floor",
+          "Chrome towel bars, hooks, tissue holders, and hardware dry-buffed spot-free",
+          "Ceiling exhaust fan grilles HEPA-vacuumed and accessible light fixtures dusted",
+          "Bathroom baseboards, door trim, and door frames damp-wiped",
+          "Plush bathmat zones and floor corners thoroughly HEPA-vacuumed and damp-mopped",
+          "Odour-free botanical eucalyptus finish with zero chlorine bleach or ammonia fumes"
         ],
         "bedroomsAndLiving": [
-          "Hand-wiping of all accessible baseboards, door panels, door frames, and window sills",
-          "Ceiling fans, accessible light fixtures, picture frames, and shelving high-to-low dusted",
-          "Furnace vent grilles and cold-air returns vacuumed to lift winter particulate",
-          "Upholstered sofas and chair crevices HEPA-vacuumed (surface cushions & under removable cushions)",
-          "Entryway mudroom tile and boot-tray zones dry-vacuumed for salt grit, then neutralized and mopped haze-free",
-          "Stair treads, risers, banisters, and handrails detailed; beds made neatly if fresh linens are left out"
+          "All accessible baseboards and quarter-round trim hand-washed room-by-room",
+          "Interior door faces, frames, top ledges, and brass/matte door knobs hand-wiped",
+          "Light switches, dimmer plates, and thermostat housings sanitized",
+          "Accessible window sills, ledges, and blind slats thoroughly dusted",
+          "Forced-air cold-air returns and floor vents HEPA-vacuumed to clear furnace dust",
+          "Built-in millwork, bookshelves, mantels, and picture frames high-to-low dusted",
+          "Under-bed perimeter and sofa-edge crevices vacuumed with narrow HEPA attachments",
+          "Upholstered sofas and accent chairs vacuumed with dedicated pet-safe upholstery nozzles",
+          "Ceiling fan blades and reachable light fixtures dusted and wiped",
+          "Staircase spindles, banisters, handrails, and step corners hand-detailed",
+          "Foyer and mudroom winter-salt crystals and gravel grit dry-HEPA extracted",
+          "Hardwood, LVP, and tile floors damp-mopped with pH-neutral finish-safe cleaner",
+          "Entryway bench, shoe zone, and coat-hook area wiped and tidied",
+          "Bedroom and living area wastebaskets and recycling bins emptied and reset"
         ],
         "specialExtras": [
-          "On-site 50-point walkthrough sign-off before payment ($0 upfront deposit)",
-          "Custom add-ons available in calculator: Inside Oven (+$45), Inside Fridge (+$45), Inside Cabinets (+$45), Interior Windows & Tracks (+$50), Wall Scuff Detailing (+$45), Heavy Pet Fur HEPA Extraction (+$35), Finished Basement (+$65)"
+          "100% Pet-Safe Botanical Eucalyptus Kit Included ($0 Eco Upcharge)",
+          "Color-Coded Microfibre Room Isolation (Kitchen / Bath / Glass)",
+          "Sealed HEPA Filtration Vacuuming Throughout",
+          "Surface-Safe Chemistry Check for Natural Stone, Wood & Matte-Black",
+          "30-Minute \"Cleaner On The Way\" SMS Alert",
+          "50-Point On-Site Walkthrough Sign-Off Before You Pay"
         ]
       },
       "whatIsExcluded": [
@@ -308,7 +363,7 @@
         },
         {
           "question": "Can I apply the December Holiday Reset promo to a Deep Clean?",
-          "answer": "Yes! Use promo code holiday50 (or open a promo link) on qualifying bookings over $220 CAD to take $50 OFF your December Holiday Reset, or enjoy our automatic tiered savings of $25–$75 OFF on your first clean."
+          "answer": "Yes! Use promo code holiday50 (or open a promo link) on qualifying bookings over $220 CAD to take $50 OFF your December Holiday Reset, or enjoy our automatic tiered savings of $25–$75 OFF on qualifying first cleans ($175+ minimum subtotal)."
         }
       ]
     },
@@ -316,47 +371,57 @@
       "id": "regular",
       "slug": "recurring-cleaning-edmonton",
       "routePath": "/recurring-cleaning-edmonton",
-      "metaTitle": "Regular House Cleaning Edmonton | Weekly & Bi-Weekly Eco Care | LevelUp Cleaning",
-      "metaDescription": "Recurring eco-friendly house cleaning in Edmonton, St. Albert & Sherwood Park from $130 CAD (+ 5% AB GST where applicable). Save up to 15% weekly or 10% bi-weekly. Pet & kid safe.",
+      "metaTitle": "Recurring House Cleaning Edmonton — From $139 (Instant 30s Price) | LevelUp",
+      "metaDescription": "Recurring 30-Point Eco-Maintenance house cleaning in Edmonton, St. Albert & Sherwood Park from $139 CAD (+ 5% AB GST where applicable). Detail-Clean Rotation, no contracts, free 24h reschedule, save up to 15%.",
       "h1": "Recurring Eco-Maintenance Cleaning",
-      "subtitle": "Reclaim your Edmonton weekends with consistent, pet-safe weekly, bi-weekly, or monthly care—transparent flat rates starting at $130 CAD with up to 15% recurring savings.",
-      "startingPriceCad": 130,
-      "badge": "SAVE 15% WEEKLY • 10% BI-WEEKLY • 5% MONTHLY",
+      "subtitle": "Reclaim your Edmonton weekends with consistent, pet-safe 30-Point Eco-Maintenance + Detail-Clean Rotation—transparent flat rates starting at $139 CAD with no contracts and free 24h reschedule.",
+      "startingPriceCad": 139,
+      "badge": "30-POINT ECO-MAINTENANCE • NO CONTRACTS • FREE 24H RESCHEDULE",
       "idealFor": [
         "Dual-income families in Windermere, Keswick, Terwillegar, St. Albert, and Sherwood Park reclaiming Saturday mornings",
         "Busy Downtown, Oliver, and U of A professionals wanting a calm, dust-free condo all week",
         "Pet-loving households needing dependable fur control and non-toxic floor maintenance",
         "Homeowners with custom finishes who want the same careful, background-checked team on a predictable schedule"
       ],
-      "edmontonContextParagraph": "Between hockey practices, Anthony Henday commutes, and keeping ahead of snow slush or spring mud, housecleaning easily swallows half a weekend. Our Recurring Eco-Maintenance plan keeps your kitchen, baths, floors, and living spaces consistently serene on a weekly (15% off), bi-weekly (10% off), or monthly (5% off) cadence. There are no rigid long-term contracts, $0 upfront deposits, and zero synthetic chemical residue left behind for kids or pets.",
+      "edmontonContextParagraph": "Between hockey practices, Anthony Henday commutes, and keeping ahead of snow slush or spring mud, housecleaning easily swallows half a weekend. Our 30-Point Eco-Maintenance + Detail-Clean Rotation plan (1-bed from $139, 2-bed from $179, 3-bed from $225 pre-tax CAD + 5% AB GST where applicable) keeps your kitchen, baths, floors, and living spaces consistently serene on a weekly (15% off), bi-weekly (10% off), or monthly (5% off) cadence—rotating one extra detail zone each visit. There are no contracts, free 24h reschedules, $0 upfront deposits, and zero synthetic chemical residue left behind for kids or pets.",
       "checklistByRoom": {
         "kitchen": [
-          "Countertops, island surface, and backsplash wiped and sanitized with pH-neutral botanical spray",
-          "Stovetop surface, control knobs, and microwave interior/exterior cleaned",
-          "Sink basin, faucet, and exterior of major stainless or panelled appliances polished fingerprint-free",
-          "Cabinet fronts spot-wiped around pulls and high-touch zones",
-          "Kitchen table, bar stools, and chairs wiped clean; waste/recycling liners refreshed",
-          "Floors HEPA-vacuumed thoroughly (including corners and under toe-kicks) and damp-mopped"
+          "Countertops, kitchen island, and backsplash wiped and sanitized with pH-neutral botanical spray",
+          "Exterior of refrigerator, dishwasher, oven, and small appliances polished fingerprint-free",
+          "Microwave interior cavity, turntable, and front keypad sanitized",
+          "Stovetop surface, burners/grates, and range hood exterior wiped degreased",
+          "Cabinet fronts and drawer pulls spot-wiped around high-touch zones",
+          "Sink basin, strainer rim, and faucet scrubbed and towel-buffed streak-free",
+          "Dining table, island overhang, and bar stool surfaces wiped clean",
+          "High-touch kitchen handles, light switches, and garbage bin lids sanitized",
+          "Kitchen floors thoroughly HEPA-vacuumed (including edges) and damp-mopped"
         ],
         "bathrooms": [
-          "Showers, glass doors, and tubs cleaned and towel-dried to stay ahead of Edmonton hard-water rings",
-          "Matte-black, brass, or chrome faucets gently wiped with pH-neutral microfibre care",
-          "Toilets sanitized inside and out, including seat hinges and base",
-          "Vanities, sinks, mirrors, and chrome fixtures polished streak-free",
-          "Towels neatly straightened, bins emptied, and bathroom floors sanitized"
+          "Shower glass, acrylic/tile walls, and tub sprayed, cleaned, and squeegeed to stay ahead of hard water",
+          "Vanity countertop, sink basin, and chrome/matte-black faucet wiped and dry-buffed",
+          "Bathroom mirrors polished edge-to-edge completely streak-free",
+          "Toilet bowl, seat, exterior tank, hinges, and base thoroughly sanitized",
+          "Bath and hand towels straightened neatly and vanity items aligned",
+          "Vanity cabinet fronts and drawer pulls wiped clean",
+          "Bathroom wastebaskets emptied and fresh liners placed",
+          "Bathroom floors HEPA-vacuumed hair-free and damp-mopped with botanical sanitizer"
         ],
         "bedroomsAndLiving": [
-          "All accessible horizontal surfaces, nightstands, coffee tables, and window sills dusted with microfibre",
-          "Mirrors, glass inserts, and patio-door nose/finger smudges wiped crystal-clear",
-          "Light switches, doorknobs, and stair handrails sanitized",
-          "Beds neatly made (fresh sheet change on primary bed if clean linens are set out)",
-          "Carpets, rugs, and stairways vacuumed with sealed HEPA filtration",
-          "Hardwood, LVP, and entryway tiles dry-vacuumed for grit and damp-mopped with wood/stone-safe cleaner"
+          "Accessible horizontal surfaces, bookshelves, nightstands, and coffee tables dusted with microfibre",
+          "Beds made neatly and linens smoothed (fresh sheet change on primary bed if set out)",
+          "Mirrors, glass tabletops, and patio-door nose/finger smudges polished clear",
+          "High-touch light switches, doorknobs, and stair handrails sanitized",
+          "Sofa cushions tidied and quick HEPA crevice pass across main seating",
+          "Mudroom and foyer grit, winter salt, and pet fur dry-HEPA vacuumed",
+          "Stairs, hallways, rugs, and carpets vacuumed with sealed HEPA filtration",
+          "Hardwood, LVP, and tile floors damp-mopped with pH-neutral finish-safe cleaner",
+          "Bedroom, office, and living-area wastebaskets emptied and relined"
         ],
         "specialExtras": [
-          "Automatic recurring loyalty savings: 15% OFF Weekly, 10% OFF Bi-Weekly, 5% OFF Monthly (after introductory baseline)",
-          "Consistent local team preference with personalized home-care notes (pet routines, alarm/lockbox instructions, finish preferences)",
-          "Flexible rescheduling with 24+ hours notice—no locked-in annual contracts"
+          "Detail-Clean Rotation: Each Visit Highlights 1 Extra Zone (Baseboards, Hood or Blinds)",
+          "100% Pet-Safe Botanical Formulas Included ($0 Eco Upcharge)",
+          "No Contracts • Consistent Crew Priority • Free 24h Reschedule",
+          "30-Min \"Cleaner On The Way\" SMS Alert + $0 Upfront"
         ]
       },
       "whatIsExcluded": [
@@ -388,45 +453,57 @@
       "id": "airbnb",
       "slug": "airbnb-cleaning-edmonton",
       "routePath": "/airbnb-cleaning-edmonton",
-      "metaTitle": "Airbnb & Short-Term Rental Cleaning Edmonton | 5-Star Turnovers | LevelUp Cleaning",
-      "metaDescription": "Dependable Airbnb & VRBO turnover cleaning in Whyte Ave, Downtown, Ice District & Edmonton from $120 CAD (+ 5% AB GST where applicable). Photo-verified staging, hotel crispness.",
+      "metaTitle": "Airbnb Turnover Cleaning Edmonton — From $129 (11am–3pm Same-Day) | LevelUp",
+      "metaDescription": "Dependable Airbnb & VRBO turnover cleaning in Whyte Ave, Downtown, Ice District & Edmonton from $129 CAD (+ 5% AB GST where applicable). 11am–3pm same-day windows + Mandatory Damage, Low-Stock & Lockbox Photo Report.",
       "h1": "Airbnb & Short-Term 5-Star Turnover",
-      "subtitle": "Hotel-calm presentation, crisp linen staging, and SMS photo-verified turnover proof for Edmonton hosts near Rogers Place, Whyte Ave, U of A, and West Edmonton Mall.",
-      "startingPriceCad": 120,
-      "badge": "SAME-DAY CHECK-IN WINDOWS • PHOTO PROOF",
+      "subtitle": "Hotel-calm presentation, crisp linen staging, and a Mandatory Damage, Low-Stock & Lockbox Photo Report included on every turnover for Edmonton hosts near Rogers Place, Whyte Ave, U of A, and West Edmonton Mall.",
+      "startingPriceCad": 129,
+      "badge": "11AM–3PM SAME-DAY • MANDATORY PHOTO REPORT",
       "idealFor": [
         "Downtown and Ice District condo hosts turning suites between Rogers Place concerts and Oilers games",
         "Old Strathcona, Whyte Ave, and Garneau short-term rentals hosting Fringe Festival, Folk Fest, and U of A visitors",
         "Remote or multi-unit Edmonton hosts needing reliable restock alerts, damage photo flags, and lockbox access",
         "Executive furnished rentals demanding odour-free, allergen-conscious botanical presentation"
       ],
-      "edmontonContextParagraph": "A single hair in a shower drain or a greasy microwave turntable can turn a 5-star Superhost streak into a 3-star cleanliness review. Edmonton's short-term rental calendar moves fast—from winter hockey weekends at Ice District to August Fringe Festival rushes on Whyte Ave. Starting at $120 CAD for 1-bedroom suites (pre-tax + 5% AB GST where applicable), our turnover specialists clean, sanitize, stage linens, verify consumables, and text you a timestamped photo-verified ready report before your 3:00 PM or 4:00 PM check-in.",
+      "edmontonContextParagraph": "A single hair in a shower drain or a greasy microwave turntable can turn a 5-star Superhost streak into a 3-star cleanliness review. Edmonton's short-term rental calendar moves fast—from winter hockey weekends at Ice District to August Fringe Festival rushes on Whyte Ave. Starting at $129 CAD for 1-bedroom suites (pre-tax + 5% AB GST where applicable), our turnover specialists clean, sanitize, stage linens, and include a Mandatory Damage, Low-Stock & Lockbox Photo Report on every turnover before your 3:00 PM or 4:00 PM check-in.",
       "checklistByRoom": {
         "kitchen": [
-          "Countertops, island, dining table, and coffee-bar station sanitized and staged cleanly",
-          "Microwave interior, stovetop, kettle/coffee maker exterior, and fridge shelves checked and wiped",
-          "Dishes/glassware spot-checked for lipstick or water marks; dishwasher emptied if run by prior guest",
-          "Sink and faucet polished spotless; fresh dishcloth and sponge/pod starter placed from host supply",
-          "Garbage and recycling emptied, liners replaced, and floors HEPA-vacuumed and mopped"
+          "Dishes loaded/run or unloaded and glassware spot-checked for lipstick and water marks",
+          "Microwave interior cavity, ceiling, and glass turntable sanitized",
+          "Refrigerator quick purge of expired guest items plus shelf and gasket wipe",
+          "Coffee maker, kettle, toaster, and beverage station wiped and reset neatly",
+          "Quartz countertops, kitchen island, and dining table sanitized with pH-neutral spray",
+          "Sink basin, strainer, and chrome/matte faucet polished spotless with fresh cloth/sponge starter",
+          "Kitchen garbage and recycling emptied, wiped, and relined",
+          "Kitchen floor thoroughly HEPA-vacuumed and damp-mopped"
         ],
         "bathrooms": [
-          "Shower glass, tub, chrome/matte-black fixtures, and drain hair-traps checked and detailed",
-          "Toilet thoroughly sanitized top-to-bottom; mirror and vanity wiped completely lint-free",
-          "Fresh host-provided bath, hand, and face towels folded in crisp hotel presentation",
-          "Toilet paper triangle-folded and host-supplied soap/shampoo dispensers topped or flagged if low",
-          "Bathroom floor sanitized and verified hair-free under direct light"
+          "Shower stall, tub, and drain trap inspected and detailed 100% hair-free",
+          "Glass shower doors cleaned and buffed streak-free under direct light",
+          "Toilet sanitized top-to-bottom including hinges, rear base, and floor bolts",
+          "Vanity countertop, basin, fixtures, and mirror polished crisp and lint-free",
+          "Fresh host-provided bath, hand, and face towels folded in crisp hotel staging",
+          "Toiletries, soap dispensers, and triangle-folded TP restocked and arranged",
+          "Bathmat refreshed and aligned cleanly beside tub or shower",
+          "Bathroom tile floor HEPA-vacuumed and sanitized damp-mopped"
         ],
         "bedroomsAndLiving": [
-          "Beds stripped and remade crisp and taut using host-provided clean linen sets",
-          "Under-bed and nightstand check for left-behind guest chargers, clothing, or items (reported via SMS immediately)",
-          "Sofa cushions straightened, throw blankets folded neatly, and remotes/light switches sanitized",
-          "Entryway, mirrors, and patio/balcony glass wiped smudge-free",
-          "Full HEPA vacuuming and finish-safe mopping across all rooms and closets"
+          "Beds stripped and remade with hospitality-crisp host-provided clean linens",
+          "Duvet, pillows, and decorative cushions styled with hotel symmetry",
+          "Under-bed, closet, and couch check for forgotten guest chargers, clothing, or items",
+          "Nightstands, dressers, TV console, and remotes dusted and sanitized",
+          "Couch cushions straightened and throw blankets neatly folded",
+          "Patio glass, entry glass, mirrors, and door handles wiped smudge-free",
+          "Full suite HEPA vacuuming and finish-safe damp mopping across all rooms",
+          "Thermostat, blinds, and lighting set to exact host check-in preset"
         ],
         "specialExtras": [
-          "Timestamped SMS Photo-Verified Turnover Report sent as soon as the suite is guest-ready",
-          "Immediate SMS alert for guest damage, missing items, or low consumables (paper goods, coffee, soap)",
-          "Recurring volume discounts available: 15% OFF Weekly, 10% OFF Bi-Weekly, 5% OFF Monthly schedules"
+          "Mandatory Timestamped Damage & Wear Inspection",
+          "Consumable Restock Check (TP, Paper Towel, Coffee, Soap)",
+          "5+ Timestamped Ready-for-Check-In SMS Photos",
+          "Same-Day 11:00 AM–3:00 PM Window Prioritization",
+          "100% Fragrance-Gentle Botanical Supplies ($0 Upcharge)",
+          "Lockbox / Smart-Lock Secure Check-Out Photo Verification"
         ]
       },
       "whatIsExcluded": [
@@ -482,18 +559,18 @@
       "sampleQuotes": [
         {
           "label": "1-Bed Downtown / Oliver Condo Move-Out",
-          "priceCad": 235,
+          "priceCad": 245,
           "includes": "Inside Oven, Inside Fridge & Inside Cabinets included free + Itemized Landlord Receipt (+ 5% AB GST where applicable)"
         },
         {
           "label": "2-Bed Garneau / Whyte Ave Condo Move-Out",
-          "priceCad": 310,
+          "priceCad": 319,
           "includes": "Full 50-point inspection clean, appliance bundle included, SMS photo-verified report (+ 5% AB GST where applicable)"
         },
         {
           "label": "1-Bed Ice District / Whyte Ave Airbnb Turnover",
-          "priceCad": 120,
-          "includes": "Same-day hotel-crisp turnover, linen staging & timestamped SMS ready photos (+ 5% AB GST where applicable)"
+          "priceCad": 129,
+          "includes": "Same-day 11am–3pm turnover, linen staging & Mandatory Damage, Low-Stock & Lockbox Photo Report (+ 5% AB GST where applicable)"
         }
       ],
       "faqs": [
@@ -544,17 +621,17 @@
       "sampleQuotes": [
         {
           "label": "3-Bed Bi-Weekly Eco-Maintenance (10% Off)",
-          "priceCad": 194,
-          "includes": "Regular $215 flat rate with 10% bi-weekly recurring savings; kitchen, baths, mudroom & floors (+ 5% AB GST where applicable)"
+          "priceCad": 203,
+          "includes": "Regular $225 flat rate with 10% bi-weekly recurring savings; 30-Point Eco-Maintenance + Detail-Clean Rotation (+ 5% AB GST where applicable)"
         },
         {
           "label": "4-Bed Windermere / Keswick 50-Point Deep Reset",
-          "priceCad": 420,
+          "priceCad": 425,
           "includes": "Baseboards, cabinet fronts, quartz care, hard-water ensuite glass & mudroom salt reset (+ 5% AB GST where applicable)"
         },
         {
           "label": "3-Bed Possession Day Move-Out / Move-In Clean",
-          "priceCad": 395,
+          "priceCad": 409,
           "includes": "Inside oven, inside fridge & inside cabinets included free + walkthrough sign-off (+ 5% AB GST where applicable)"
         }
       ],
@@ -605,17 +682,17 @@
       "sampleQuotes": [
         {
           "label": "3-Bed Custom Infill 50-Point Deep Reset",
-          "priceCad": 350,
+          "priceCad": 369,
           "includes": "pH-neutral natural stone & hardwood protocol, detailed millwork & baseboard care (+ 5% AB GST where applicable)"
         },
         {
           "label": "3-Bed Weekly Eco-Maintenance (15% Off)",
-          "priceCad": 183,
-          "includes": "Regular $215 flat rate with 15% weekly savings; consistent lead specialist (+ 5% AB GST where applicable)"
+          "priceCad": 191,
+          "includes": "Regular $225 flat rate with 15% weekly savings; 30-Point Eco-Maintenance & consistent lead specialist (+ 5% AB GST where applicable)"
         },
         {
           "label": "4-Bed Heritage / Griesbach Deep Reset",
-          "priceCad": 420,
+          "priceCad": 425,
           "includes": "Full 50-point top-to-bottom restoration, botanical wood/stone care, $0 upfront (+ 5% AB GST where applicable)"
         }
       ],
@@ -665,18 +742,18 @@
       "sampleQuotes": [
         {
           "label": "4-Bed St. Albert / Sherwood Park Bi-Weekly (10% Off)",
-          "priceCad": 243,
-          "includes": "Regular $270 flat rate with 10% bi-weekly savings; $0 travel fee in St. Albert and core Sherwood Park (+ 5% AB GST where applicable)"
+          "priceCad": 251,
+          "includes": "Regular $279 flat rate with 10% bi-weekly savings; $0 travel fee in St. Albert and core Sherwood Park (+ 5% AB GST where applicable)"
         },
         {
           "label": "4-Bed Deep Reset + Finished Basement",
-          "priceCad": 485,
-          "includes": "50-Point Deep Reset ($420) + Finished Basement Level ($65); eligible for $75 OFF first-clean tier (+ 5% AB GST where applicable)"
+          "priceCad": 490,
+          "includes": "50-Point Deep Reset ($425) + Finished Basement Level ($65); eligible for $75 OFF first-clean tier (+ 5% AB GST where applicable)"
         },
         {
           "label": "3-Bed Spruce Grove / Leduc / Beaumont Move-Out",
-          "priceCad": 410,
-          "includes": "3-Bed Move-Out ($395 with oven/fridge/cabinets free) + $15 metro travel fee (+ 5% AB GST where applicable)"
+          "priceCad": 424,
+          "includes": "3-Bed Move-Out ($409 with oven/fridge/cabinets free) + $15 metro travel fee (+ 5% AB GST where applicable)"
         }
       ],
       "faqs": [
@@ -1059,7 +1136,7 @@
           "heading": "Why an Itemized Professional Cleaning Receipt Protects You",
           "paragraphs": [
             "Handing your landlord an official itemized Move-Out Cleaning Receipt alongside timestamped completion photos demonstrates immediately that every RTA cleanliness requirement was met—eliminating guesswork during your walkthrough.",
-            "With LevelUp Cleaning, Inside Oven, Inside Fridge, and Inside Cabinets are included FREE ($135 value) in every Move-Out Clean (starting at $235 pre-tax CAD + 5% AB GST where applicable), with $0 upfront deposit and an on-site 50-point walkthrough or SMS photo-verified report."
+            "With LevelUp Cleaning, Inside Oven, Inside Fridge, and Inside Cabinets are included FREE ($135 value) in every Move-Out Clean (starting at $245 pre-tax CAD + 5% AB GST where applicable), with $0 upfront deposit and an on-site 50-point walkthrough or SMS photo-verified report."
           ]
         }
       ],
@@ -1081,10 +1158,10 @@
   ],
   "giftPage": {
     "metaTitle": "Gift a Clean Edmonton | December Holiday Reset Certificates | LevelUp Cleaning",
-    "metaDescription": "Give the gift of a calm, spotless home this December in Edmonton, St. Albert & Sherwood Park. Instant digital eco-cleaning certificates ($150, $250, $350 CAD) with zero expiry stress.",
+    "metaDescription": "Give the gift of a calm, spotless home this December in Edmonton, St. Albert & Sherwood Park. Instant digital eco-cleaning certificates ($150, $250, $350 CAD) — Never Expires in Alberta.",
     "h1": "Gift a Clean — Give Back a Calm Weekend",
-    "subtitle": "Skip clutter that collects dust. Treat new parents, busy Edmonton families, seniors, or holiday hosts to a botanical, pet-safe home reset with an instant digital certificate.",
-    "holidayBannerNote": "DECEMBER PRE-HOLIDAY RESET • Redeemable across Edmonton, St. Albert, Sherwood Park, Spruce Grove, Leduc & Beaumont. Headline amounts are pre-tax CAD (+ 5% AB GST applied at redemption where applicable).",
+    "subtitle": "Skip clutter that collects dust. Treat new parents, busy Edmonton families, seniors, or holiday hosts to a botanical, pet-safe home reset with an instant digital certificate that Never Expires.",
+    "holidayBannerNote": "DECEMBER PRE-HOLIDAY RESET • Never Expires in Alberta • Redeemable across Edmonton, St. Albert, Sherwood Park, Spruce Grove, Leduc & Beaumont. Headline amounts are pre-tax CAD (+ 5% AB GST applied at redemption where applicable).",
     "tiers": [
       {
         "id": "gift-150",
@@ -1093,9 +1170,9 @@
         "title": "The Weekend Refresh",
         "bestFor": "Ideal for 1-bedroom condos, busy students/professionals, or a 3-hour Hourly Custom Clean ($48/hr).",
         "highlights": [
-          "Covers a full 1-bedroom Recurring Eco-Maintenance clean ($130) with credit toward add-ons",
+          "Covers a full 1-bedroom 30-Point Eco-Maintenance clean ($139) with credit toward add-ons",
           "Or covers a full 3-hour Hourly Custom Clean ($144) focused on kitchen, baths & floors",
-          "100% pet & kid safe botanical eucalyptus formulas",
+          "100% pet & kid safe botanical eucalyptus formulas — Never Expires in Alberta",
           "Instant custom digital certificate ready to print or email"
         ]
       },
@@ -1106,10 +1183,10 @@
         "title": "The Calm Home Reset",
         "bestFor": "Our favourite gift for new parents, holiday hosts, and 2–3 bedroom Edmonton family homes.",
         "highlights": [
-          "Covers a 1-bedroom 50-Point Deep Reset ($210) or a 3-bedroom Regular Clean ($215) with extra credit",
+          "Covers a 1-bedroom 50-Point Deep Reset ($219) or a 3-bedroom Regular Clean ($225) with extra credit",
           "Applies seamlessly toward a larger family Deep Reset or Move-In Clean",
           "Zero travel fee across Edmonton, St. Albert & core Sherwood Park",
-          "Includes our 50-point walkthrough sign-off with zero surprises"
+          "Never Expires in Alberta • Includes our 50-point walkthrough sign-off with zero surprises"
         ]
       },
       {
@@ -1119,10 +1196,10 @@
         "title": "The Full Sanctuary Reset",
         "bestFor": "Built for spacious 3-bedroom homes in Windermere, Glenora, St. Albert & Sherwood Park.",
         "highlights": [
-          "Covers a complete 3-bedroom 50-Point Deep Reset ($350) top-to-bottom",
-          "Or covers a 2-bedroom Move-Out/Move-In Clean ($310) with oven, fridge & cabinets included",
+          "Applies toward a complete 3-bedroom 50-Point Deep Reset ($369) top-to-bottom (just $19 balance)",
+          "Or covers a full 2-bedroom Move-Out/Move-In Clean ($319) with oven, fridge & cabinets included",
           "Finish-safe care for quartz islands, hardwood floors, and matte-black fixtures",
-          "Recipient chooses their own preferred date directly with our Edmonton team"
+          "Never Expires in Alberta • Recipient chooses their own preferred date directly with our Edmonton team"
         ]
       }
     ],
@@ -1234,7 +1311,7 @@
         "Official itemized Canadian Move-Out Cleaning Receipt ready for Edmonton landlords & property managers",
         "Zero travel fee across Edmonton, St. Albert & core Sherwood Park • Seamless condo concierge/lockbox handoff"
       ],
-      "taxNote": "Pre-tax CAD flat rates from $235 (1-bed) / $310 (2-bed) / $395 (3-bed) + 5% AB GST where applicable.",
+      "taxNote": "Pre-tax CAD flat rates from $245 (1-bed) / $319 (2-bed) / $409 (3-bed) + 5% AB GST where applicable.",
       "urgencyNote": "End-of-month move-out slots fill quickly across Downtown, Oliver, Whyte Ave & Southwest Edmonton. Reserve with $0 down today."
     },
     "deepReset": {
@@ -1254,7 +1331,7 @@
         "$0 upfront deposit — walk through every room with our Edmonton lead specialist before you pay",
         "City of Edmonton Licensed • Background-checked local team • English & Ukrainian spoken"
       ],
-      "taxNote": "Pre-tax CAD flat rates from $210 (1-bed) / $285 (2-bed) / $350 (3-bed) + 5% AB GST where applicable.",
+      "taxNote": "Pre-tax CAD flat rates from $219 (1-bed) / $299 (2-bed) / $369 (3-bed) + 5% AB GST where applicable.",
       "urgencyNote": "Limited weekly Deep Reset slots open across Windermere, Glenora, St. Albert & Sherwood Park—lock yours with $0 upfront."
     },
     "petSafe": {
@@ -1274,7 +1351,7 @@
         "Sealed HEPA vacuuming plus optional Heavy Pet Fur Extraction (+$35 CAD) for shedding seasons",
         "Save up to 15% on Weekly or 10% on Bi-Weekly Recurring Eco-Maintenance — no lock-in contracts"
       ],
-      "taxNote": "Pre-tax CAD flat rates from $130 (1-bed) / $170 (2-bed) / $215 (3-bed) + 5% AB GST where applicable.",
+      "taxNote": "Pre-tax CAD flat rates from $139 (1-bed) / $179 (2-bed) / $225 (3-bed) + 5% AB GST where applicable.",
       "urgencyNote": "Join Edmonton pet parents reclaiming calm weekends—book online in 30 seconds with $0 upfront."
     }
   }

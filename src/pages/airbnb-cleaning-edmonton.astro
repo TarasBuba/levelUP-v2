@@ -23,8 +23,8 @@ const seoConfig: PageSeoConfig = {
   serviceSchema: {
     name: svc.h1,
     description: svc.metaDescription,
-    lowPriceCad: 120,
-    highPriceCad: 330,
+    lowPriceCad: 129,
+    highPriceCad: 339,
   },
   faqs: svc.faqs,
   breadcrumbs: [
@@ -56,10 +56,10 @@ const seoConfig: PageSeoConfig = {
 
           <div class="border-l-2 border-eucalyptus pl-4 py-1 text-sm text-spruce">
             <p class="font-semibold text-spruce">
-              From ${svc.startingPriceCad} CAD pre-tax (1-Bed) • $160 (2-Bed) • $220 (3-Bed)
+              From ${svc.startingPriceCad} CAD pre-tax (1-Bed) • $169 (2-Bed) • $225 (3-Bed)
             </p>
             <p class="mt-0.5 text-xs text-spruce/80">
-              + 5% AB GST where applicable • Timestamped SMS Photo-Verified Ready Report • Volume Host Discounts up to 15%.
+              + 5% AB GST where applicable • 30-Point Same-Day Turnover + Mandatory Damage, Restock &amp; Lockbox Photo Report • Volume Host Discounts up to 15%.
             </p>
           </div>
 
@@ -124,8 +124,9 @@ const seoConfig: PageSeoConfig = {
   </section>
 
   <ChecklistTabs
-    eyebrow="SUPERHOST 5-STAR TURNOVER CHECKLIST"
-    title="Staging, Inspection & Restock Verification"
+    eyebrow="30-POINT SAME-DAY TURNOVER CHECKLIST"
+    title="30-Point Staging + Mandatory Damage, Restock & Lockbox Photo Report"
+    subtitle="Every turnover concludes with timestamped damage checks, low-stock alerts, and lockbox verification before 3:00 PM check-in."
     checklistByRoom={svc.checklistByRoom}
     whatIsExcluded={svc.whatIsExcluded}
   />
@@ -138,6 +139,69 @@ const seoConfig: PageSeoConfig = {
       defaultFrequency="weekly"
     />
   </div>
+
+  <section class="border-t border-spruce/15 bg-linen py-14 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+      <div class="max-w-3xl">
+        <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
+          Commercial &amp; Portfolio Rate Sheet
+        </p>
+        <h2 class="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-spruce">
+          Transparent B2B Partner, Realtor Staging &amp; Small-Office Price Bands
+        </h2>
+        <p class="mt-2 text-sm text-spruce/80">
+          All commercial and portfolio rates are quoted in pre-tax CAD (+ 5% AB GST where applicable) with zero long-term lock-in contracts.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-spruce/15 bg-card text-spruce">
+              <th scope="col" class="py-3.5 px-5 font-serif font-semibold">Partner Program</th>
+              <th scope="col" class="py-3.5 px-5 font-serif font-semibold">Pre-Tax CAD Band</th>
+              <th scope="col" class="py-3.5 px-5 font-serif font-semibold">Included Standards</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-spruce/12">
+            <tr>
+              <th scope="row" class="py-4 px-5 font-semibold text-spruce align-top">
+                Short-Term Rental / Airbnb Turnovers
+              </th>
+              <td class="py-4 px-5 font-mono tabular-nums font-semibold text-eucalyptus align-top whitespace-nowrap">
+                From $129 CAD (1-Bed)
+              </td>
+              <td class="py-4 px-5 text-spruce/85">
+                30-Point same-day 11am–3pm turnaround, up to 15% recurring volume discount, and mandatory photo damage, restock &amp; lockbox alert.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="py-4 px-5 font-semibold text-spruce align-top">
+                Realtor MLS &amp; Possession Staging
+              </th>
+              <td class="py-4 px-5 font-mono tabular-nums font-semibold text-eucalyptus align-top whitespace-nowrap">
+                From $245 (1-Bed) / $319 (2-Bed) / $409 (3-Bed)
+              </td>
+              <td class="py-4 px-5 text-spruce/85">
+                50-Point inspection scope with inside oven, inside fridge &amp; inside cabinets included FREE ($135 value) + itemized brokerage invoice.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="py-4 px-5 font-semibold text-spruce align-top">
+                Small Offices, Clinics &amp; Retail Studios (&lt; 2,500 sq ft)
+              </th>
+              <td class="py-4 px-5 font-mono tabular-nums font-semibold text-eucalyptus align-top whitespace-nowrap">
+                From $380/mo (Bi-Weekly) • $690/mo (Weekly)
+              </td>
+              <td class="py-4 px-5 text-spruce/85">
+                Odour-free botanical sanitizing for client-facing desks, washrooms, glass doors &amp; breakrooms — no multi-year lock-in.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
   <B2BPartnerForm />
 

@@ -229,7 +229,7 @@ describe('functions/api/lead.ts — CORS preflight and POST lead endpoint', () =
     const json1 = await res1.json();
     expect(json1.ok).toBe(true);
     expect(json1.leadId).toMatch(/^LU-/);
-    expect(json1.finalPreTaxCad).toBe(285);
+    expect(json1.finalPreTaxCad).toBe(294);
 
     const req2 = new Request('https://levelupcleaning.ca/api/lead', {
       method: 'POST',

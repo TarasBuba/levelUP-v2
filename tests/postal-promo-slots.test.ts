@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isSupportedFsa, lookupPostalCode } from '../src/lib/postal';
 import {
+  extractReferralCode,
   formatShortPromoLabel,
   getHeadlinePromo,
   interpolatePromoToken,
@@ -129,8 +130,21 @@ describe('promo.ts — URL overrides, tiered promos, and token interpolation', (
     expect(interpolatePromoToken(null as unknown as string, 25)).toBe('');
   });
 
-  it('resolves URL overrides (25, 50, 100, holiday50) case-insensitively and via ?promo= / ?offer=', () => {
-    expect(resolvePromo(150, '25')).toEqual({
+  it('extracts referral codes from ?ref=, ref:, and standalone friend codes safely', () => {
+    expect(extractReferralCode('?ref=OLENA30')).toBe('OLENA30');
+    expect(extractReferralCode('utm_source=ig&ref=sarah_30')).toBe('SARAH_30');
+    expect(extractReferralCode('ref:jordan30')).toBe('JORDAN30');
+    expect(extractReferralCode('SARAH30')).toBe('SARAH30');
+    expect(extractReferralCode('friend30')).toBe('');
+    expect(extractReferralCode('')).toBe('');
+    expect(extractReferralCode('   ')).toBe('');
+    expect(extractReferralCode(null)).toBe('');
+    expect(extractReferralCode('?utm_source=meta')).toBe('');
+    expect(extractReferralCode('ref:!')).toBe('');
+  });
+
+  it('resolves URL overrides (25, 50, 100, holiday50, welcome25, move50, friend30, ?ref=) case-insensitively', () => {
+    expect(resolvePromo(175, '25')).toEqual({
       appliedCode: '25',
       discountCad: 25,
       badge: '$25 OFF Your First Clean',
@@ -157,9 +171,79 @@ describe('promo.ts — URL overrides, tiered promos, and token interpolation', (
       badge: '$50 OFF December Holiday Reset',
       isUrlOverride: true,
     });
+
+    expect(resolvePromo(175, 'WELCOME25')).toEqual({
+      appliedCode: 'welcome25',
+      discountCad: 25,
+      badge: '$25 OFF First Clean (WELCOME25)',
+      isUrlOverride: true,
+    });
+    expect(resolvePromo(150, 'welcome25')).toEqual({
+      appliedCode: 'none',
+      discountCad: 0,
+      badge: '',
+      isUrlOverride: false,
+    });
+
+    expect(resolvePromo(245, 'MOVE50')).toEqual({
+      appliedCode: 'move50',
+      discountCad: 50,
+      badge: '$50 OFF Move-Out Special',
+      isUrlOverride: true,
+    });
+    expect(resolvePromo(200, 'move50')).toEqual({
+      appliedCode: 'tier_25',
+      discountCad: 25,
+      badge: '$25 OFF First Clean',
+      isUrlOverride: false,
+    });
+
+    expect(resolvePromo(129, 'friend30')).toEqual({
+      appliedCode: 'friend30',
+      discountCad: 30,
+      badge: '$30 Referral Credit (Give $30, Get $30)',
+      isUrlOverride: true,
+    });
+    expect(resolvePromo(299, 'FRIEND30')).toEqual({
+      appliedCode: 'friend30',
+      discountCad: 30,
+      badge: '$30 Referral Credit (Give $30, Get $30)',
+      isUrlOverride: true,
+    });
+    expect(resolvePromo(120, 'friend30')).toEqual({
+      appliedCode: 'none',
+      discountCad: 0,
+      badge: '',
+      isUrlOverride: false,
+    });
+    expect(resolvePromo(300, 'friend30')).toEqual({
+      appliedCode: 'tier_50',
+      discountCad: 50,
+      badge: '$50 OFF Large Home / Move-Out',
+      isUrlOverride: false,
+    });
+
+    expect(resolvePromo(139, '?ref=OLENA30')).toEqual({
+      appliedCode: 'friend30',
+      discountCad: 30,
+      badge: '$30 Referral Credit (Give $30, Get $30)',
+      isUrlOverride: true,
+    });
+    expect(resolvePromo(300, '?ref=OLENA30')).toEqual({
+      appliedCode: 'tier_50',
+      discountCad: 50,
+      badge: '$50 OFF Large Home / Move-Out',
+      isUrlOverride: false,
+    });
+    expect(resolvePromo(120, '?ref=OLENA30')).toEqual({
+      appliedCode: 'none',
+      discountCad: 0,
+      badge: '',
+      isUrlOverride: false,
+    });
   });
 
-  it('falls back to tiered promos when subtotal is below URL preset minSubtotalCad', () => {
+  it('falls back to tiered promos or none when subtotal is below URL preset minSubtotalCad', () => {
     const fallbackFrom100 = resolvePromo(220, '100');
     expect(fallbackFrom100.isUrlOverride).toBe(false);
     expect(fallbackFrom100.appliedCode).toBe('tier_25');
@@ -169,31 +253,52 @@ describe('promo.ts — URL overrides, tiered promos, and token interpolation', (
     expect(fallbackFromHoliday.isUrlOverride).toBe(false);
     expect(fallbackFromHoliday.appliedCode).toBe('tier_25');
 
-    const fallbackFrom25 = resolvePromo(100, '25');
-    expect(fallbackFrom25.isUrlOverride).toBe(false);
-    expect(fallbackFrom25.appliedCode).toBe('tier_25');
+    expect(resolvePromo(100, '25')).toEqual({
+      appliedCode: 'none',
+      discountCad: 0,
+      badge: '',
+      isUrlOverride: false,
+    });
+    expect(resolvePromo(150, '25')).toEqual({
+      appliedCode: 'none',
+      discountCad: 0,
+      badge: '',
+      isUrlOverride: false,
+    });
   });
 
-  it('resolves all default subtotal tiers (0, >= 300, >= 480) and handles NaN/negative/empty queries', () => {
-    expect(resolvePromo(0)).toEqual({
+  it('resolves all default subtotal tiers (< 175 none, 175..299 tier_25, 300..479 tier_50, >= 480 tier_75)', () => {
+    const noPromo = {
+      appliedCode: 'none',
+      discountCad: 0,
+      badge: '',
+      isUrlOverride: false,
+    };
+    expect(resolvePromo(0)).toEqual(noPromo);
+    expect(resolvePromo(-100, '   ')).toEqual(noPromo);
+    expect(resolvePromo(Number.NaN, '?utm_source=meta')).toEqual(noPromo);
+    expect(resolvePromo(100)).toEqual(noPromo);
+    expect(resolvePromo(174)).toEqual(noPromo);
+
+    expect(resolvePromo(175)).toEqual({
       appliedCode: 'tier_25',
       discountCad: 25,
       badge: '$25 OFF First Clean',
       isUrlOverride: false,
     });
-    expect(resolvePromo(-100, '   ')).toEqual({
-      appliedCode: 'tier_25',
-      discountCad: 25,
-      badge: '$25 OFF First Clean',
-      isUrlOverride: false,
-    });
-    expect(resolvePromo(Number.NaN, '?utm_source=meta')).toEqual({
+    expect(resolvePromo(299, 'unknown_code')).toEqual({
       appliedCode: 'tier_25',
       discountCad: 25,
       badge: '$25 OFF First Clean',
       isUrlOverride: false,
     });
     expect(resolvePromo(300, 'unknown_code')).toEqual({
+      appliedCode: 'tier_50',
+      discountCad: 50,
+      badge: '$50 OFF Large Home / Move-Out',
+      isUrlOverride: false,
+    });
+    expect(resolvePromo(479, null)).toEqual({
       appliedCode: 'tier_50',
       discountCad: 50,
       badge: '$50 OFF Large Home / Move-Out',
@@ -207,10 +312,14 @@ describe('promo.ts — URL overrides, tiered promos, and token interpolation', (
     });
   });
 
-  it('resolves getHeadlinePromo with query override, fallback code, and ultimate default', () => {
+  it('resolves getHeadlinePromo with query override, referral link, fallback code, and ultimate default', () => {
     const p100 = getHeadlinePromo('?promo=100', '50');
     expect(p100.code).toBe('100');
     expect(p100.shortLabel).toBe('$100 OFF');
+
+    const refHeadline = getHeadlinePromo('?ref=OLENA30', '25');
+    expect(refHeadline.code).toBe('friend30');
+    expect(refHeadline.shortLabel).toBe('$30 OFF');
 
     const fallback50 = getHeadlinePromo(null, '50');
     expect(fallback50.code).toBe('50');

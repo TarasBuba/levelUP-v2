@@ -32,6 +32,12 @@ const seoConfig: PageSeoConfig = {
   noindex: true,
   ogImage: petVideo.poster.webp.path,
   preloadHeroImage: petVideo.poster.avif.path,
+  serviceSchema: {
+    name: regSvc.h1,
+    description: lp.metaDescription,
+    lowPriceCad: 139,
+    highPriceCad: 335,
+  },
 };
 ---
 
@@ -91,6 +97,7 @@ const seoConfig: PageSeoConfig = {
           </div>
 
           <div class="space-y-1 text-xs text-spruce/75">
+            <p class="font-semibold text-eucalyptus">$0 Due Today • Instant 30s Price • $0 Eco Upcharge</p>
             <p class="font-semibold text-spruce">{lp.taxNote}</p>
             <p>{lp.urgencyNote}</p>
           </div>
@@ -115,7 +122,7 @@ const seoConfig: PageSeoConfig = {
   </div>
 
   <ChecklistTabs
-    eyebrow="PAW & TODDLER SAFE CHECKLIST"
+    eyebrow="30-POINT PAW & TODDLER SAFE CHECKLIST"
     title="Zero Bleach, Zero Ammonia, Sealed HEPA Filtration"
     checklistByRoom={regSvc.checklistByRoom}
     whatIsExcluded={regSvc.whatIsExcluded}

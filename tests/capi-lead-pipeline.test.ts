@@ -507,7 +507,7 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     expect(demoRes.capiDispatched).toBe(false);
     expect(demoRes.adminEmailSent).toBe(false);
     expect(demoRes.formProviderDispatched).toBe(false);
-    expect(demoRes.finalPreTaxCad).toBe(335);
+    expect(demoRes.finalPreTaxCad).toBe(344);
     expect(demoFetch).not.toHaveBeenCalled();
 
     const giftRes = await processLeadSubmission(

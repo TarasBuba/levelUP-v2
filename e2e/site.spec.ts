@@ -16,7 +16,7 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
           body: JSON.stringify({
             ok: true,
             leadId: 'LU-CLEAN26',
-            finalPreTaxCad: 370,
+            finalPreTaxCad: 384,
             areaName: 'Edmonton Central',
             smsPrefillHref: `sms:+17807101503?&body=${encodeURIComponent(
               `Hi LevelUp Cleaning! I'm ${body.name} booking ${body.preferredDate || 'flexible'}.`,
@@ -48,7 +48,7 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
 
     const calc = page.locator('[data-calculator-root]');
     await calc.locator('[data-bed-btn="3"]').click();
-    await expect(calc.locator('[data-quote-final]')).toHaveText('$370');
+    await expect(calc.locator('[data-quote-final]')).toHaveText('$384');
     await calc.locator('[data-name-input]').fill('Jordan Taylor');
     await calc.locator('[data-phone-input]').fill('(780) 710-1503');
     await calc.locator('[data-date-input]').fill('Friday morning');
@@ -230,8 +230,11 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     await expect(
       page.getByRole('heading', { level: 1, name: /Transparent Edmonton House Cleaning Prices/i }),
     ).toBeVisible();
-    await expect(page.locator('table').first()).toContainText('$235');
-    await expect(page.locator('table').first()).toContainText('$575');
+    await expect(page.locator('table').first()).toContainText('$245');
+    await expect(page.locator('table').first()).toContainText('$595');
+    await expect(page.locator('table').first()).toContainText('$139');
+    await expect(page.locator('table').first()).toContainText('$219');
+    await expect(page.locator('table').first()).toContainText('$129');
     await expect(page.locator('body')).toContainText('$48/hr');
     const pricingLd = await page.locator('script[type="application/ld+json"]').first().textContent();
     expect(pricingLd).toContain('"OfferCatalog"');
@@ -245,10 +248,29 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
       .first()
       .textContent();
     expect(checklistLd).toContain('"ItemList"');
+    await expect(
+      page.locator('[data-pkg-panel="move_out"] [data-checklist-total-badge]'),
+    ).toHaveText('50 Verified Inspection Points');
+
     await page.locator('[data-pkg-tab="deep_clean"]').click();
     await expect(page.locator('[data-pkg-tab="deep_clean"]')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('[data-pkg-panel="deep_clean"]')).toBeVisible();
     await expect(page.locator('[data-pkg-panel="move_out"]')).toBeHidden();
+    await expect(
+      page.locator('[data-pkg-panel="deep_clean"] [data-checklist-total-badge]'),
+    ).toHaveText('50 Verified Inspection Points');
+
+    await page.locator('[data-pkg-tab="regular"]').click();
+    await expect(page.locator('[data-pkg-panel="regular"]')).toBeVisible();
+    await expect(
+      page.locator('[data-pkg-panel="regular"] [data-checklist-total-badge]'),
+    ).toHaveText('30 Verified Scope Points');
+
+    await page.locator('[data-pkg-tab="airbnb"]').click();
+    await expect(page.locator('[data-pkg-panel="airbnb"]')).toBeVisible();
+    await expect(
+      page.locator('[data-pkg-panel="airbnb"] [data-checklist-total-badge]'),
+    ).toHaveText('30 Verified Scope Points');
 
     const capturedLeadBodies: Array<Record<string, unknown>> = [];
     await page.route('**/api/lead', async (route) => {
@@ -311,5 +333,53 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     const stickyBar = page.locator('[aria-label="Quick mobile booking actions"]');
     await expect(stickyBar).toBeVisible();
     await expect(stickyBar.locator('[data-sticky-sms]')).toBeVisible();
+  });
+
+  test('Promo threshold, FRIEND30 code, ?ref= banner, 3-zone card switcher, photo lightbox, and ReferralStrip on /', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const calc = page.locator('[data-calculator-root]');
+    await calc.locator('[data-service-btn="regular"]').click();
+    await calc.locator('[data-bed-btn="1"]').click();
+    await calc.locator('[data-bath-btn="1"]').click();
+    await expect(calc.locator('[data-quote-final]')).toHaveText('$139');
+    await expect(calc.locator('[data-row-promo]')).toBeHidden();
+
+    await calc.locator('[data-promo-code-input]').fill('FRIEND30');
+    await calc.locator('[data-promo-apply-btn]').click();
+    await expect(calc.locator('[data-quote-final]')).toHaveText('$109');
+    await expect(calc.locator('[data-row-promo]')).toBeVisible();
+
+    const firstCard = page.locator('[data-service-card]').first();
+    const cardImg = firstCard.locator('[data-card-img]');
+    const initialSrc = await cardImg.getAttribute('src');
+    const secondZoneBtn = firstCard.locator('[data-card-zone-btn]').nth(1);
+    const expectedZoneSrc = await secondZoneBtn.getAttribute('data-src');
+    await secondZoneBtn.click();
+    await expect(secondZoneBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(cardImg).toHaveAttribute('src', expectedZoneSrc!);
+    expect(expectedZoneSrc).not.toBe(initialSrc);
+
+    const openModalBtn = page.locator('[data-open-photo-modal]').first();
+    await openModalBtn.scrollIntoViewIfNeeded();
+    await openModalBtn.click();
+    const photoModal = page.locator('#photo-detail-modal');
+    await expect(photoModal).toBeVisible();
+    await photoModal.locator('button[aria-label="Close surface inspection modal"]').click();
+    await expect(photoModal).toBeHidden();
+
+    const refWidget = page.locator('[data-referral-widget]');
+    await refWidget.scrollIntoViewIfNeeded();
+    await refWidget.locator('[data-ref-name-input]').fill('Jordan');
+    await expect(refWidget.locator('[data-ref-generated-url]')).toHaveText(
+      'https://levelupcleaning.ca/?ref=JORDAN30',
+    );
+
+    await page.goto('/?ref=OLENA30');
+    const refBanner = page.locator('[data-referral-banner]');
+    await expect(refBanner).toBeVisible();
+    await expect(refBanner).toContainText('OLENA30');
   });
 });

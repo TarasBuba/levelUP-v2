@@ -26,8 +26,8 @@ const seoConfig: PageSeoConfig = {
   serviceSchema: {
     name: svc.h1,
     description: svc.metaDescription,
-    lowPriceCad: 210,
-    highPriceCad: 495,
+    lowPriceCad: 219,
+    highPriceCad: 499,
   },
   faqs: svc.faqs,
   breadcrumbs: [
@@ -59,7 +59,7 @@ const seoConfig: PageSeoConfig = {
 
           <div class="border-l-2 border-eucalyptus pl-4 py-1 text-sm text-spruce">
             <p class="font-semibold text-spruce">
-              From ${svc.startingPriceCad} CAD pre-tax (1-Bed) • $285 (2-Bed) • $350 (3-Bed)
+              From ${svc.startingPriceCad} CAD pre-tax (1-Bed) • $299 (2-Bed) • $369 (3-Bed)
             </p>
             <p class="mt-0.5 text-xs text-spruce/80">
               + 5% AB GST where applicable • pH-Neutral Stone, Hardwood &amp; Matte-Black Safe • $0 Upfront Deposit.
@@ -83,7 +83,10 @@ const seoConfig: PageSeoConfig = {
         </div>
 
         <div class="lg:col-span-5">
-          <div class="overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+          <div class="relative overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+            <span class="pointer-events-none absolute top-3 left-3 z-10 rounded-md border border-spruce/20 bg-[#FFFDF9]/95 px-2.5 py-1 text-[11px] font-semibold text-spruce shadow-xs">
+              50-Point Restoration • $0 Eco Upcharge
+            </span>
             <picture>
               <source type="image/avif" srcset={photo.srcset.avif} sizes="(min-width: 1024px) 42vw, 100vw" />
               <source type="image/webp" srcset={photo.srcset.webp} sizes="(min-width: 1024px) 42vw, 100vw" />

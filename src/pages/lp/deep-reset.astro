@@ -32,6 +32,12 @@ const seoConfig: PageSeoConfig = {
   noindex: true,
   ogImage: photo.variants['1024'].webp.path,
   preloadHeroImage: photo.variants['1024'].avif.path,
+  serviceSchema: {
+    name: deepSvc.h1,
+    description: lp.metaDescription,
+    lowPriceCad: 219,
+    highPriceCad: 499,
+  },
 };
 ---
 
@@ -92,6 +98,7 @@ const seoConfig: PageSeoConfig = {
           </div>
 
           <div class="space-y-1 text-xs text-spruce/75">
+            <p class="font-semibold text-eucalyptus">$0 Due Today • Instant 30s Price • $0 Eco Upcharge</p>
             <p class="font-semibold text-spruce">{lp.taxNote}</p>
             <p>{lp.urgencyNote}</p>
           </div>
