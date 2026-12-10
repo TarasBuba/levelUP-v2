@@ -199,6 +199,10 @@ describe('seo.ts, llms.txt, sitemap.xml, zero-comment policy, and JSON data inte
     expect(llmsText).toContain('Canonical Indexable Pages (18 Routes)');
     expect(scanForbiddenClaims(llmsText)).toEqual([]);
     expect(validateSurfaceSafetyCompliance(llmsText)).toEqual({ valid: true });
+    expect(llmsText).not.toMatch(/\bT[4-9][A-Z]\b/);
+    expect(llmsText).not.toMatch(/\bFSAs?\b/);
+    expect(llmsText).not.toMatch(/Edmonton median/i);
+    expect(llmsText).not.toMatch(/surveyed local companies/i);
 
     const llmsRes = await getLlmsTxt({} as never);
     expect(llmsRes.status).toBe(200);
@@ -219,6 +223,20 @@ describe('seo.ts, llms.txt, sitemap.xml, zero-comment policy, and JSON data inte
     expect(scanForbiddenClaims(JSON.stringify(strategy))).toEqual([]);
     expect(scanForbiddenClaims(JSON.stringify(siteCopy))).toEqual([]);
     expect(scanForbiddenClaims(JSON.stringify(mediaManifest))).toEqual([]);
+
+    const competitorFreeSections = [
+      siteCopy.areaHubs,
+      siteCopy.services,
+      siteCopy.home.faqs,
+      siteCopy.areaHubs.map((hub) => hub.faqs),
+      Object.values(siteCopy.services).map((service) => service.faqs),
+    ];
+    for (const section of competitorFreeSections) {
+      const serialized = JSON.stringify(section);
+      expect(serialized).not.toMatch(/\bT[4-9][A-Z]\b/);
+      expect(serialized).not.toMatch(/Edmonton median/i);
+      expect(serialized).not.toMatch(/30 Greater Edmonton cleaning companies/i);
+    }
 
     for (const guide of siteCopy.guides) {
       const check = validateSurfaceSafetyCompliance(guide.surfaceSafetyWarning);

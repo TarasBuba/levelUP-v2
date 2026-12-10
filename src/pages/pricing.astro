@@ -53,20 +53,20 @@ const addonRows = Object.entries(addons).map(([id, cfg]) => ({
 
 const travelZones = [
   {
-    zone: 'Edmonton Core & Suburbs (All T5* & T6* FSAs)',
+    zone: 'Edmonton Core & Suburbs',
     communities: 'Downtown, Ice District, Oliver/Wîhkwêntôwin, Whyte Ave, Garneau, Glenora, Crestwood, Windermere, Keswick, Terwillegar, Riverbend, Summerside, Griesbach',
     fee: '$0 CAD',
     highlight: true,
   },
   {
-    zone: 'St. Albert (T8N) & Core Sherwood Park (T8A, T8H)',
+    zone: 'St. Albert & Core Sherwood Park',
     communities: 'City of St. Albert, Sherwood Park West, Central & Emerald Hills',
     fee: '$0 CAD',
     highlight: true,
   },
   {
     zone: 'Greater Edmonton Metro Ring',
-    communities: 'Spruce Grove (T7X/T7Y), Stony Plain (T7Z), Leduc & Nisku (T9E), Beaumont (T4X), Fort Saskatchewan (T8L), Devon (T9G), Rural Strathcona County (T8B/T8C/T8E/T8G)',
+    communities: 'Spruce Grove, Stony Plain, Leduc & Nisku, Beaumont, Fort Saskatchewan, Devon, Rural Strathcona County',
     fee: '+$15 CAD',
     highlight: false,
   },
@@ -249,7 +249,7 @@ const seoConfig: PageSeoConfig = {
       <div class="grid border-y border-spruce/15 divide-y lg:divide-y-0 lg:grid-cols-3 lg:divide-x divide-spruce/15">
         <div class="py-6 lg:pr-6 space-y-2.5">
           <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
-            Below $50/hr Edmonton Median
+            Priority-Room Flexibility
           </p>
           <h3 class="font-serif text-2xl font-semibold text-spruce">
             Hourly Custom Clean: ${hourly.ratePerCleanerCad}/hr
@@ -356,7 +356,7 @@ const seoConfig: PageSeoConfig = {
     />
   </div>
 
-  <TrustProtocol showComparison={true} includeModal={true} />
+  <TrustProtocol includeModal={true} />
 
   <FaqAccordion
     eyebrow="PRICING & BILLING FAQS"

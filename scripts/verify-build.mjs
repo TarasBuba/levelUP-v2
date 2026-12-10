@@ -191,6 +191,29 @@ for (const filePath of allDistFiles) {
 
 let verifiedInternalRefs = 0;
 
+const VISIBLE_TEXT_RULES = [
+  { label: 'Edmonton/Alberta postal FSA code', regex: /\bT[4-9][A-Z]\b/ },
+  { label: 'FSA wording', regex: /\bFSAs?\b/ },
+  { label: 'How LevelUp Compares Across', regex: /How LevelUp Compares Across/i },
+  { label: 'Edmonton Median', regex: /Edmonton Median/i },
+  { label: '30-company median', regex: /30-company median/i },
+  { label: 'What Typical Cleaners Miss', regex: /What Typical Cleaners Miss/i },
+];
+
+function stripExecutableScripts(source) {
+  return source.replace(/<script\b(?![^>]*type=(['"])application\/ld\+json\1)[^>]*>[\s\S]*?<\/script>/gi, '');
+}
+
+const llmsPath = join(distDir, 'llms.txt');
+if (existsSync(llmsPath)) {
+  const llmsContent = readFileSync(llmsPath, 'utf8');
+  for (const textRule of VISIBLE_TEXT_RULES) {
+    if (textRule.regex.test(llmsContent)) {
+      errors.push(`Competitor / postal violation "${textRule.label}" matched in dist/llms.txt`);
+    }
+  }
+}
+
 for (const htmlPath of htmlFiles) {
   const rel = relative(distDir, htmlPath).replace(/\\/g, '/');
   const html = readFileSync(htmlPath, 'utf8');
@@ -207,6 +230,13 @@ for (const htmlPath of htmlFiles) {
   for (const slopRule of antiSlopPatterns) {
     if (slopRule.regex.test(html)) {
       errors.push(`Anti-slop / postal violation "${slopRule.label}" matched in dist/${rel}`);
+    }
+  }
+
+  const visibleHtml = stripExecutableScripts(html);
+  for (const textRule of VISIBLE_TEXT_RULES) {
+    if (textRule.regex.test(visibleHtml)) {
+      errors.push(`Competitor / postal violation "${textRule.label}" matched in dist/${rel}`);
     }
   }
 

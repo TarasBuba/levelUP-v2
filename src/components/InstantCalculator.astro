@@ -230,7 +230,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
 
           <div data-hourly-panel hidden={initialMode !== 'hourly'} class="space-y-5">
             <div class="border-l-2 border-eucalyptus pl-3.5 py-1 text-xs sm:text-sm text-spruce/85">
-              <span class="font-semibold text-spruce">$48/hr per specialist</span> (below the $50/hr Edmonton 30-company median). Priority-room cleaning with HEPA &amp; botanical kits.
+              <span class="font-semibold text-spruce">$48/hr per specialist</span>. Priority-room cleaning with HEPA &amp; botanical kits.
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2">
@@ -618,14 +618,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
 
           <div class="space-y-2 text-xs">
             <div
-              data-quote-savings-pill
-              hidden={initialQuote.competitorSavingsCad <= 0}
-              class="border-l-2 border-brass pl-3 py-0.5 font-medium text-spruce/85"
-            >
-              Saves ${initialQuote.competitorSavingsCad} CAD vs. ${initialQuote.competitorMedianCad} Edmonton 30-company median
-            </div>
-
-            <div
               data-quote-free-bundle
               hidden={initialQuote.includedFreeSavingsCad <= 0}
               class="border-l-2 border-eucalyptus pl-3 py-0.5 font-semibold text-eucalyptus"
@@ -836,7 +828,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     const scopeChipsEl = root.querySelector<HTMLElement>('[data-live-scope-chips]');
     const gstEl = root.querySelector<HTMLElement>('[data-quote-gst]');
     const promoBadgeEl = root.querySelector<HTMLElement>('[data-quote-promo-badge]');
-    const savingsPillEl = root.querySelector<HTMLElement>('[data-quote-savings-pill]');
     const freeBundleEl = root.querySelector<HTMLElement>('[data-quote-free-bundle]');
     const serviceLabelEl = root.querySelector<HTMLElement>('[data-line-service-label]');
     const basePriceEl = root.querySelector<HTMLElement>('[data-line-base-price]');
@@ -1085,11 +1076,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       if (promoBadgeEl) {
         promoBadgeEl.hidden = quote.promo.discountCad <= 0;
         promoBadgeEl.textContent = quote.promo.badge;
-      }
-
-      if (savingsPillEl) {
-        savingsPillEl.hidden = quote.competitorSavingsCad <= 0;
-        savingsPillEl.textContent = `Saves $${quote.competitorSavingsCad} CAD vs. $${quote.competitorMedianCad} Edmonton 30-company median`;
       }
 
       if (freeBundleEl) {

@@ -43,6 +43,8 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     await expect(page.locator('.rounded-3xl')).toHaveCount(0);
     await expect(page.locator('.rounded-2xl')).toHaveCount(0);
     await expect(page.locator('[data-booking-calendar]')).toHaveCount(0);
+    await expect(page.locator('[data-quote-savings-pill]')).toHaveCount(0);
+    await expect(page.locator('[data-inspector-competitor]')).toHaveCount(0);
 
     const calc = page.locator('[data-calculator-root]');
     await calc.locator('[data-bed-btn="3"]').click();
@@ -143,6 +145,8 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
 
     const xray = page.locator('[data-xray-widget]');
     await expect(xray).toBeVisible();
+    await expect(page.locator('[data-inspector-competitor]')).toHaveCount(0);
+    await expect(page.locator('[data-quote-savings-pill]')).toHaveCount(0);
 
     const secondKitchenPin = xray.locator('[data-xray-pin="kitchen"]').nth(1);
     const kLabel = await secondKitchenPin.getAttribute('data-spot-label');
@@ -177,6 +181,19 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     await expect(poster).toBeHidden();
     await expect(video).toBeVisible();
     await expect(video).toHaveAttribute('src', expectedMp4!);
+  });
+
+  test('Visible body text has zero competitor median strings and zero FSA codes on /, /pricing, and /areas/central-edmonton-condos', async ({
+    page,
+  }) => {
+    for (const route of ['/', '/pricing', '/areas/central-edmonton-condos']) {
+      await page.goto(route);
+      const bodyText = await page.locator('body').innerText();
+      expect(bodyText, route).not.toMatch(/Edmonton Median/i);
+      expect(bodyText, route).not.toMatch(/30-company median/i);
+      expect(bodyText, route).not.toMatch(/\bT[4-9][A-Z]\b/);
+      expect(bodyText, route).not.toMatch(/\bFSAs?\b/);
+    }
   });
 
   test('Ad funnel /lp/move-out?promo=50 and ?promo=100: dynamic headline sync, noindex meta, and zero nav exit links', async ({

@@ -40,7 +40,7 @@ const serviceLinks = [
 
 const areaLinks = siteCopy.areaHubs.map((hub) => ({
   label: hub.title.split('(')[0].trim(),
-  sub: hub.fsaCodes.slice(0, 4).join(', '),
+  sub: hub.neighborhoods.slice(0, 3).join(', '),
   href: `/areas/${hub.slug}`,
 }));
 ---
@@ -136,7 +136,7 @@ const areaLinks = siteCopy.areaHubs.map((hub) => ({
               class="block min-h-[48px] rounded-md px-3.5 py-2.5 transition hover:bg-card"
             >
               <span class="block text-sm font-semibold text-spruce">{area.label}</span>
-              <span class="block text-xs text-spruce/75 mt-0.5">FSAs: {area.sub}</span>
+              <span class="block text-xs text-spruce/75 mt-0.5">{area.sub}</span>
             </a>
           ))}
         </div>

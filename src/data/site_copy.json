@@ -56,8 +56,8 @@
     "walkthroughSteps": [
       {
         "step": "01",
-        "title": "Check Your Postal Code & Lock Your Flat Rate",
-        "body": "Enter your Greater Edmonton FSA (T5, T6, T8, and surrounding communities), choose Flat-Rate Package or Hourly Custom Clean, and see your transparent pre-tax CAD total in 30 seconds."
+        "title": "Check Your Area & Lock Your Flat Rate",
+        "body": "Enter your Greater Edmonton service area, choose Flat-Rate Package or Hourly Custom Clean, and see your transparent pre-tax CAD total in 30 seconds."
       },
       {
         "step": "02",
@@ -79,7 +79,7 @@
       {
         "id": "move-out-deposit",
         "iconKey": "key",
-        "badge": "SAVES $135 VS. LOCAL MEDIAN",
+        "badge": "$135 VALUE INCLUDED FREE",
         "title": "Move-Out Deposit Focus",
         "body": "Most Edmonton cleaners treat inside oven, inside fridge, and inside cabinets as $45-each extras. We build all three directly into every Move-Out Clean alongside an itemized landlord receipt aligned with Alberta RTA move-out inspections.",
         "highlightStat": "Oven + Fridge + Cabinets Included ($0 Extra)"
@@ -133,7 +133,7 @@
       },
       {
         "question": "Are inside oven, inside fridge, and inside cabinets really included in your Move-Out Clean?",
-        "answer": "Yes. Across 30 Greater Edmonton cleaning companies we benchmarked, those three items are typically charged separately at $35–$60 each ($135+ extra). LevelUp includes Inside Oven & Glass Degrease, Inside Fridge & Crisper Sanitize, and Inside Kitchen & Bath Cabinets in every Move-Out / Move-In Inspection Clean at no extra charge, plus an itemized landlord receipt."
+        "answer": "Yes. Inside Oven, Inside Fridge, and Inside Cabinets are included FREE ($135 bundle value). LevelUp includes Inside Oven & Glass Degrease, Inside Fridge & Crisper Sanitize, and Inside Kitchen & Bath Cabinets in every Move-Out / Move-In Inspection Clean at no extra charge, plus an itemized landlord receipt."
       },
       {
         "question": "Are your prices shown before or after Alberta GST?",
@@ -141,7 +141,7 @@
       },
       {
         "question": "Which Edmonton and surrounding areas have $0 travel fee?",
-        "answer": "All City of Edmonton postal codes (T5 and T6 FSAs—including Downtown, Oliver/Wîhkwêntôwin, Old Strathcona, Garneau, Glenora, Crestwood, Windermere, Keswick, Terwillegar, Riverbend, Summerside, and Griesbach), plus St. Albert (T8N) and core Sherwood Park (T8A, T8H) have a $0 travel fee. Surrounding communities including Spruce Grove, Stony Plain, Leduc, Beaumont, Fort Saskatchewan, and rural Strathcona County carry a simple $15 CAD travel fee."
+        "answer": "All City of Edmonton neighbourhoods (including Downtown, Oliver/Wîhkwêntôwin, Old Strathcona, Garneau, Glenora, Crestwood, Windermere, Keswick, Terwillegar, Riverbend, Summerside, and Griesbach), plus St. Albert and core Sherwood Park have a $0 travel fee. Surrounding communities including Spruce Grove, Stony Plain, Leduc, Beaumont, Fort Saskatchewan, and rural Strathcona County carry a simple $15 CAD travel fee."
       },
       {
         "question": "Are your cleaning solutions genuinely safe for dogs, cats, babies, and matte-black or quartz finishes?",
@@ -149,7 +149,7 @@
       },
       {
         "question": "Can I book an hourly clean instead of a flat-rate package?",
-        "answer": "Absolutely. Use the Dual-Path toggle in our quote calculator to switch between Flat-Rate Packages and Hourly Custom Clean at $48/hr per cleaner (3-hour minimum, 1 to 3 cleaners)—below the $50/hr Edmonton median. Hourly bookings are ideal when you want us to focus on specific priority rooms like the kitchen, mudroom, and primary bath."
+        "answer": "Absolutely. Use the Dual-Path toggle in our quote calculator to switch between Flat-Rate Packages and Hourly Custom Clean at $48/hr per cleaner (3-hour minimum, 1 to 3 cleaners). Hourly bookings are ideal when you want us to focus on specific priority rooms like the kitchen, mudroom, and primary bath."
       },
       {
         "question": "How do you handle Downtown, Ice District, or Whyte Ave condo parking and elevator access?",
@@ -459,8 +459,8 @@
       "slug": "central-edmonton-condos",
       "title": "Central Edmonton & Condo Cleaning (Downtown, Oliver & Whyte Ave)",
       "metaTitle": "Condo & Move-Out Cleaning Downtown Edmonton, Oliver & Whyte Ave | LevelUp",
-      "metaDescription": "Specialized condo move-out, deep & Airbnb cleaning in Downtown, Ice District, Oliver/Wîhkwêntôwin, Old Strathcona & Garneau (T5J, T5K, T6E, T6G). $0 travel fee, oven/fridge/cabinets included.",
-      "fsaCodes": ["T5J", "T5K", "T6E", "T6G"],
+      "metaDescription": "Specialized condo move-out, deep & Airbnb cleaning in Downtown, Ice District, Oliver/Wîhkwêntôwin, Old Strathcona & Garneau. $0 travel fee, oven/fridge/cabinets included.",
+      "fsaCodes": [],
       "neighborhoods": [
         "Downtown Edmonton",
         "Ice District",
@@ -470,7 +470,7 @@
         "University of Alberta Area"
       ],
       "housingProfile": "High-rise glass towers around Ice District and Jasper Avenue, mid-rise concrete condos throughout Oliver/Wîhkwêntôwin, renovated character suites in Garneau, and vibrant Whyte Ave lofts and short-term rentals. Compact open-concept kitchens, stainless appliances, stacked in-suite laundry closets, and glass-railing balconies require nimble, quiet equipment and meticulous corner work.",
-      "parkingAndAccessNotes": "Zero travel fee across T5J, T5K, T6E, and T6G. Our specialists seamlessly handle concierge key/fob handoffs, buzzer entry, and realtor lockboxes—ideal when you are working downtown or moving out remotely. Moving out of a managed tower? Book your condo corporation's padded service elevator 2–3 weeks ahead for your movers, then schedule LevelUp right after the suite is empty; our portable caddies travel via regular passenger elevators without blocking loading bays. Please share visitor-stall or parkade instructions when booking.",
+      "parkingAndAccessNotes": "Zero travel fee across Downtown, Ice District, Oliver, Old Strathcona and Garneau. Our specialists seamlessly handle concierge key/fob handoffs, buzzer entry, and realtor lockboxes—ideal when you are working downtown or moving out remotely. Moving out of a managed tower? Book your condo corporation's padded service elevator 2–3 weeks ahead for your movers, then schedule LevelUp right after the suite is empty; our portable caddies travel via regular passenger elevators without blocking loading bays. Please share visitor-stall or parkade instructions when booking.",
       "localPainPoints": [
         "Strict Edmonton condo landlord and property-manager move-out inspections under the Alberta RTA 10-day security deposit return timeline",
         "Baked-on oven doors, range-hood grease in compact open-concept living/kitchen spaces, and sticky fridge gaskets",
@@ -499,7 +499,7 @@
       "faqs": [
         {
           "question": "Do you charge extra for high-rise parking or elevator trips in Downtown Edmonton and Oliver?",
-          "answer": "There is $0 travel fee in T5J, T5K, T6E, and T6G. If your building has visitor parking stalls or a loading-zone pass, let us know in your booking notes; if paid street/parkade parking is the only option nearby, we simply coordinate it transparently up front with zero surprise fees."
+          "answer": "There is $0 travel fee in Downtown, Ice District, Oliver, Old Strathcona and Garneau. If your building has visitor parking stalls or a loading-zone pass, let us know in your booking notes; if paid street/parkade parking is the only option nearby, we simply coordinate it transparently up front with zero surprise fees."
         },
         {
           "question": "Can you pick up keys from my condo concierge or lockbox while I am at work?",
@@ -519,8 +519,8 @@
       "slug": "southwest-edmonton-homes",
       "title": "Southwest Edmonton Home Cleaning (Windermere, Keswick & Terwillegar)",
       "metaTitle": "House Cleaning Windermere, Keswick, Terwillegar & Riverbend | LevelUp Cleaning",
-      "metaDescription": "Pet & kid safe recurring, deep & move-out house cleaning in Windermere, Keswick, Ambleside, Terwillegar, Riverbend & Summerside (T6W, T6R, T6X). $0 travel fee, flat-rate CAD.",
-      "fsaCodes": ["T6W", "T6R", "T6X"],
+      "metaDescription": "Pet & kid safe recurring, deep & move-out house cleaning in Windermere, Keswick, Ambleside, Terwillegar, Riverbend & Summerside. $0 travel fee, flat-rate CAD.",
+      "fsaCodes": [],
       "neighborhoods": [
         "Windermere",
         "Keswick",
@@ -532,7 +532,7 @@
         "Ellerslie"
       ],
       "housingProfile": "Spacious 2,000–3,800+ sq. ft. modern two-storey detached homes and contemporary executive townhouses featuring oversized Calacatta quartz kitchen islands, walk-through butler's pantries, open-riser staircases, wide-plank engineered hardwood or LVP, dual-sink ensuite spas, and high-traffic family mudrooms.",
-      "parkingAndAccessNotes": "Zero travel fee across T6W, T6R, and T6X. Driveway or residential street parking right outside your front door keeps arrival effortless in every season. Many Southwest Edmonton clients provide a garage keypad or smart-lock code so we can refresh the entire home mid-week while kids are at school and parents are commuting along Anthony Henday Drive or Terwillegar Drive.",
+      "parkingAndAccessNotes": "Zero travel fee across Windermere, Keswick, Terwillegar, Riverbend and Summerside. Driveway or residential street parking right outside your front door keeps arrival effortless in every season. Many Southwest Edmonton clients provide a garage keypad or smart-lock code so we can refresh the entire home mid-week while kids are at school and parents are commuting along Anthony Henday Drive or Terwillegar Drive.",
       "localPainPoints": [
         "Heavy Alberta winter road salt and slush tracked from double-attached garages into tiled mudrooms and onto adjacent LVP/hardwood",
         "Daily fingerprints, cooking splatters, and water rings across large open-concept quartz islands and stainless-steel appliances",
@@ -573,7 +573,7 @@
         },
         {
           "question": "Is there any travel surcharge for Windermere, Keswick, or Summerside?",
-          "answer": "None at all. Every T6W, T6R, and T6X address enjoys a $0 travel fee and our full $0 upfront deposit walkthrough protocol."
+          "answer": "None at all. Every Southwest Edmonton address enjoys a $0 travel fee and our full $0 upfront deposit walkthrough protocol."
         }
       ]
     },
@@ -581,8 +581,8 @@
       "slug": "west-mature-edmonton",
       "title": "Mature & Custom Infill Cleaning (Glenora, Crestwood, Westmount & Griesbach)",
       "metaTitle": "Eco House Cleaning Glenora, Crestwood, Westmount & Griesbach | LevelUp",
-      "metaDescription": "Detail-obsessed eco cleaning for custom infills and heritage homes in Glenora, Crestwood, Westmount & Griesbach (T5N, T5P, T5M, T5E). Natural stone, hardwood & brass safe.",
-      "fsaCodes": ["T5N", "T5P", "T5M", "T5E"],
+      "metaDescription": "Detail-obsessed eco cleaning for custom infills and heritage homes in Glenora, Crestwood, Westmount & Griesbach. Natural stone, hardwood & brass safe.",
+      "fsaCodes": [],
       "neighborhoods": [
         "Glenora",
         "Crestwood",
@@ -593,7 +593,7 @@
         "Grovenor"
       ],
       "housingProfile": "Architectural custom skinny infills, lovingly restored 1920s–1950s character homes along tree-lined avenues, and refined Griesbach residences. These homes feature bespoke white-oak or walnut millwork, heritage trim profiles, honed marble and travertine vanities, unlacquered or brushed-brass fixtures, original refinished hardwood, and chef-grade ranges that cannot tolerate rushed, one-chemical-fits-all cleaning.",
-      "parkingAndAccessNotes": "Zero travel fee across T5N, T5P, T5M, and T5E. Whether your home sits on a quiet Crestwood crescent with rear-lane garage access or a Westmount tree-lined avenue, our specialists arrive neatly parked with floor-protecting indoor shoes and clearly labelled surface-specific kits. We welcome detailed walkthrough notes for delicate antiques, art glass, and custom woodwork.",
+      "parkingAndAccessNotes": "Zero travel fee across Glenora, Crestwood, Westmount and Griesbach. Whether your home sits on a quiet Crestwood crescent with rear-lane garage access or a Westmount tree-lined avenue, our specialists arrive neatly parked with floor-protecting indoor shoes and clearly labelled surface-specific kits. We welcome detailed walkthrough notes for delicate antiques, art glass, and custom woodwork.",
       "localPainPoints": [
         "Risk of permanent chemical etching on natural marble, travertine, and soapstone countertops from harsh or acidic cleaners",
         "Protecting heritage stained baseboards, crown mouldings, leaded-glass built-ins, and site-finished hardwood floors",
@@ -642,8 +642,8 @@
       "slug": "st-albert-sherwood-park",
       "title": "St. Albert, Sherwood Park & Metro Edmonton Cleaning",
       "metaTitle": "House Cleaning St. Albert, Sherwood Park, Spruce Grove, Leduc & Beaumont | LevelUp",
-      "metaDescription": "Eco-friendly recurring, deep & move-out house cleaning in St. Albert, Sherwood Park, Spruce Grove, Leduc & Beaumont (T8N, T8A, T8H, T7X, T9E, T4X). $0 travel in St. Albert & core Sherwood Park.",
-      "fsaCodes": ["T8N", "T8A", "T8H", "T7X", "T7Y", "T7Z", "T9E", "T4X", "T8L"],
+      "metaDescription": "Eco-friendly recurring, deep & move-out house cleaning in St. Albert, Sherwood Park, Spruce Grove, Leduc & Beaumont. $0 travel in St. Albert & core Sherwood Park.",
+      "fsaCodes": [],
       "neighborhoods": [
         "St. Albert (Erin Ridge, Oakmont, Lacombe Park, Jensen Lakes)",
         "Sherwood Park (Emerald Hills, Summerwood, Glen Allan, Heritage Hills)",
@@ -653,7 +653,7 @@
         "Fort Saskatchewan"
       ],
       "housingProfile": "Generous suburban family residences, executive two-storeys, walk-out bungalows, and multi-level homes with finished basements, bonus rooms, mudrooms built for Alberta winters, and busy family kitchens serving kids, pets, and extended-family gatherings.",
-      "parkingAndAccessNotes": "St. Albert (T8N) and core Sherwood Park (T8A, T8H) enjoy a $0 travel fee—the exact same flat-rate pricing as central Edmonton. Neighbouring metro communities including Spruce Grove (T7X, T7Y), Stony Plain (T7Z), Leduc (T9E), Beaumont (T4X), Fort Saskatchewan (T8L), and rural Strathcona County (T8B/T8C/T8E/T8G) carry one transparent $15 CAD travel fee automatically calculated when you type your postal code.",
+      "parkingAndAccessNotes": "St. Albert and core Sherwood Park enjoy a $0 travel fee—the exact same flat-rate pricing as central Edmonton. Neighbouring metro communities including Spruce Grove, Stony Plain, Leduc, Beaumont, Fort Saskatchewan, and rural Strathcona County carry one transparent $15 CAD travel fee shown clearly in your instant quote.",
       "localPainPoints": [
         "Keeping 3- to 5-bedroom family homes plus finished basements clean alongside busy commutes and youth sports",
         "Heavy winter road salt, gravel grit, and pet paw prints across main-floor mudrooms and kitchen tile",
@@ -666,7 +666,7 @@
         {
           "label": "4-Bed St. Albert / Sherwood Park Bi-Weekly (10% Off)",
           "priceCad": 243,
-          "includes": "Regular $270 flat rate with 10% bi-weekly savings; $0 travel fee in T8N/T8A/T8H (+ 5% AB GST where applicable)"
+          "includes": "Regular $270 flat rate with 10% bi-weekly savings; $0 travel fee in St. Albert and core Sherwood Park (+ 5% AB GST where applicable)"
         },
         {
           "label": "4-Bed Deep Reset + Finished Basement",
@@ -682,7 +682,7 @@
       "faqs": [
         {
           "question": "Is there a travel fee for St. Albert or Sherwood Park?",
-          "answer": "No! St. Albert (T8N) and core Sherwood Park (T8A, T8H) have a $0 travel fee. Spruce Grove, Stony Plain, Leduc, Beaumont, Fort Saskatchewan, and rural Strathcona County carry a flat $15 CAD travel fee shown clearly in our instant quote calculator."
+          "answer": "No! St. Albert and core Sherwood Park have a $0 travel fee. Spruce Grove, Stony Plain, Leduc, Beaumont, Fort Saskatchewan, and rural Strathcona County carry a flat $15 CAD travel fee shown clearly in our instant quote calculator."
         },
         {
           "question": "Can I add a finished basement to my St. Albert or Sherwood Park flat-rate clean?",
@@ -709,7 +709,7 @@
         "xPct": 51,
         "yPct": 59,
         "detail": "Manual botanical degreasing of cavity walls, racks, and inner tempered viewing glass—zero toxic aerosol fumes and zero risky pyrolytic self-clean thermal shock.",
-        "competitorNote": "Most Edmonton cleaners charge $45–$60 extra even on Move-Out packages, or skip baked-on glass edges entirely.",
+        "competitorNote": "",
         "levelupStandard": "Included FREE in every Move-Out Clean (or +$45 add-on on Deep/Regular). We soften carbonized spills safely by hand to protect your oven's thermal fuse and control board."
       },
       {
@@ -718,7 +718,7 @@
         "xPct": 51,
         "yPct": 20,
         "detail": "Degreasing the hood canopy, underside lip, control buttons, and removable stainless mesh baffles where airborne cooking oil traps winter dust.",
-        "competitorNote": "Often glanced over or wiped only on the front face, leaving sticky yellow film underneath that fails landlord walkthroughs.",
+        "competitorNote": "",
         "levelupStandard": "Removable mesh filters degreased and rinsed clean (safe ONLY on stainless/chrome mesh; never harsh acids on matte or stone surfaces), underside canopy buffed fingerprint-free."
       },
       {
@@ -727,7 +727,7 @@
         "xPct": 24,
         "yPct": 68,
         "detail": "pH-neutral botanical cleaning across seams, waterfall edges, and overhang seating ledges to lift grease and coffee rings without clouding resin binders.",
-        "competitorNote": "Generic all-purpose sprays with bleach, ammonia, or vinegar can gradually dull quartz sheen or leave hazy streaks under winter sunlight.",
+        "competitorNote": "",
         "levelupStandard": "Exclusively pH-neutral stone-safe solutions and plush dry-buffed microfibre—zero vinegar, zero bleach, zero abrasive pads."
       },
       {
@@ -736,7 +736,7 @@
         "xPct": 89,
         "yPct": 53,
         "detail": "Detailing the undermount silicone lip, strainer rim, soap dispenser base, and faucet aerator where EPCOR hard water leaves chalky white crusts.",
-        "competitorNote": "Quick sponge swipes leave mineral rings around the faucet collar and water spots drying instantly on dark or stainless finishes.",
+        "competitorNote": "",
         "levelupStandard": "Gentle finish-safe cleaning followed by immediate microfibre towel-drying so chrome gleams and matte-black coatings stay velvety and intact."
       },
       {
@@ -745,7 +745,7 @@
         "xPct": 64,
         "yPct": 18,
         "detail": "Grease-free detailing of cabinet faces, shaker bevels, pulls, and—on Move-Out Cleans—every interior shelf, hinge zone, and cutlery drawer.",
-        "competitorNote": "Competitors typically charge $45+ extra for inside cabinets and miss sticky oil buildup along shaker rail grooves near the range.",
+        "competitorNote": "",
         "levelupStandard": "Interior cabinets and drawers included FREE in every Move-Out Clean; faces, bevels, and handles hand-wiped in Deep Resets with wood-safe botanical spray."
       },
       {
@@ -754,7 +754,7 @@
         "xPct": 69,
         "yPct": 76,
         "detail": "Vacuuming crumb traps under recessed cabinet toe-kicks and hand-wiping baseboards coated in five months of Edmonton forced-air furnace dust.",
-        "competitorNote": "Frequently skipped by flat-mop-only crews, leaving grey dust lines and drip marks along lower kickplates.",
+        "competitorNote": "",
         "levelupStandard": "Crevice-tool HEPA vacuuming first, then damp microfibre hand-wiping along every toe-kick and baseboard corner."
       },
       {
@@ -763,7 +763,7 @@
         "xPct": 73,
         "yPct": 54,
         "detail": "Opening fridge and dishwasher perimeters to clean hidden rubber door gaskets, inner door lips, and chrome handle undersides.",
-        "competitorNote": "Almost universally missed—yet one of the first spots Alberta landlords check during a move-out inspection.",
+        "competitorNote": "",
         "levelupStandard": "Every rubber gasket crease and dishwasher rim lip is wiped clean and dry (with full Inside Fridge & Crisper Sanitize included FREE on Move-Outs)."
       }
     ],
@@ -776,7 +776,7 @@
         "xPct": 30,
         "yPct": 45,
         "detail": "Lifting soap film and North Saskatchewan River calcium spots across both sides of heavy tempered panels, hinges, and bottom rubber sweeps.",
-        "competitorNote": "Rushed spray-and-wipe leaves stubborn mineral haze visible the moment daylight hits the glass.",
+        "competitorNote": "",
         "levelupStandard": "Non-scratch mechanical lifting paired with finish-safe rinsing and dry microfibre buffing—leaving panels optically clear with zero acid splatter on nearby stone."
       },
       {
@@ -785,7 +785,7 @@
         "xPct": 17,
         "yPct": 36,
         "detail": "Protecting powder-coated and PVD matte-black rain heads, thermostatic valves, and hand-wands from water-spot buildup without stripping the finish.",
-        "competitorNote": "Harsh lime removers, CLR, vinegar soaks, or magic erasers permanently etch, haze, or shine-burnish matte-black coatings.",
+        "competitorNote": "",
         "levelupStandard": "Warm water, mild pH-neutral botanical soap, plush microfibre, and complete dry-buffing—NEVER acids, abrasives, or melamine sponges."
       },
       {
@@ -794,7 +794,7 @@
         "xPct": 15,
         "yPct": 80,
         "detail": "Detail-brushing shower corners, niche ledges, and tub surrounds to lift body oils and early pinkish biofilm before it stains porous grout.",
-        "competitorNote": "Standard maintenance passes rarely touch corners or shower niches, letting soap scum harden along grout seams.",
+        "competitorNote": "",
         "levelupStandard": "Soft nylon detail brushing with botanical cleaners—avoiding harsh bleach fumes and keeping acids strictly away from unsealed grout and natural stone."
       },
       {
@@ -803,7 +803,7 @@
         "xPct": 84,
         "yPct": 60,
         "detail": "Polishing mirrors edge-to-edge, sanitizing countertop basins and toothpaste splatters, and wiping oak or painted vanity drawer fronts and pulls.",
-        "competitorNote": "Paper-towel streaks on mirrors and wet ring marks left around soap pumps and stone edges.",
+        "competitorNote": "",
         "levelupStandard": "Lint-free glass microfibre polishing plus pH-neutral vanity care—safe on quartz, marble, porcelain, and solid oak cabinetry."
       },
       {
@@ -812,7 +812,7 @@
         "xPct": 50,
         "yPct": 72,
         "detail": "Cleaning inside the soaking basin, overflow plate, outer acrylic/cast-iron apron, and the tight dust-catching gap behind freestanding tubs.",
-        "competitorNote": "Crews wipe the tub floor but leave dust bunnies and hair trapped behind the tub skirt and floor-mount filler.",
+        "competitorNote": "",
         "levelupStandard": "Full inside-and-out tub scrub with non-scratch pads, plus crevice HEPA vacuuming and damp wipe behind the tub base."
       },
       {
@@ -821,7 +821,7 @@
         "xPct": 41,
         "yPct": 6,
         "detail": "Vacuuming humid-air lint from ceiling exhaust grilles and hand-wiping damp-prone bathroom baseboards and behind-toilet floor edges.",
-        "competitorNote": "Exhaust fans clogged with grey fuzz and dusty hair glued to baseboards by shower steam are routinely ignored.",
+        "competitorNote": "",
         "levelupStandard": "Dry-HEPA extraction on exhaust vents and floor corners first, followed by botanical hand-wiping so every corner feels hotel-fresh."
       }
     ]
@@ -1180,7 +1180,7 @@
           "We collect only the personal information reasonably needed to calculate accurate quotes, coordinate home access, deliver your cleaning service, and issue itemized Canadian receipts:"
         ],
         "bullets": [
-          "Contact Details: Name, mobile/telephone number, email address, and Greater Edmonton postal code / service address.",
+          "Contact Details: Name, mobile/telephone number, email address, and Greater Edmonton service address.",
           "Service & Home Details: Bedroom/bathroom counts, selected package or hourly hours, pet presence, parking/concierge/lockbox access notes, and optional Snap-a-Quote room photos you voluntarily attach.",
           "Transactional Records: Itemized invoice history, payment method confirmation (Interac e-Transfer or card payment status—we never store raw credit card numbers on our website servers), and walkthrough photo-verification records.",
           "Technical & Ad Attribution Data: Standard web analytics and advertising measurement identifiers (such as UTM parameters, fbclid, gclid, _fbp, and _fbc cookies) used to measure which Edmonton ads help homeowners find us."
@@ -1229,7 +1229,7 @@
       "secondaryCta": "Text +1 (780) 710-1503",
       "defaultService": "move_out",
       "bulletPoints": [
-        "Saves $135+ vs. Edmonton competitors: Inside Oven, Inside Fridge & Inside Cabinets included at $0 extra",
+        "Inside Oven, Inside Fridge & Inside Cabinets included FREE ($135 bundle value)",
         "$0 upfront deposit — pay via Interac e-Transfer or card only after on-site walkthrough or SMS photo-verified report",
         "Official itemized Canadian Move-Out Cleaning Receipt ready for Edmonton landlords & property managers",
         "Zero travel fee across Edmonton, St. Albert & core Sherwood Park • Seamless condo concierge/lockbox handoff"

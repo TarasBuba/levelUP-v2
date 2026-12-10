@@ -10,19 +10,8 @@ function formatBedroomBand(baseByBedrooms: Record<string, number>): string {
 }
 
 export function renderLlmsTxt(): string {
-  const { pricing, promoEngine, fsaDirectory } = strategy;
+  const { pricing, promoEngine } = strategy;
   const pkgs = pricing.packages;
-
-  const zeroTravelFsas: string[] = [];
-  const ringTravelFsas: string[] = [];
-
-  for (const [fsa, info] of Object.entries(fsaDirectory)) {
-    if (info.travelFeeCad === 0) {
-      zeroTravelFsas.push(fsa);
-    } else {
-      ringTravelFsas.push(`${fsa} (${info.municipality})`);
-    }
-  }
 
   const addonSummary = Object.values(pricing.addons)
     .map((addon) => `${addon.label}: +$${addon.priceCad} CAD`)
@@ -48,13 +37,13 @@ export function renderLlmsTxt(): string {
     `- Currency & Tax Rule: All headline prices are pre-tax CAD (${pricing.taxDisplayNote}). Minimum order floor: $${pricing.minimumFloorCad} CAD pre-tax.`,
     '',
     '## Transparent Edmonton Pricing Bands ($120–$575 Pre-Tax CAD)',
-    `- Full Transparent Pricing Guide: ${buildCanonicalUrl('/pricing')} — complete 1–5 bedroom flat-rate tables, hourly pricing, recurring discounts, Move-Out $135 appliance bundle savings, travel zones, and Edmonton market benchmarks.`,
+    `- Full Transparent Pricing Guide: ${buildCanonicalUrl('/pricing')} — complete 1–5 bedroom flat-rate tables, hourly pricing, recurring discounts, Move-Out $135 appliance bundle savings and travel zones.`,
     `- ${pkgs.airbnb.title}: $120–$330 CAD pre-tax (${formatBedroomBand(pkgs.airbnb.baseByBedrooms)}) ${pricing.taxDisplayNote}.`,
     `- ${pkgs.regular.title}: $130–$325 CAD pre-tax (${formatBedroomBand(pkgs.regular.baseByBedrooms)}) ${pricing.taxDisplayNote}. Recurring loyalty discounts: 15% OFF Weekly, 10% OFF Bi-Weekly, 5% OFF Monthly.`,
     `- ${pkgs.deep_clean.title}: $210–$495 CAD pre-tax (${formatBedroomBand(pkgs.deep_clean.baseByBedrooms)}) ${pricing.taxDisplayNote}.`,
     `- ${pkgs.move_out.title}: $235–$575 CAD pre-tax (${formatBedroomBand(pkgs.move_out.baseByBedrooms)}) ${pricing.taxDisplayNote}. Includes Inside Oven ($45), Inside Fridge ($45), and Inside Cabinets ($45) FREE ($135 bundle value included at $0 extra) plus an itemized Alberta RTA landlord inspection receipt.`,
     `- Extra Bathrooms (Flat-Rate Packages): +$${pricing.extraBathroomFeeCad} CAD per bathroom beyond the first.`,
-    `- Hourly Custom Clean Option: $${pricing.hourly.ratePerCleanerCad}/hr per cleaner (${pricing.hourly.minHours}–${pricing.hourly.maxHours} hours, ${pricing.hourly.minCleaners}–${pricing.hourly.maxCleaners} cleaners) pre-tax CAD (${pricing.taxDisplayNote}) — below the $${pricing.edmontonMarketBenchmarks.medianHourlyCad}/hr Greater Edmonton median across ${pricing.edmontonMarketBenchmarks.companiesSurveyed} surveyed local companies (${pricing.edmontonMarketBenchmarks.dataPoints} pricing records).`,
+    `- Hourly Custom Clean Option: $${pricing.hourly.ratePerCleanerCad}/hr per cleaner (${pricing.hourly.minHours}–${pricing.hourly.maxHours} hours, ${pricing.hourly.minCleaners}–${pricing.hourly.maxCleaners} cleaners) pre-tax CAD (${pricing.taxDisplayNote}).`,
     `- Optional A-La-Carte Add-Ons: ${addonSummary}.`,
     `- Tiered First-Clean Savings: ${promoEngine.tiers.map((t) => `${t.badge} (orders $${t.minSubtotalCad}+ CAD)`).join('; ')}; seasonal preset holiday50: $50 OFF December Holiday Reset (orders $220+ CAD).`,
     '',
@@ -65,9 +54,9 @@ export function renderLlmsTxt(): string {
     `- B2B Partner Inquiry: ${buildCanonicalUrl('/airbnb-cleaning-edmonton')}#partner-inquiry — dedicated onboarding for Edmonton Realtors, Property Managers, Airbnb Superhosts, and Builders/Developers with priority 11:00 AM–3:00 PM turnover coordination and photo-verified lockbox handoffs.`,
     `- Gift Certificates: ${buildCanonicalUrl('/gift-a-clean')} — online gift certificate ordering starting at $50 CAD pre-tax (popular $150, $250, and $350 CAD tiers or custom amount) with email, SMS, or printable PDF delivery and $0 upfront deposit until confirmation.`,
     '',
-    '## Greater Edmonton Postal FSAs & Travel Zones',
-    `- $0 Travel Fee Core Zone (${zeroTravelFsas.length} FSAs — Edmonton T5* & T6*, St. Albert T8N, Core Sherwood Park T8A & T8H): ${zeroTravelFsas.join(', ')}.`,
-    `- $15 CAD Travel Fee Capital Region Ring (${ringTravelFsas.length} FSAs — 25 km metro ring): ${ringTravelFsas.join(', ')}.`,
+    '## Greater Edmonton & Capital Region Neighbourhood Coverage',
+    '- $0 Core Travel: Edmonton (all neighbourhoods, including Downtown, Oliver, Windermere, Terwillegar, and mature west-end communities), St. Albert, and core Sherwood Park.',
+    '- $15 CAD Metro Ring Travel: Spruce Grove, Stony Plain, Leduc, Beaumont, Fort Saskatchewan, and rural Strathcona County.',
     '',
     '## Botanical Pet-Safe Policy & Surface-Safety Chemistry Standard',
     '- 100% Pet-Safe & Kid-Safe Botanical Formulas: Plant-derived eucalyptus surfactants, sealed HEPA filtration vacuums, and colour-coded microfibre cloths on every clean — zero chlorine bleach, zero ammonia fumes, and zero eco upcharges.',

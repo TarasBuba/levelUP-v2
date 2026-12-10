@@ -80,7 +80,6 @@ const firstKitchen = xray.kitchenHotspots[0];
                 data-spot-index={`0${idx + 1}`}
                 data-spot-label={spot.label}
                 data-spot-detail={spot.detail}
-                data-spot-competitor={spot.competitorNote}
                 data-spot-standard={spot.levelupStandard}
                 aria-label={`Inspect kitchen hotspot ${idx + 1}: ${spot.label}`}
                 aria-pressed={idx === 0 ? 'true' : 'false'}
@@ -155,7 +154,6 @@ const firstKitchen = xray.kitchenHotspots[0];
                 data-spot-index={`0${idx + 1}`}
                 data-spot-label={spot.label}
                 data-spot-detail={spot.detail}
-                data-spot-competitor={spot.competitorNote}
                 data-spot-standard={spot.levelupStandard}
                 aria-label={`Inspect bathroom hotspot ${idx + 1}: ${spot.label}`}
                 aria-pressed={idx === 0 ? 'true' : 'false'}
@@ -243,15 +241,6 @@ const firstKitchen = xray.kitchenHotspots[0];
           </p>
         </div>
 
-        <div class="pt-4 space-y-1.5 pb-4">
-          <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70">
-            What Typical Cleaners Miss or Upcharge
-          </p>
-          <p data-inspector-competitor class="text-xs sm:text-sm leading-relaxed text-spruce/80">
-            {firstKitchen.competitorNote}
-          </p>
-        </div>
-
         <div class="pt-4 border-l-2 border-eucalyptus pl-3.5 space-y-1">
           <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
             The LevelUp Botanical Standard
@@ -304,7 +293,6 @@ const firstKitchen = xray.kitchenHotspots[0];
     const progressEl = widget.querySelector<HTMLElement>('[data-xray-progress]');
     const labelEl = widget.querySelector<HTMLElement>('[data-inspector-label]');
     const detailEl = widget.querySelector<HTMLElement>('[data-inspector-detail]');
-    const compEl = widget.querySelector<HTMLElement>('[data-inspector-competitor]');
     const stdEl = widget.querySelector<HTMLElement>('[data-inspector-standard]');
     const prevBtn = widget.querySelector<HTMLButtonElement>('[data-xray-prev]');
     const nextBtn = widget.querySelector<HTMLButtonElement>('[data-xray-next]');
@@ -356,7 +344,6 @@ const firstKitchen = xray.kitchenHotspots[0];
       if (progressEl) progressEl.textContent = `${zoneIdx} / 0${pins.length}`;
       if (labelEl) labelEl.textContent = targetPin.dataset.spotLabel || '';
       if (detailEl) detailEl.textContent = targetPin.dataset.spotDetail || '';
-      if (compEl) compEl.textContent = targetPin.dataset.spotCompetitor || '';
       if (stdEl) stdEl.textContent = targetPin.dataset.spotStandard || '';
 
       if (inspectorCard) {

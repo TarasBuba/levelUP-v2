@@ -579,7 +579,7 @@ const partnerTracks = [
 
   <FurrySupervisors />
 
-  <TrustProtocol showComparison={true} includeModal={true} />
+  <TrustProtocol includeModal={true} />
 
   <section class="py-16 sm:py-20 border-b border-spruce/15">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-14">
@@ -612,7 +612,7 @@ const partnerTracks = [
                   {hub.title}
                 </h3>
                 <p class="font-mono text-xs text-eucalyptus mt-0.5">
-                  {hub.fsaCodes.slice(0, 5).join(' • ')}
+                  {hub.neighborhoods.slice(0, 2).join(' • ')}
                 </p>
               </div>
               <p class="sm:col-span-6 text-xs sm:text-sm text-spruce/80">

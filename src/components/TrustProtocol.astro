@@ -1,16 +1,13 @@
 ---
 import siteCopy from '../data/site_copy.json';
-import strategy from '../data/strategy.json';
 import MoveOutReceiptModal from './MoveOutReceiptModal.astro';
 
 interface Props {
-  showComparison?: boolean;
   includeModal?: boolean;
 }
 
-const { showComparison = true, includeModal = true } = Astro.props;
+const { includeModal = true } = Astro.props;
 const pillars = siteCopy.home.trustPillars;
-const comparisonRows = strategy.pricing.competitorComparison;
 ---
 
 <section class="py-16 sm:py-20 border-y border-spruce/15 bg-card/45">
@@ -54,68 +51,6 @@ const comparisonRows = strategy.pricing.competitorComparison;
         </article>
       ))}
     </div>
-
-    {showComparison && (
-      <div class="mt-14">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-spruce">
-              How LevelUp Compares Across 30 Edmonton Cleaning Companies
-            </h3>
-            <p class="mt-1 text-sm text-spruce/80">
-              Benchmarked across {strategy.pricing.edmontonMarketBenchmarks.dataPoints} verified Greater Edmonton residential pricing data points.
-            </p>
-          </div>
-          <p class="text-xs font-semibold text-spruce/75">
-            All CAD prices pre-tax (+ 5% AB GST where applicable)
-          </p>
-        </div>
-
-        <div class="mt-6 grid gap-4 md:hidden">
-          {comparisonRows.map((row) => (
-            <div class="rounded-lg border border-spruce/15 bg-[#FFFDF9] p-4 space-y-2.5">
-              <p class="font-serif text-base font-semibold text-spruce">{row.feature}</p>
-              <div class="rounded-md bg-eucalyptus/10 border border-eucalyptus/30 p-3 text-xs">
-                <span class="block font-bold uppercase tracking-wider text-eucalyptus">LevelUp Cleaning</span>
-                <span class="mt-0.5 block font-medium text-spruce">{row.levelup}</span>
-              </div>
-              <div class="grid grid-cols-1 gap-1.5 text-xs text-spruce/80 pl-1">
-                <p><span class="font-semibold text-spruce">Edmonton Median:</span> {row.edmontonMedian}</p>
-                <p><span class="font-semibold text-spruce">Franchise Chains:</span> {row.franchiseChains}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div class="mt-6 hidden md:block overflow-x-auto rounded-lg border border-spruce/15 bg-[#FFFDF9]">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="border-b border-spruce/15 bg-card text-spruce">
-                <th scope="col" class="py-3.5 px-5 font-serif font-semibold">Standard</th>
-                <th scope="col" class="py-3.5 px-5 font-serif font-semibold bg-eucalyptus/12 text-eucalyptus">LevelUp Cleaning</th>
-                <th scope="col" class="py-3.5 px-5 font-serif font-semibold">Edmonton Median (30 Co.)</th>
-                <th scope="col" class="py-3.5 px-5 font-serif font-semibold">Franchise Chains</th>
-                <th scope="col" class="py-3.5 px-5 font-serif font-semibold">Unvetted Classifieds</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-spruce/10">
-              {comparisonRows.map((row) => (
-                <tr class="align-top">
-                  <th scope="row" class="py-4 px-5 font-semibold text-spruce w-1/5">{row.feature}</th>
-                  <td class="py-4 px-5 bg-eucalyptus/6 font-medium text-spruce w-1/4">
-                    <span class="text-eucalyptus font-bold mr-1" aria-hidden="true">✓</span>
-                    {row.levelup}
-                  </td>
-                  <td class="py-4 px-5 text-spruce/80">{row.edmontonMedian}</td>
-                  <td class="py-4 px-5 text-spruce/80">{row.franchiseChains}</td>
-                  <td class="py-4 px-5 text-spruce/75">{row.kijijiCleaners}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    )}
   </div>
 
   {includeModal && <MoveOutReceiptModal />}
