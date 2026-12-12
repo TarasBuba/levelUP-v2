@@ -382,4 +382,105 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     await expect(refBanner).toBeVisible();
     await expect(refBanner).toContainText('OLENA30');
   });
+
+  test('Clean hero single figure, unnumbered tabs/pills, collapsed checklist drawers, non-sticky 3-column partner desk, and photo modal on desktop & 390x844 mobile', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const heroSection = page.locator('main > section').first();
+    await expect(heroSection.locator('figure')).toHaveCount(1);
+
+    const homeBodyText = await page.locator('body').innerText();
+    for (const forbiddenOverlay of [
+      'Included FREE in Move-Out ($45 Value)',
+      'From $139 CAD • Instant 30s Price',
+      'Inspect ↗',
+      '50-Pt RTA Inspection',
+    ]) {
+      expect(homeBodyText).not.toContain(forbiddenOverlay);
+    }
+
+    const zoneLabels = await page
+      .locator('[data-card-zone-btn]')
+      .evaluateAll((els) => els.map((el) => (el.textContent || '').trim()));
+    expect(zoneLabels.length).toBeGreaterThanOrEqual(12);
+    for (const label of zoneLabels) {
+      expect(label).not.toMatch(/^0\d\b/);
+    }
+
+    const xrayPillLabels = await page
+      .locator('[data-xray-pill]')
+      .evaluateAll((els) => els.map((el) => (el.textContent || '').trim()));
+    expect(xrayPillLabels.length).toBeGreaterThanOrEqual(13);
+    for (const label of xrayPillLabels) {
+      expect(label).not.toMatch(/^0\d\b/);
+    }
+
+    const partnerDesk = page.locator('#partner-desk');
+    await expect(partnerDesk).toBeVisible();
+    const stickyCount = await partnerDesk.evaluate((root) => {
+      const all = [root, ...Array.from(root.querySelectorAll('*'))];
+      return all.filter((el) => el.classList.contains('lg:sticky')).length;
+    });
+    expect(stickyCount).toBe(0);
+    await expect(partnerDesk.locator('article')).toHaveCount(3);
+    const partnerGrid = partnerDesk.locator('.md\\:grid-cols-3');
+    await expect(partnerGrid).toBeVisible();
+    const desktopPartnerCols = await partnerGrid.evaluate(
+      (el) => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,
+    );
+    expect(desktopPartnerCols).toBe(3);
+
+    const homeDrawers = page.locator('[data-checklist-expand]');
+    expect(await homeDrawers.count()).toBeGreaterThan(0);
+    const homeInitialStates = await homeDrawers.evaluateAll((els) =>
+      els.map((el) => (el as HTMLDetailsElement).open),
+    );
+    expect(homeInitialStates.every((isOpen) => isOpen === false)).toBe(true);
+    const firstHomeDrawer = page.locator('[data-checklist-expand]:visible').first();
+    await expect(firstHomeDrawer).not.toHaveAttribute('open', '');
+    await firstHomeDrawer.scrollIntoViewIfNeeded();
+    await firstHomeDrawer.locator('summary').click();
+    expect(await firstHomeDrawer.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(true);
+
+    const openCard = page.locator('[data-open-photo-modal]').first();
+    await openCard.scrollIntoViewIfNeeded();
+    await openCard.click();
+    const photoModal = page.locator('#photo-detail-modal');
+    await expect(photoModal).toBeVisible();
+    await photoModal.locator('button[aria-label="Close surface inspection modal"]').click();
+    await expect(photoModal).toBeHidden();
+
+    await page.goto('/checklist');
+    const checklistDrawers = page.locator('[data-checklist-expand]');
+    expect(await checklistDrawers.count()).toBeGreaterThan(0);
+    const checklistInitialStates = await checklistDrawers.evaluateAll((els) =>
+      els.map((el) => (el as HTMLDetailsElement).open),
+    );
+    expect(checklistInitialStates.every((isOpen) => isOpen === false)).toBe(true);
+    const firstChecklistDrawer = page.locator('[data-checklist-expand]:visible').first();
+    await expect(firstChecklistDrawer).not.toHaveAttribute('open', '');
+    await firstChecklistDrawer.scrollIntoViewIfNeeded();
+    await firstChecklistDrawer.locator('summary').click();
+    expect(await firstChecklistDrawer.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(
+      true,
+    );
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const mobileOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(mobileOverflow.scrollWidth).toBeLessThanOrEqual(mobileOverflow.innerWidth);
+    const mobileOpenCard = page.locator('[data-open-photo-modal]').first();
+    await mobileOpenCard.scrollIntoViewIfNeeded();
+    await mobileOpenCard.click();
+    await expect(page.locator('#photo-detail-modal')).toBeVisible();
+    await page
+      .locator('#photo-detail-modal button[aria-label="Close surface inspection modal"]')
+      .click();
+    await expect(page.locator('#photo-detail-modal')).toBeHidden();
+  });
 });

@@ -51,46 +51,42 @@ const seoConfig: PageSeoConfig = {
 const serviceCards = [
   {
     data: siteCopy.services.move_out,
-    scopeBadge: '50-Pt RTA Inspection',
     highlight: 'Oven + Fridge + Cabinets FREE ($135 Value)',
     ctaLabel: 'View Full 50-Point Scope →',
     zones: [
-      { label: '01 Oven', photo: ovenPhoto },
-      { label: '02 Cabinets', photo: cabinetsPhoto },
-      { label: '03 Empty Condo', photo: moveOutPhoto },
+      { label: 'Oven', photo: ovenPhoto },
+      { label: 'Cabinets', photo: cabinetsPhoto },
+      { label: 'Empty Condo', photo: moveOutPhoto },
     ],
   },
   {
     data: siteCopy.services.deep_clean,
-    scopeBadge: '50-Pt Restoration',
     highlight: 'Baseboards, Hard-Water Glass & Trim',
     ctaLabel: 'View Full 50-Point Scope →',
     zones: [
-      { label: '01 Range & Hood', photo: stovetopPhoto },
-      { label: '02 Baseboards', photo: baseboardsPhoto },
-      { label: '03 Salt Foyer', photo: saltPhoto },
+      { label: 'Range & Hood', photo: stovetopPhoto },
+      { label: 'Baseboards', photo: baseboardsPhoto },
+      { label: 'Entry Tile', photo: saltPhoto },
     ],
   },
   {
     data: siteCopy.services.regular,
-    scopeBadge: '30-Pt + Rotation',
     highlight: 'Save 15% Weekly • 10% Bi-Weekly',
     ctaLabel: 'View Full 30-Point Scope →',
     zones: [
-      { label: '01 Hardwood', photo: hardwoodPhoto },
-      { label: '02 Spa Vanity', photo: marbleBathPhoto },
-      { label: '03 Botanical Kit', photo: caddyPhoto },
+      { label: 'Hardwood', photo: hardwoodPhoto },
+      { label: 'Bath Vanity', photo: marbleBathPhoto },
+      { label: 'Eco Kit', photo: caddyPhoto },
     ],
   },
   {
     data: siteCopy.services.airbnb,
-    scopeBadge: '30-Pt + Photo Report',
     highlight: '11am–3pm Window • Mandatory Photo Report',
     ctaLabel: 'View 30-Point Turnover Scope →',
     zones: [
-      { label: '01 Staging', photo: airbnbPhoto },
-      { label: '02 Shower Glass', photo: showerPhoto },
-      { label: '03 Quartz Island', photo: heroPrimaryPhoto },
+      { label: 'Suite Staging', photo: airbnbPhoto },
+      { label: 'Shower Glass', photo: showerPhoto },
+      { label: 'Kitchen', photo: heroPrimaryPhoto },
     ],
   },
 ];
@@ -249,9 +245,9 @@ const partnerTracks = [
           </div>
         </div>
 
-        <div class="lg:col-span-7 space-y-3">
-          <figure class="overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
-            <div class="relative">
+        <div class="lg:col-span-7">
+          <figure class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+            <div class="overflow-hidden">
               <picture>
                 <source
                   type="image/avif"
@@ -269,15 +265,9 @@ const partnerTracks = [
                   width="1440"
                   height="810"
                   fetchpriority="high"
-                  class="aspect-[16/9] w-full object-cover"
+                  class="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               </picture>
-              <span class="pointer-events-none absolute top-3 left-3 rounded-md border border-spruce/20 bg-[#FFFDF9]/95 px-2.5 py-1 text-[11px] font-semibold text-spruce shadow-xs">
-                From $139 CAD • Instant 30s Price
-              </span>
-              <span class="pointer-events-none absolute bottom-3 right-3 rounded-md border border-spruce/20 bg-[#FFFDF9]/95 px-2.5 py-1 text-[11px] font-semibold text-spruce shadow-xs">
-                pH-Neutral Botanical • $0 Eco Upcharge
-              </span>
             </div>
             <figcaption class="border-t border-spruce/12 bg-[#FFFDF9] px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
               <span class="font-medium text-spruce/85">
@@ -292,52 +282,6 @@ const partnerTracks = [
               </button>
             </figcaption>
           </figure>
-
-          <div class="grid grid-cols-2 gap-3">
-            <figure class="overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
-              <div class="relative">
-                <picture>
-                  <source type="image/avif" srcset={ovenPhoto.srcset.avif} sizes="(min-width: 1024px) 28vw, 50vw" />
-                  <source type="image/webp" srcset={ovenPhoto.srcset.webp} sizes="(min-width: 1024px) 28vw, 50vw" />
-                  <img
-                    src={ovenPhoto.fallback.path}
-                    alt={ovenPhoto.alt}
-                    width="640"
-                    height="480"
-                    class="aspect-[16/10] w-full object-cover"
-                  />
-                </picture>
-                <span class="pointer-events-none absolute top-2 left-2 rounded-md border border-spruce/20 bg-[#FFFDF9]/95 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-spruce shadow-xs">
-                  Included FREE in Move-Out ($45 Value)
-                </span>
-              </div>
-              <figcaption class="px-3.5 py-2 text-[11px] font-medium text-spruce/85 border-t border-spruce/10">
-                Inside Oven, Fridge &amp; Cabinets Free in Move-Out
-              </figcaption>
-            </figure>
-
-            <figure class="overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
-              <div class="relative">
-                <picture>
-                  <source type="image/avif" srcset={showerPhoto.srcset.avif} sizes="(min-width: 1024px) 28vw, 50vw" />
-                  <source type="image/webp" srcset={showerPhoto.srcset.webp} sizes="(min-width: 1024px) 28vw, 50vw" />
-                  <img
-                    src={showerPhoto.fallback.path}
-                    alt={showerPhoto.alt}
-                    width="640"
-                    height="480"
-                    class="aspect-[16/10] w-full object-cover"
-                  />
-                </picture>
-                <span class="pointer-events-none absolute top-2 left-2 rounded-md border border-spruce/20 bg-[#FFFDF9]/95 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-spruce shadow-xs">
-                  EPCOR Hard-Water &amp; Matte-Black Safe
-                </span>
-              </div>
-              <figcaption class="px-3.5 py-2 text-[11px] font-medium text-spruce/85 border-t border-spruce/10">
-                Streak-Free Hard-Water Shower Glass &amp; Chrome
-              </figcaption>
-            </figure>
-          </div>
         </div>
       </div>
     </div>
@@ -360,14 +304,11 @@ const partnerTracks = [
       </div>
 
       <div class="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {serviceCards.map(({ data, scopeBadge, highlight, ctaLabel, zones }) => {
+        {serviceCards.map(({ data, highlight, ctaLabel, zones }) => {
           const initialPhoto = zones[0].photo;
           return (
-            <article data-service-card data-reveal class="group flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] transition duration-300 hover:-translate-y-0.5 hover:border-eucalyptus hover:shadow-md">
-              <div class="relative aspect-[4/3] w-full overflow-hidden bg-card">
-                <span class="pointer-events-none absolute top-2.5 left-2.5 z-10 rounded-md border border-spruce/20 bg-[#FFFDF9]/95 px-2.5 py-1 text-[11px] font-semibold text-spruce shadow-xs">
-                  {scopeBadge}
-                </span>
+            <article data-service-card data-reveal class="flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+              <div class="group/photo aspect-[4/3] w-full overflow-hidden bg-card">
                 <picture>
                   <source
                     data-card-avif
@@ -388,12 +329,12 @@ const partnerTracks = [
                     width={initialPhoto.variants['640'].width}
                     height={initialPhoto.variants['640'].height}
                     loading="lazy"
-                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    class="h-full w-full object-cover transition-transform duration-500 group-hover/photo:scale-105"
                   />
                 </picture>
               </div>
 
-              <div class="grid grid-cols-3 gap-1.5 border-b border-spruce/12 bg-card/55 p-2">
+              <div class="flex border-b border-spruce/12 bg-[#FFFDF9] px-3">
                 {zones.map((zone, zIdx) => (
                   <button
                     type="button"
@@ -404,10 +345,10 @@ const partnerTracks = [
                     data-alt={zone.photo.alt}
                     aria-pressed={zIdx === 0 ? 'true' : 'false'}
                     class:list={[
-                      'min-h-[36px] rounded-md border px-1.5 py-1 text-[10px] font-semibold leading-tight transition cursor-pointer',
+                      'flex-1 -mb-px min-h-[38px] border-b-2 px-1 py-2 text-center text-[11px] leading-tight transition cursor-pointer',
                       zIdx === 0
-                        ? 'border-eucalyptus bg-eucalyptus text-linen'
-                        : 'border-spruce/15 bg-[#FFFDF9] text-spruce hover:border-eucalyptus',
+                        ? 'border-eucalyptus text-eucalyptus font-semibold'
+                        : 'border-transparent text-spruce/60 hover:text-spruce',
                     ]}
                   >
                     {zone.label}
@@ -439,7 +380,7 @@ const partnerTracks = [
 
                   <a
                     href={data.routePath}
-                    class="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-spruce/20 bg-linen px-4 py-2 text-xs font-semibold text-spruce transition group-hover:border-eucalyptus group-hover:bg-eucalyptus group-hover:text-linen"
+                    class="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-spruce/20 bg-linen px-4 py-2 text-xs font-semibold text-spruce transition hover:border-eucalyptus hover:bg-eucalyptus hover:text-linen"
                   >
                     {ctaLabel}
                   </a>
@@ -473,11 +414,20 @@ const partnerTracks = [
 
       <div class="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {craftGallery.map((item) => (
-          <figure data-reveal class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] transition duration-300 hover:border-eucalyptus">
-            <div class="relative aspect-[4/3] w-full overflow-hidden bg-card">
-              <span class="pointer-events-none absolute top-2.5 left-2.5 z-10 rounded-md border border-spruce/20 bg-[#FFFDF9]/95 px-2.5 py-1 text-[11px] font-semibold text-spruce shadow-xs">
-                {item.tag}
-              </span>
+          <button
+            type="button"
+            data-open-photo-modal
+            data-zone={item.zone}
+            data-tag={item.tag}
+            data-formula={item.formula}
+            data-package={item.packageTag}
+            data-img={item.photo.variants['1024'].webp.path}
+            data-alt={item.photo.alt}
+            data-details={JSON.stringify(item.details)}
+            data-reveal
+            class="group flex flex-col text-left overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] transition duration-300 hover:border-eucalyptus/55 cursor-pointer focus-visible:outline-2 focus-visible:outline-eucalyptus"
+          >
+            <span class="block aspect-[4/3] w-full overflow-hidden bg-card">
               <picture>
                 <source type="image/avif" srcset={item.photo.srcset.avif} sizes="(min-width: 1024px) 32vw, (min-width: 640px) 50vw, 100vw" />
                 <source type="image/webp" srcset={item.photo.srcset.webp} sizes="(min-width: 1024px) 32vw, (min-width: 640px) 50vw, 100vw" />
@@ -490,26 +440,12 @@ const partnerTracks = [
                   class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </picture>
-              <button
-                type="button"
-                data-open-photo-modal
-                data-zone={item.zone}
-                data-tag={item.tag}
-                data-formula={item.formula}
-                data-package={item.packageTag}
-                data-img={item.photo.variants['1024'].webp.path}
-                data-alt={item.photo.alt}
-                data-details={JSON.stringify(item.details)}
-                class="absolute bottom-2.5 right-2.5 z-10 inline-flex min-h-[36px] items-center rounded-md border border-spruce/20 bg-[#FFFDF9]/95 px-3 py-1 text-xs font-semibold text-spruce shadow-xs transition hover:border-eucalyptus hover:text-eucalyptus cursor-pointer"
-              >
-                Inspect ↗
-              </button>
-            </div>
-            <figcaption class="p-4 border-t border-spruce/10 space-y-1">
-              <p class="font-serif text-lg font-semibold text-spruce">{item.zone}</p>
-              <p class="text-xs sm:text-sm leading-relaxed text-spruce/80">{item.method}</p>
-            </figcaption>
-          </figure>
+            </span>
+            <span class="block flex-1 p-4 border-t border-spruce/10 space-y-1">
+              <span class="block font-serif text-lg font-semibold text-spruce">{item.zone}</span>
+              <span class="block text-xs sm:text-sm leading-relaxed text-spruce/80">{item.method}</span>
+            </span>
+          </button>
         ))}
       </div>
     </div>
@@ -546,8 +482,8 @@ const partnerTracks = [
 
   <section id="partner-desk" data-partner-spotlight="false" class="py-16 sm:py-20 border-y border-spruce/20 bg-card/55">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
-        <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7 space-y-3">
           <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-eucalyptus">
             <span class="inline-block h-2 w-2 rounded-xs bg-brass" aria-hidden="true"></span>
             <span>Commercial &amp; Portfolio Desk</span>
@@ -560,18 +496,20 @@ const partnerTracks = [
           <p class="text-sm sm:text-base leading-relaxed text-spruce/80">
             Priority 11:00 AM – 3:00 PM same-day turnovers, lockbox/concierge coordination, timestamped SMS photo reports, and volume savings up to 15% across Greater Edmonton.
           </p>
+        </div>
 
-          <div class="grid grid-cols-3 gap-2.5 border-y border-spruce/15 py-4">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="grid grid-cols-3 gap-2.5 border-y border-spruce/15 py-3.5">
             <div>
-              <p class="font-mono text-sm font-bold text-spruce">11am–3pm</p>
+              <p class="font-mono tabular-nums text-sm font-bold text-spruce">11am–3pm</p>
               <p class="text-[11px] text-spruce/75">Same-day window</p>
             </div>
             <div>
-              <p class="font-mono text-sm font-bold text-eucalyptus">Up to 15%</p>
+              <p class="font-mono tabular-nums text-sm font-bold text-eucalyptus">Up to 15%</p>
               <p class="text-[11px] text-spruce/75">Portfolio savings</p>
             </div>
             <div>
-              <p class="font-mono text-sm font-bold text-spruce">$0</p>
+              <p class="font-mono tabular-nums text-sm font-bold text-spruce">$0</p>
               <p class="text-[11px] text-spruce/75">Upfront invoicing</p>
             </div>
           </div>
@@ -591,46 +529,46 @@ const partnerTracks = [
             </a>
           </div>
         </div>
+      </div>
 
-        <div class="lg:col-span-7 space-y-5" data-reveal-group>
-          {partnerTracks.map((track) => (
-            <article data-reveal class="grid overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] sm:grid-cols-12 transition hover:border-eucalyptus">
-              <div class="sm:col-span-5 aspect-[4/3] sm:aspect-auto bg-card overflow-hidden">
-                <picture>
-                  <source type="image/avif" srcset={track.photo.srcset.avif} sizes="(min-width: 1024px) 25vw, 100vw" />
-                  <source type="image/webp" srcset={track.photo.srcset.webp} sizes="(min-width: 1024px) 25vw, 100vw" />
-                  <img
-                    src={track.photo.fallback.path}
-                    alt={track.photo.alt}
-                    width="640"
-                    height="480"
-                    loading="lazy"
-                    class="h-full w-full object-cover"
-                  />
-                </picture>
+      <div class="mt-10 grid gap-6 md:grid-cols-3" data-reveal-group>
+        {partnerTracks.map((track) => (
+          <article data-reveal class="flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+            <div class="group/p aspect-[4/3] w-full overflow-hidden bg-card">
+              <picture>
+                <source type="image/avif" srcset={track.photo.srcset.avif} sizes="(min-width: 768px) 33vw, 100vw" />
+                <source type="image/webp" srcset={track.photo.srcset.webp} sizes="(min-width: 768px) 33vw, 100vw" />
+                <img
+                  src={track.photo.fallback.path}
+                  alt={track.photo.alt}
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-500 group-hover/p:scale-105"
+                />
+              </picture>
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-5 sm:p-6 space-y-4">
+              <div class="space-y-2">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-eucalyptus">
+                  {track.tag}
+                </p>
+                <h3 class="font-serif text-xl font-semibold text-spruce leading-snug">
+                  {track.title}
+                </h3>
+                <p class="text-xs sm:text-sm leading-relaxed text-spruce/80">
+                  {track.detail}
+                </p>
               </div>
-              <div class="sm:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-3">
-                <div class="space-y-2">
-                  <p class="text-[11px] font-semibold uppercase tracking-wider text-eucalyptus">
-                    {track.tag}
-                  </p>
-                  <h3 class="font-serif text-xl font-semibold text-spruce leading-snug">
-                    {track.title}
-                  </h3>
-                  <p class="text-xs sm:text-sm leading-relaxed text-spruce/80">
-                    {track.detail}
-                  </p>
-                </div>
-                <a
-                  href="/airbnb-cleaning-edmonton#partner-inquiry"
-                  class="inline-flex items-center text-xs font-semibold text-eucalyptus hover:text-eucalyptus-hover"
-                >
-                  Open Partner Inquiry Form →
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
+              <a
+                href="/airbnb-cleaning-edmonton#partner-inquiry"
+                class="inline-flex min-h-[36px] items-center text-xs font-semibold text-eucalyptus hover:text-eucalyptus-hover"
+              >
+                Open Partner Inquiry Form →
+              </a>
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   </section>
@@ -917,11 +855,11 @@ const partnerTracks = [
           const active = b === btn;
           b.setAttribute('aria-pressed', String(active));
           b.classList.toggle('border-eucalyptus', active);
-          b.classList.toggle('bg-eucalyptus', active);
-          b.classList.toggle('text-linen', active);
-          b.classList.toggle('border-spruce/15', !active);
-          b.classList.toggle('bg-[#FFFDF9]', !active);
-          b.classList.toggle('text-spruce', !active);
+          b.classList.toggle('text-eucalyptus', active);
+          b.classList.toggle('font-semibold', active);
+          b.classList.toggle('border-transparent', !active);
+          b.classList.toggle('text-spruce/60', !active);
+          b.classList.toggle('hover:text-spruce', !active);
         });
       });
     });

@@ -126,36 +126,63 @@ const tabs = [
             aria-labelledby={`${uid}-tab-${tab.key}`}
             data-tab-panel={tab.key}
             hidden={index !== 0}
-            class="space-y-6"
           >
-            <div class="grid gap-4 sm:grid-cols-2">
-              {tab.photos.map((photo) => (
+            <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+              <div class="lg:col-span-5">
                 <figure class="overflow-hidden rounded-lg border border-spruce/12 bg-linen">
                   <picture>
-                    <source type="image/avif" srcset={photo.srcset.avif} sizes="(min-width: 640px) 45vw, 100vw" />
-                    <source type="image/webp" srcset={photo.srcset.webp} sizes="(min-width: 640px) 45vw, 100vw" />
+                    <source type="image/avif" srcset={tab.photos[0].srcset.avif} sizes="(min-width: 1024px) 40vw, 100vw" />
+                    <source type="image/webp" srcset={tab.photos[0].srcset.webp} sizes="(min-width: 1024px) 40vw, 100vw" />
                     <img
-                      src={photo.fallback.path}
-                      alt={photo.alt}
+                      src={tab.photos[0].fallback.path}
+                      alt={tab.photos[0].alt}
                       width="1024"
                       height="768"
                       loading="lazy"
-                      class="aspect-[16/9] w-full object-cover"
+                      class="aspect-[4/3] w-full object-cover"
                     />
                   </picture>
                 </figure>
-              ))}
+              </div>
+              <div class="lg:col-span-7 space-y-3">
+                <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
+                  Key {tab.label} Highlights
+                </p>
+                <ul>
+                  {tab.items.slice(0, 4).map((line) => (
+                    <li class="flex items-start gap-2.5 py-2 border-b border-spruce/10 text-sm text-spruce/90">
+                      <span class="mt-0.5 shrink-0 font-semibold text-eucalyptus" aria-hidden="true">✓</span>
+                      <span class="leading-relaxed">{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-            <div class="grid gap-x-8 sm:grid-cols-2">
-              {tab.items.map((line, itemIdx) => (
-                <div class="flex items-start gap-2.5 border-b border-spruce/10 py-3">
-                  <span class="mt-0.5 w-6 shrink-0 font-mono tabular-nums text-xs font-semibold text-eucalyptus">
-                    {String(tab.offset + itemIdx + 1).padStart(2, '0')}
-                  </span>
-                  <p class="text-sm leading-relaxed text-spruce/90">{line}</p>
-                </div>
-              ))}
-            </div>
+
+            <details
+              data-checklist-expand
+              class="group mt-5 rounded-md border border-spruce/15 bg-linen/75"
+            >
+              <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-xs sm:text-sm font-semibold text-spruce transition hover:border-eucalyptus [&::-webkit-details-marker]:hidden">
+                <span>Full {tab.label} Checklist ({tab.items.length} points)</span>
+                <span class="text-xs font-semibold text-eucalyptus group-open:hidden">
+                  Show all {tab.items.length} points ↓
+                </span>
+                <span class="hidden text-xs font-semibold text-eucalyptus group-open:inline">
+                  Hide list ↑
+                </span>
+              </summary>
+              <div class="grid gap-x-8 sm:grid-cols-2 px-4 pb-4 pt-2 border-t border-spruce/10">
+                {tab.items.map((line, itemIdx) => (
+                  <div class="flex items-start gap-2.5 border-b border-spruce/10 py-3">
+                    <span class="mt-0.5 w-6 shrink-0 font-mono tabular-nums text-xs font-semibold text-eucalyptus">
+                      {String(tab.offset + itemIdx + 1).padStart(2, '0')}
+                    </span>
+                    <p class="text-sm leading-relaxed text-spruce/90">{line}</p>
+                  </div>
+                ))}
+              </div>
+            </details>
           </div>
         ))}
       </div>

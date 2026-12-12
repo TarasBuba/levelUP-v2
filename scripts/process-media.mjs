@@ -34,7 +34,7 @@ const PHOTO_SPECS = [
     aspect: '4:3',
     targetRatio: 4 / 3,
     focalY: 0.5,
-    alt: 'LevelUp Cleaning specialist wiping spotless stainless-steel oven interior cavity and chrome racks with sage microfiber cloth and botanical degreaser',
+    alt: 'Built-in stainless-steel oven with open glass door revealing a degreased black enamel interior cavity and spotless chrome racks framed by white-oak cabinetry',
     usage: 'Hero Action Mosaic, Move-Out Oven Card & Kitchen Checklist Proof',
   },
   {
@@ -61,7 +61,7 @@ const PHOTO_SPECS = [
     aspect: '4:3',
     targetRatio: 4 / 3,
     focalY: 0.5,
-    alt: 'Specialist using professional brass and stainless squeegee with sage microfiber cloth on crystal-clear frameless walk-in shower glass',
+    alt: 'Frameless walk-in glass shower enclosure with streak-free clear glass panels, matte-black rain showerhead and fixtures, beige porcelain tile, and neatly folded white bath mat',
     usage: 'Hero Action Mosaic, Bathroom Checklist & Deep Cleaning Page',
   },
   {
@@ -79,7 +79,7 @@ const PHOTO_SPECS = [
     aspect: '4:3',
     targetRatio: 4 / 3,
     focalY: 0.5,
-    alt: 'Smoothing hotel-crisp white duvet linens with rolled spa towels in a downtown Edmonton high-rise condo overlooking the winter skyline',
+    alt: 'Sunlit downtown Edmonton high-rise condo bedroom staged with crisp white duvet linens, rolled white spa towels on an oak bed, spotless hardwood floors, and winter skyline views',
     usage: 'Airbnb Turnover Card, Sticky Partner Desk & Central Edmonton Hub',
   },
   {
@@ -87,8 +87,8 @@ const PHOTO_SPECS = [
     slug: 'clean-quartz-island-wipe',
     aspect: '16:9',
     targetRatio: 16 / 9,
-    focalY: 0.68,
-    alt: 'Gleaming Calacatta quartz kitchen island prepared with amber glass botanical spray bottle and folded sage microfiber cloth in a winter Edmonton home',
+    focalY: 0.5,
+    alt: 'Clutter-free sunlit Edmonton kitchen featuring a gleaming Calacatta quartz waterfall island, white-oak cabinetry, stainless-steel range and hood, and crisp neighbourhood window views',
     usage: 'Primary Hero Cleaning Action Frame & Deep Cleaning Page',
   },
   {
@@ -96,8 +96,8 @@ const PHOTO_SPECS = [
     slug: 'clean-botanical-caddy',
     aspect: '4:3',
     targetRatio: 4 / 3,
-    focalY: 0.68,
-    alt: 'Plant-derived eco-cleaning amber glass spray bottles, stacked waffle microfiber cloths, and wooden detail brush arranged on marble counter',
+    focalY: 0.5,
+    alt: 'Organized grey felt cleaning caddy on a solid oak bench stocked with rolled sage and cream waffle microfiber cloths, wooden bristle brush, stainless squeegee, and frosted botanical spray bottles',
     usage: 'Botanical Formulas Craftsmanship Card & Checklist Extras',
   },
   {
@@ -105,8 +105,8 @@ const PHOTO_SPECS = [
     slug: 'clean-winter-holiday-prep',
     aspect: '4:3',
     targetRatio: 4 / 3,
-    focalY: 0.72,
-    alt: 'Amber glass botanical spray bottles, colour-coded sage and cream microfiber towels, and scrub brush ready for an Edmonton winter holiday home reset',
+    focalY: 0.5,
+    alt: 'Bright clutter-free Edmonton dining and living room with spotless white-oak hardwood floors, solid oak dining table, brass linear pendant, and black-framed residential street windows',
     usage: 'Seasonal Reset Craftsmanship Card & Gift a Clean Hero',
   },
   {
@@ -114,8 +114,8 @@ const PHOTO_SPECS = [
     slug: 'clean-eucalyptus-spray-kit',
     aspect: '4:3',
     targetRatio: 4 / 3,
-    focalY: 0.6,
-    alt: 'pH-neutral amber botanical spray bottles, fresh eucalyptus stem, and folded sage microfiber cloth on spotless white quartz kitchen counter',
+    focalY: 0.5,
+    alt: 'Spotless open-concept downtown Edmonton high-rise condo kitchen with a clear white quartz waterfall island, flat-panel cabinetry, stainless-steel appliances, oak floors, and panoramic skyline views',
     usage: 'Partner Portfolio Card & Checklist Extras Proof',
   },
   {
