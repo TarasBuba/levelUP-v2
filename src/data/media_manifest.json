@@ -1227,6 +1227,73 @@
         "height": 900,
         "bytes": 84592
       }
+    },
+    "hero_bg_editorial": {
+      "id": "hero_bg_editorial",
+      "slug": "hero-bg-editorial",
+      "aspect": "16:9",
+      "alt": "Softly sunlit modern Edmonton home interior in warm oat-linen tones with sheer window light and subtle eucalyptus leaves",
+      "usage": "Homepage Hero Full-Bleed Atmospheric Background",
+      "srcset": {
+        "avif": "/media/photos/hero-bg-editorial-640w.avif 640w, /media/photos/hero-bg-editorial-1024w.avif 1024w, /media/photos/hero-bg-editorial-1440w.avif 1440w",
+        "webp": "/media/photos/hero-bg-editorial-640w.webp 640w, /media/photos/hero-bg-editorial-1024w.webp 1024w, /media/photos/hero-bg-editorial-1440w.webp 1440w"
+      },
+      "variants": {
+        "640": {
+          "width": 640,
+          "height": 360,
+          "avif": {
+            "path": "/media/photos/hero-bg-editorial-640w.avif",
+            "width": 640,
+            "height": 360,
+            "bytes": 4204
+          },
+          "webp": {
+            "path": "/media/photos/hero-bg-editorial-640w.webp",
+            "width": 640,
+            "height": 360,
+            "bytes": 6276
+          }
+        },
+        "1024": {
+          "width": 1024,
+          "height": 576,
+          "avif": {
+            "path": "/media/photos/hero-bg-editorial-1024w.avif",
+            "width": 1024,
+            "height": 576,
+            "bytes": 6858
+          },
+          "webp": {
+            "path": "/media/photos/hero-bg-editorial-1024w.webp",
+            "width": 1024,
+            "height": 576,
+            "bytes": 11740
+          }
+        },
+        "1440": {
+          "width": 1440,
+          "height": 810,
+          "avif": {
+            "path": "/media/photos/hero-bg-editorial-1440w.avif",
+            "width": 1440,
+            "height": 810,
+            "bytes": 8805
+          },
+          "webp": {
+            "path": "/media/photos/hero-bg-editorial-1440w.webp",
+            "width": 1440,
+            "height": 810,
+            "bytes": 17430
+          }
+        }
+      },
+      "fallback": {
+        "path": "/media/photos/hero-bg-editorial-fallback.jpg",
+        "width": 1200,
+        "height": 675,
+        "bytes": 36951
+      }
     }
   },
   "videos": {

@@ -483,4 +483,50 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
       .click();
     await expect(page.locator('#photo-detail-modal')).toBeHidden();
   });
+
+  test('Hero atmospheric backdrop with single clean figure, Services dropdown panel, and Footer SVG social links', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    const heroSection = page.locator('main > section').first();
+    const backdropImg = heroSection.locator('[data-hero-backdrop] img');
+    await expect(backdropImg.first()).toBeAttached();
+    expect(await backdropImg.count()).toBeGreaterThanOrEqual(1);
+    const backdropLoaded = await backdropImg
+      .first()
+      .evaluate((img) => (img as HTMLImageElement).complete);
+    expect(backdropLoaded).toBe(true);
+    await expect(heroSection.locator('figure')).toHaveCount(1);
+    await expect(heroSection.locator('figure').first()).toBeVisible();
+    await expect(heroSection.locator('figure .absolute')).toHaveCount(0);
+
+    const servicesDropdown = page
+      .locator('header [data-nav-dropdown]')
+      .filter({ has: page.locator('summary', { hasText: 'Services' }) })
+      .first();
+    const servicesSummary = servicesDropdown.locator('summary');
+    const servicesPanel = servicesDropdown.locator('[data-nav-panel]');
+    await expect(servicesSummary).toBeVisible();
+    await expect(servicesPanel).toBeHidden();
+    await servicesSummary.click();
+    await expect(servicesDropdown).toHaveAttribute('open', '');
+    await expect(servicesPanel).toBeVisible();
+
+    const footer = page.locator('footer');
+    await footer.scrollIntoViewIfNeeded();
+    for (const network of ['instagram', 'facebook']) {
+      const socialLink = footer.locator(`a[data-social-link="${network}"]`);
+      await expect(socialLink).toHaveCount(1);
+      await expect(socialLink).toBeVisible();
+      await expect(socialLink.locator('svg')).toHaveCount(1);
+      await expect(socialLink).toHaveAttribute('href', /^https:\/\//);
+      const ariaLabel = await socialLink.getAttribute('aria-label');
+      expect((ariaLabel ?? '').trim().length).toBeGreaterThan(0);
+      expect(ariaLabel!.toLowerCase()).toContain(network);
+    }
+    await expect(footer.locator('span', { hasText: /^Facebook:/ })).toHaveCount(0);
+    await expect(footer.locator('span', { hasText: /^Instagram:/ })).toHaveCount(0);
+  });
 });

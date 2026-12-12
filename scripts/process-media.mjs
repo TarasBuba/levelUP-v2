@@ -145,6 +145,15 @@ const PHOTO_SPECS = [
     alt: 'Spotless marble bathroom vanity with rolled white spa towels, polished chrome faucet, and crystal-clear glass shower enclosure',
     usage: 'Hard-Water Bath Craftsmanship Card & Bathroom Checklist Proof',
   },
+  {
+    id: 'hero_bg_editorial',
+    slug: 'hero-bg-editorial',
+    aspect: '16:9',
+    targetRatio: 16 / 9,
+    focalY: 0.5,
+    alt: 'Softly sunlit modern Edmonton home interior in warm oat-linen tones with sheer window light and subtle eucalyptus leaves',
+    usage: 'Homepage Hero Full-Bleed Atmospheric Background',
+  },
 ];
 
 const PHOTO_WIDTHS = [640, 1024, 1440];

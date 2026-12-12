@@ -89,7 +89,7 @@ const seoConfig: PageSeoConfig = {
         </div>
 
         <div class="lg:col-span-5">
-          <div class="overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+          <div class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
             <picture>
               <source type="image/avif" srcset={photo.srcset.avif} sizes="(min-width: 1024px) 42vw, 100vw" />
               <source type="image/webp" srcset={photo.srcset.webp} sizes="(min-width: 1024px) 42vw, 100vw" />
@@ -99,7 +99,7 @@ const seoConfig: PageSeoConfig = {
                 width="1440"
                 height="1080"
                 fetchpriority="high"
-                class="aspect-[4/3] w-full object-cover"
+                class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.05]"
               />
             </picture>
           </div>
@@ -108,9 +108,9 @@ const seoConfig: PageSeoConfig = {
     </div>
   </section>
 
-  <section id="gift-tiers" class="py-16 sm:py-20">
+  <section id="gift-tiers" class="py-16 sm:py-20" data-reveal-group>
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="max-w-2xl">
+      <div class="max-w-2xl" data-reveal>
         <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
           Instant Printable &amp; Email Delivery
         </p>
@@ -125,6 +125,7 @@ const seoConfig: PageSeoConfig = {
       <div class="mt-10 grid gap-6 lg:grid-cols-3">
         {enrichedTiers.map((tier) => (
           <article
+            data-reveal
             class={
               tier.featured
                 ? 'flex flex-col justify-between rounded-lg border-2 border-eucalyptus bg-[#FFFDF9] p-6 sm:p-7 text-spruce'
@@ -191,14 +192,14 @@ const seoConfig: PageSeoConfig = {
 
   <GiftOrderForm />
 
-  <section class="py-14 sm:py-18 border-t border-spruce/15 bg-linen">
+  <section class="py-14 sm:py-18 border-t border-spruce/15 bg-linen" data-reveal-group>
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-spruce">
+      <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-spruce" data-reveal>
         How Digital Delivery &amp; Redemption Work
       </h2>
       <div class="mt-6 grid gap-6 md:grid-cols-3">
         {gift.howItWorks.map((step) => (
-          <div class="border-t-2 border-spruce/20 pt-4 space-y-1.5">
+          <div data-reveal class="border-t-2 border-spruce/20 pt-4 space-y-1.5">
             <span class="font-mono text-xs font-semibold uppercase tracking-wider text-eucalyptus">
               Step {step.step}
             </span>

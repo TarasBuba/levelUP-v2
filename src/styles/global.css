@@ -67,18 +67,57 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: page-leave 170ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .page-enter-main {
+    animation: page-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-bg-drift {
+    animation: hero-bg-drift 26s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  [data-nav-dropdown][open] [data-nav-panel] {
+    animation: dropdown-reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: top center;
+  }
+
+  #mobile-nav-drawer:not([hidden]) {
+    animation: drawer-reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  [data-checklist-expand][open] > div {
+    animation: checklist-expand-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .photo-zoom-img {
+    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
   html.motion-ready [data-reveal] {
-    opacity: 0.04;
-    transform: translate3d(0, 18px, 0);
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
     transition:
-      opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
     transition-delay: var(--reveal-delay, 0ms);
   }
 
   html.motion-ready [data-reveal].is-revealed {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 
   .xray-pin-halo {
@@ -110,6 +149,68 @@ dialog::backdrop {
     box-shadow:
       0 20px 44px -18px rgba(23, 42, 34, 0.16),
       0 0 0 1px rgba(184, 147, 82, 0.35);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes page-leave {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-bg-drift {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.055) translate3d(-0.8%, -0.4%, 0);
+  }
+}
+
+@keyframes dropdown-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes drawer-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes checklist-expand-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 

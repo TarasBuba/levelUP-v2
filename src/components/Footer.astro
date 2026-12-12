@@ -51,17 +51,36 @@ const { brand } = siteContext;
               {brand.email}
             </a>
           </p>
-          <p class="flex flex-wrap items-center gap-x-4 text-xs text-linen/80">
+          <div class="flex items-center gap-2.5 pt-2">
             <a
               href={brand.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-[44px] items-center underline decoration-mist/50 underline-offset-4 hover:text-linen"
+              data-social-link="instagram"
+              aria-label="LevelUp Cleaning on Instagram (@levelupcleaning.yeg)"
+              title="Instagram @levelupcleaning.yeg"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-mist/35 bg-linen/10 text-linen transition duration-200 hover:border-brass hover:bg-linen/20 hover:text-brass hover:-translate-y-0.5"
             >
-              Instagram {brand.instagramHandle}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+              </svg>
             </a>
-            <span class="inline-flex min-h-[44px] items-center">Facebook: {brand.facebookPageName}</span>
-          </p>
+            <a
+              href="https://www.facebook.com/search/top?q=LevelUp%20Cleaning%20Edmonton"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-social-link="facebook"
+              aria-label="LevelUp Cleaning on Facebook"
+              title="Facebook: LevelUp Cleaning"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-mist/35 bg-linen/10 text-linen transition duration-200 hover:border-brass hover:bg-linen/20 hover:text-brass hover:-translate-y-0.5"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+              </svg>
+            </a>
+          </div>
         </div>
       </div>
 

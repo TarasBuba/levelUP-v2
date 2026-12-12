@@ -17,6 +17,7 @@ const { walkthroughSteps, whyEdmontonCards, faqs } = siteCopy.home;
 const moveOutSvc = siteCopy.services.move_out;
 const photos = mediaManifest.photos;
 const heroPrimaryPhoto = photos.clean_quartz_island_wipe;
+const heroBgPhoto = photos.hero_bg_editorial;
 const ovenPhoto = photos.clean_oven_interior;
 const showerPhoto = photos.clean_shower_squeegee;
 const stovetopPhoto = photos.clean_stovetop_hood;
@@ -200,8 +201,25 @@ const partnerTracks = [
 ---
 
 <MainLayout seoConfig={seoConfig} ctaHref="#quote-calculator">
-  <section class="border-b border-spruce/15 pt-8 pb-12 sm:pt-12 sm:pb-16">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+  <section class="relative overflow-hidden border-b border-spruce/15 pt-8 pb-12 sm:pt-12 sm:pb-16">
+    <div data-hero-backdrop aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      <picture>
+        <source type="image/avif" srcset={heroBgPhoto.srcset.avif} sizes="100vw" />
+        <source type="image/webp" srcset={heroBgPhoto.srcset.webp} sizes="100vw" />
+        <img
+          src={heroBgPhoto.fallback.path}
+          alt=""
+          width="1440"
+          height="810"
+          loading="eager"
+          decoding="async"
+          class="h-full w-full object-cover opacity-55 hero-bg-drift"
+        />
+      </picture>
+      <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/94 via-[#FAF7F2]/80 to-[#FAF7F2]/56"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/35 via-transparent to-[#FAF7F2]/90"></div>
+    </div>
+    <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
         <div class="lg:col-span-5 space-y-6">
           <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.25rem] font-semibold leading-[1.06] text-spruce">
@@ -246,7 +264,7 @@ const partnerTracks = [
         </div>
 
         <div class="lg:col-span-7">
-          <figure class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+          <figure class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] shadow-md">
             <div class="overflow-hidden">
               <picture>
                 <source
@@ -265,7 +283,7 @@ const partnerTracks = [
                   width="1440"
                   height="810"
                   fetchpriority="high"
-                  class="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  class="aspect-[16/9] w-full object-cover photo-zoom-img group-hover:scale-[1.045]"
                 />
               </picture>
             </div>
@@ -329,7 +347,7 @@ const partnerTracks = [
                     width={initialPhoto.variants['640'].width}
                     height={initialPhoto.variants['640'].height}
                     loading="lazy"
-                    class="h-full w-full object-cover transition-transform duration-500 group-hover/photo:scale-105"
+                    class="h-full w-full object-cover photo-zoom-img group-hover/photo:scale-[1.06]"
                   />
                 </picture>
               </div>
@@ -437,7 +455,7 @@ const partnerTracks = [
                   width="640"
                   height="480"
                   loading="lazy"
-                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.06]"
                 />
               </picture>
             </span>
@@ -544,7 +562,7 @@ const partnerTracks = [
                   width="640"
                   height="480"
                   loading="lazy"
-                  class="h-full w-full object-cover transition-transform duration-500 group-hover/p:scale-105"
+                  class="h-full w-full object-cover photo-zoom-img group-hover/p:scale-[1.06]"
                 />
               </picture>
             </div>
@@ -589,7 +607,7 @@ const partnerTracks = [
           {whyEdmontonCards.map((card, idx) => {
             const p = edmontonCardPhotos[idx] || caddyPhoto;
             return (
-              <article data-reveal class="flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-card">
+              <article data-reveal class="group flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-card">
                 <div class="aspect-[16/10] w-full overflow-hidden bg-linen">
                   <picture>
                     <source type="image/avif" srcset={p.srcset.avif} sizes="(min-width: 1024px) 22vw, 50vw" />
@@ -600,7 +618,7 @@ const partnerTracks = [
                       width="640"
                       height="480"
                       loading="lazy"
-                      class="h-full w-full object-cover"
+                      class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.06]"
                     />
                   </picture>
                 </div>
@@ -640,19 +658,21 @@ const partnerTracks = [
           </div>
         </div>
         <div class="lg:col-span-4">
-          <figure class="overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
-            <picture>
-              <source type="image/avif" srcset={caddyPhoto.srcset.avif} sizes="(min-width: 1024px) 30vw, 100vw" />
-              <source type="image/webp" srcset={caddyPhoto.srcset.webp} sizes="(min-width: 1024px) 30vw, 100vw" />
-              <img
-                src={caddyPhoto.fallback.path}
-                alt={caddyPhoto.alt}
-                width="640"
-                height="480"
-                loading="lazy"
-                class="aspect-[4/3] w-full object-cover"
-              />
-            </picture>
+          <figure class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+            <div class="overflow-hidden">
+              <picture>
+                <source type="image/avif" srcset={caddyPhoto.srcset.avif} sizes="(min-width: 1024px) 30vw, 100vw" />
+                <source type="image/webp" srcset={caddyPhoto.srcset.webp} sizes="(min-width: 1024px) 30vw, 100vw" />
+                <img
+                  src={caddyPhoto.fallback.path}
+                  alt={caddyPhoto.alt}
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.05]"
+                />
+              </picture>
+            </div>
             <figcaption class="px-4 py-3 text-xs text-spruce/80 border-t border-spruce/10">
               Colour-coded microfibres &amp; pH-neutral botanical bottles supplied on every visit.
             </figcaption>

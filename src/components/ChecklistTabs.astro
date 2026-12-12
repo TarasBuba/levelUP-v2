@@ -129,7 +129,7 @@ const tabs = [
           >
             <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
               <div class="lg:col-span-5">
-                <figure class="overflow-hidden rounded-lg border border-spruce/12 bg-linen">
+                <figure class="group overflow-hidden rounded-lg border border-spruce/12 bg-linen">
                   <picture>
                     <source type="image/avif" srcset={tab.photos[0].srcset.avif} sizes="(min-width: 1024px) 40vw, 100vw" />
                     <source type="image/webp" srcset={tab.photos[0].srcset.webp} sizes="(min-width: 1024px) 40vw, 100vw" />
@@ -139,7 +139,7 @@ const tabs = [
                       width="1024"
                       height="768"
                       loading="lazy"
-                      class="aspect-[4/3] w-full object-cover"
+                      class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.05]"
                     />
                   </picture>
                 </figure>

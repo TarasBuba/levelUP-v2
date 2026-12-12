@@ -72,18 +72,18 @@ const areaLinks = siteCopy.areaHubs.map((hub) => ({
     </a>
 
     <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-0.5 xl:gap-1">
-      <details class="relative" data-nav-dropdown>
-        <summary class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-spruce transition hover:bg-card whitespace-nowrap">
+      <details class="group relative" data-nav-dropdown>
+        <summary class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-spruce transition duration-150 hover:bg-card whitespace-nowrap">
           <span>Services</span>
-          <svg class="h-4 w-4 text-spruce/70" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <svg class="h-4 w-4 text-spruce/70 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
           </svg>
         </summary>
-        <div class="absolute left-0 mt-2 w-92 rounded-lg border border-spruce/15 bg-[#FFFDF9] p-2 shadow-lg">
+        <div data-nav-panel class="absolute left-0 mt-2 w-92 rounded-lg border border-spruce/15 bg-[#FFFDF9] p-2 shadow-lg">
           {serviceLinks.map((item) => (
             <a
               href={item.href}
-              class="block min-h-[48px] rounded-md px-3.5 py-2.5 transition hover:bg-card"
+              class="block min-h-[48px] rounded-md px-3.5 py-2.5 transition-all duration-200 hover:bg-card hover:translate-x-0.5"
             >
               <span class="block text-sm font-semibold text-spruce">{item.label}</span>
               <span class="block text-xs text-spruce/75 mt-0.5">{item.sub}</span>
@@ -95,7 +95,7 @@ const areaLinks = siteCopy.areaHubs.map((hub) => ({
       <a
         href="/pricing"
         class:list={[
-          'inline-flex min-h-[44px] items-center rounded-md px-2.5 py-2 text-sm font-medium transition hover:bg-card whitespace-nowrap',
+          'inline-flex min-h-[44px] items-center rounded-md px-2.5 py-2 text-sm font-medium transition duration-150 hover:bg-card whitespace-nowrap',
           pathname === '/pricing' ? 'text-eucalyptus font-semibold underline underline-offset-8' : 'text-spruce',
         ]}
       >
@@ -105,7 +105,7 @@ const areaLinks = siteCopy.areaHubs.map((hub) => ({
       <a
         href="/checklist"
         class:list={[
-          'inline-flex min-h-[44px] items-center rounded-md px-2.5 py-2 text-sm font-medium transition hover:bg-card whitespace-nowrap',
+          'inline-flex min-h-[44px] items-center rounded-md px-2.5 py-2 text-sm font-medium transition duration-150 hover:bg-card whitespace-nowrap',
           pathname === '/checklist' ? 'text-eucalyptus font-semibold underline underline-offset-8' : 'text-spruce',
         ]}
       >
@@ -115,25 +115,25 @@ const areaLinks = siteCopy.areaHubs.map((hub) => ({
       <a
         href={pathname === '/' ? '#partner-desk' : '/airbnb-cleaning-edmonton#partner-inquiry'}
         class:list={[
-          'inline-flex min-h-[44px] items-center rounded-md px-2.5 py-2 text-sm font-medium transition hover:bg-card whitespace-nowrap',
+          'inline-flex min-h-[44px] items-center rounded-md px-2.5 py-2 text-sm font-medium transition duration-150 hover:bg-card whitespace-nowrap',
           pathname === '/airbnb-cleaning-edmonton' ? 'text-eucalyptus font-semibold underline underline-offset-8' : 'text-spruce',
         ]}
       >
         Partners
       </a>
 
-      <details class="relative" data-nav-dropdown>
-        <summary class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-spruce transition hover:bg-card whitespace-nowrap">
+      <details class="group relative" data-nav-dropdown>
+        <summary class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-spruce transition duration-150 hover:bg-card whitespace-nowrap">
           <span>Edmonton Areas</span>
-          <svg class="h-4 w-4 text-spruce/70" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <svg class="h-4 w-4 text-spruce/70 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
           </svg>
         </summary>
-        <div class="absolute left-0 mt-2 w-84 rounded-lg border border-spruce/15 bg-[#FFFDF9] p-2 shadow-lg">
+        <div data-nav-panel class="absolute left-0 mt-2 w-84 rounded-lg border border-spruce/15 bg-[#FFFDF9] p-2 shadow-lg">
           {areaLinks.map((area) => (
             <a
               href={area.href}
-              class="block min-h-[48px] rounded-md px-3.5 py-2.5 transition hover:bg-card"
+              class="block min-h-[48px] rounded-md px-3.5 py-2.5 transition-all duration-200 hover:bg-card hover:translate-x-0.5"
             >
               <span class="block text-sm font-semibold text-spruce">{area.label}</span>
               <span class="block text-xs text-spruce/75 mt-0.5">{area.sub}</span>
@@ -145,7 +145,7 @@ const areaLinks = siteCopy.areaHubs.map((hub) => ({
       <a
         href="/guides"
         class:list={[
-          'inline-flex min-h-[44px] items-center rounded-md px-2.5 py-2 text-sm font-medium transition hover:bg-card whitespace-nowrap',
+          'inline-flex min-h-[44px] items-center rounded-md px-2.5 py-2 text-sm font-medium transition duration-150 hover:bg-card whitespace-nowrap',
           pathname.startsWith('/guides') ? 'text-eucalyptus font-semibold underline underline-offset-8' : 'text-spruce',
         ]}
       >
@@ -155,7 +155,7 @@ const areaLinks = siteCopy.areaHubs.map((hub) => ({
       <a
         href="/gift-a-clean"
         class:list={[
-          'inline-flex min-h-[44px] items-center rounded-md px-2.5 py-2 text-sm font-medium transition hover:bg-card whitespace-nowrap',
+          'inline-flex min-h-[44px] items-center rounded-md px-2.5 py-2 text-sm font-medium transition duration-150 hover:bg-card whitespace-nowrap',
           pathname === '/gift-a-clean' ? 'text-eucalyptus font-semibold underline underline-offset-8' : 'text-spruce',
         ]}
       >
@@ -276,12 +276,44 @@ const areaLinks = siteCopy.areaHubs.map((hub) => ({
       </div>
 
       <div class="border-t border-spruce/15 pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-spruce/80">
-        <a href={`tel:${brand.phoneE164}`} class="inline-flex min-h-[44px] items-center font-semibold text-spruce">
-          Call {brand.phoneDisplay}
-        </a>
-        <a href={`sms:${brand.phoneE164}`} class="inline-flex min-h-[44px] items-center font-semibold text-eucalyptus">
-          Text {brand.phoneDisplay}
-        </a>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href={`tel:${brand.phoneE164}`} class="inline-flex min-h-[44px] items-center font-semibold text-spruce">
+            Call {brand.phoneDisplay}
+          </a>
+          <a href={`sms:${brand.phoneE164}`} class="inline-flex min-h-[44px] items-center font-semibold text-eucalyptus">
+            Text {brand.phoneDisplay}
+          </a>
+        </div>
+        <div class="flex items-center gap-2">
+          <a
+            href={brand.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-social-link="instagram"
+            aria-label="LevelUp Cleaning on Instagram (@levelupcleaning.yeg)"
+            title="Instagram @levelupcleaning.yeg"
+            class="h-10 w-10 rounded-md border border-spruce/20 bg-[#FFFDF9] inline-flex items-center justify-center text-spruce transition hover:border-eucalyptus hover:text-eucalyptus"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+            </svg>
+          </a>
+          <a
+            href="https://www.facebook.com/search/top?q=LevelUp%20Cleaning%20Edmonton"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-social-link="facebook"
+            aria-label="LevelUp Cleaning on Facebook"
+            title="Facebook: LevelUp Cleaning"
+            class="h-10 w-10 rounded-md border border-spruce/20 bg-[#FFFDF9] inline-flex items-center justify-center text-spruce transition hover:border-eucalyptus hover:text-eucalyptus"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+            </svg>
+          </a>
+        </div>
       </div>
     </div>
   </div>
