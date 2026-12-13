@@ -577,4 +577,154 @@ describe('functions/api/telegram-callback.ts — Secret token, /slots KV/Upstash
     expect(emptyUpdate.status).toBe(200);
     expect(await emptyUpdate.json()).toEqual({ ok: true, action: 'ignored' });
   });
+
+  it('replies to authorized /start and /status commands with HTML status, open slots label, and /slots usage', async () => {
+    const sentReplies: Array<Record<string, unknown>> = [];
+    const replyFetch = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      if (init?.body && typeof init.body === 'string' && init.body.startsWith('{')) {
+        sentReplies.push(JSON.parse(init.body));
+      }
+      return new Response('{"ok":true}', { status: 200 });
+    });
+
+    const unauthStart = await telegramPost({
+      request: buildReq(
+        JSON.stringify({
+          message: { from: { id: 12345 }, chat: { id: 12345 }, text: '/start' },
+        }),
+        SECRET,
+      ),
+      env: {
+        TELEGRAM_WEBHOOK_SECRET: SECRET,
+        TELEGRAM_BOT_TOKEN: 'bot_tok',
+        TELEGRAM_CHAT_ID: GROUP_CHAT_ID,
+      },
+      fetchImpl: replyFetch as unknown as typeof fetch,
+    });
+    expect(unauthStart.status).toBe(403);
+    expect(sentReplies).toHaveLength(0);
+
+    const plainStartRes = await telegramPost({
+      request: buildReq(
+        JSON.stringify({
+          message: {
+            from: { id: 42 },
+            chat: { id: GROUP_CHAT_ID },
+            message_thread_id: 91,
+            text: '/start',
+          },
+        }),
+        SECRET,
+      ),
+      env: {
+        TELEGRAM_WEBHOOK_SECRET: SECRET,
+        TELEGRAM_BOT_TOKEN: 'bot_tok',
+        TELEGRAM_CHAT_ID: GROUP_CHAT_ID,
+        LEVELUP_KV: { get: vi.fn(async () => '4'), put: vi.fn(async () => {}) },
+      },
+      fetchImpl: replyFetch as unknown as typeof fetch,
+    });
+    expect(plainStartRes.status).toBe(200);
+    expect(await plainStartRes.json()).toEqual({
+      ok: true,
+      action: 'status_replied',
+      slots: 4,
+      label: '4 open slots available in Edmonton this week',
+    });
+    expect(sentReplies).toHaveLength(1);
+    expect(sentReplies[0].chat_id).toBe(GROUP_CHAT_ID);
+    expect(sentReplies[0].message_thread_id).toBe(91);
+    expect(sentReplies[0].parse_mode).toBe('HTML');
+    expect(String(sentReplies[0].text)).toContain('LevelUp Cleaning Edmonton');
+    expect(String(sentReplies[0].text)).toContain('4 open slots available in Edmonton this week');
+    expect(String(sentReplies[0].text)).toContain('/slots &lt;0-9&gt;');
+
+    sentReplies.length = 0;
+    const mentionStartRes = await telegramPost({
+      request: buildReq(
+        JSON.stringify({
+          message: {
+            from: { id: 42 },
+            chat: { id: GROUP_CHAT_ID },
+            text: '/START@level_up_client_bot',
+          },
+        }),
+        SECRET,
+      ),
+      env: {
+        TELEGRAM_WEBHOOK_SECRET: SECRET,
+        TELEGRAM_BOT_TOKEN: 'bot_tok',
+        TELEGRAM_CHAT_ID: GROUP_CHAT_ID,
+        TELEGRAM_TOPIC_ID: '22',
+      },
+      fetchImpl: replyFetch as unknown as typeof fetch,
+    });
+    expect(mentionStartRes.status).toBe(200);
+    expect(await mentionStartRes.json()).toEqual({
+      ok: true,
+      action: 'status_replied',
+      slots: 3,
+      label: '3 open slots left in Edmonton this week',
+    });
+    expect(sentReplies).toHaveLength(1);
+    expect(sentReplies[0].message_thread_id).toBe(22);
+    expect(sentReplies[0].parse_mode).toBe('HTML');
+    expect(String(sentReplies[0].text)).toContain('3 open slots left in Edmonton this week');
+
+    sentReplies.length = 0;
+    const statusMentionRes = await telegramPost({
+      request: buildReq(
+        JSON.stringify({
+          message: {
+            from: { id: 42 },
+            chat: { id: GROUP_CHAT_ID },
+            text: '/status@level_up_client_bot',
+          },
+        }),
+        SECRET,
+      ),
+      env: {
+        TELEGRAM_WEBHOOK_SECRET: SECRET,
+        TELEGRAM_BOT_TOKEN: 'bot_tok',
+        TELEGRAM_CHAT_ID: GROUP_CHAT_ID,
+        LEVELUP_KV: { get: vi.fn(async () => '1'), put: vi.fn(async () => {}) },
+      },
+      fetchImpl: replyFetch as unknown as typeof fetch,
+    });
+    expect(statusMentionRes.status).toBe(200);
+    expect(await statusMentionRes.json()).toEqual({
+      ok: true,
+      action: 'status_replied',
+      slots: 1,
+      label: 'Only 1 open slot left in Edmonton this week',
+    });
+    expect(sentReplies).toHaveLength(1);
+    expect(sentReplies[0].parse_mode).toBe('HTML');
+    expect(String(sentReplies[0].text)).toContain('Only 1 open slot left in Edmonton this week');
+    expect(String(sentReplies[0].text)).toContain('/slots 3');
+
+    const statusNoBotRes = await telegramPost({
+      request: buildReq(
+        JSON.stringify({
+          message: {
+            from: { id: 42 },
+            chat: { id: GROUP_CHAT_ID },
+            text: '/status',
+          },
+        }),
+        SECRET,
+      ),
+      env: {
+        TELEGRAM_WEBHOOK_SECRET: SECRET,
+        TELEGRAM_CHAT_ID: GROUP_CHAT_ID,
+      },
+    });
+    expect(statusNoBotRes.status).toBe(200);
+    expect(await statusNoBotRes.json()).toEqual({
+      ok: true,
+      action: 'status_replied',
+      slots: 3,
+      label: '3 open slots left in Edmonton this week',
+    });
+  });
 });

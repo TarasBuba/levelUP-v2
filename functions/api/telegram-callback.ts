@@ -1,10 +1,12 @@
 import {
+  escapeTelegramHtml,
   parseTelegramChatIds,
   parseTelegramTopicId,
 } from '../../src/lib/lead-pipeline';
 import { createFetchTimeoutSignal } from '../../src/lib/rate-limit';
 import {
   parseSlotsValue,
+  readWeeklySlots,
   type SlotsStorageEnv,
   writeWeeklySlots,
 } from '../../src/lib/slots';
@@ -45,6 +47,7 @@ interface TelegramUpdate {
 }
 
 const SLOTS_COMMAND_REGEX = /^\/slots(?:@[A-Za-z0-9_]+)?\s+([0-9])\s*$/i;
+const STATUS_COMMAND_REGEX = /^\/(?:start|status)(?:@[A-Za-z0-9_]+)?(?:\s+.*)?$/i;
 
 export async function constantTimeEqual(a: string, b: string): Promise<boolean> {
   const encoder = new TextEncoder();
@@ -83,6 +86,42 @@ function isAuthorizedTelegramSource(
     return true;
   }
   return Boolean(senderId && allowedIds.includes(senderId));
+}
+
+async function sendTelegramReply(
+  botToken: string,
+  chatId: string,
+  text: string,
+  topicId: number | undefined,
+  fetcher: typeof fetch,
+  parseMode?: 'HTML',
+): Promise<void> {
+  if (!botToken || !chatId) {
+    return;
+  }
+
+  const replyPayload: Record<string, unknown> = {
+    chat_id: chatId,
+    text,
+  };
+  if (topicId !== undefined) {
+    replyPayload.message_thread_id = topicId;
+  }
+  if (parseMode) {
+    replyPayload.parse_mode = parseMode;
+    replyPayload.disable_web_page_preview = true;
+  }
+
+  try {
+    await fetcher(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(replyPayload),
+      signal: createFetchTimeoutSignal(),
+    });
+  } catch {
+    void 0;
+  }
 }
 
 export async function onRequestPost(context: TelegramFunctionContext): Promise<Response> {
@@ -133,6 +172,35 @@ export async function onRequestPost(context: TelegramFunctionContext): Promise<R
   }
 
   const text = String(update.message.text ?? '').trim();
+  const fetcher = context.fetchImpl ?? globalThis.fetch;
+  const botToken = context.env?.TELEGRAM_BOT_TOKEN?.trim() ?? '';
+  const topicId = parseTelegramTopicId(
+    update.message.message_thread_id ?? context.env?.TELEGRAM_TOPIC_ID,
+  );
+
+  if (STATUS_COMMAND_REGEX.test(text)) {
+    const slotsStatus = await readWeeklySlots(context.env, fetcher);
+    const statusText = [
+      '✅ <b>LevelUp Cleaning Edmonton — Lead Bot Active</b>',
+      '',
+      'Website leads and Snap &amp; Lock photos are routed directly to this chat ($0 Upfront — Pay After Walkthrough).',
+      `📅 <b>Current Weekly Slots:</b> ${escapeTelegramHtml(slotsStatus.label)}`,
+      '🛠 <b>Update Open Slots:</b> send <code>/slots &lt;0-9&gt;</code> (for example, <code>/slots 3</code>).',
+    ].join('\n');
+
+    await sendTelegramReply(botToken, chatId, statusText, topicId, fetcher, 'HTML');
+
+    return jsonResponse(
+      {
+        ok: true,
+        action: 'status_replied',
+        slots: slotsStatus.slots,
+        label: slotsStatus.label,
+      },
+      200,
+    );
+  }
+
   if (!text.toLowerCase().startsWith('/slots')) {
     return jsonResponse({ ok: true, action: 'ignored' }, 200);
   }
@@ -143,36 +211,13 @@ export async function onRequestPost(context: TelegramFunctionContext): Promise<R
   }
 
   const slots = parseSlotsValue(match[1]);
-  const fetcher = context.fetchImpl ?? globalThis.fetch;
-  const botToken = context.env?.TELEGRAM_BOT_TOKEN?.trim() ?? '';
   const persistResult = await writeWeeklySlots(slots, context.env, fetcher);
 
-  if (botToken && chatId) {
-    const replyText = persistResult.persisted
-      ? `Weekly open slots in Edmonton updated to ${slots} (${persistResult.backend === 'kv' ? 'Cloudflare KV' : 'Upstash Redis'}).`
-      : `Weekly open slots (${slots}) were not saved (demo/no-KV mode). Bind LEVELUP_KV or configure Upstash Redis first.`;
-    const topicId = parseTelegramTopicId(
-      update.message.message_thread_id ?? context.env?.TELEGRAM_TOPIC_ID,
-    );
-    const replyPayload: Record<string, unknown> = {
-      chat_id: chatId,
-      text: replyText,
-    };
-    if (topicId !== undefined) {
-      replyPayload.message_thread_id = topicId;
-    }
+  const replyText = persistResult.persisted
+    ? `Weekly open slots in Edmonton updated to ${slots} (${persistResult.backend === 'kv' ? 'Cloudflare KV' : 'Upstash Redis'}).`
+    : `Weekly open slots (${slots}) were not saved (demo/no-KV mode). Bind LEVELUP_KV or configure Upstash Redis first.`;
 
-    try {
-      await fetcher(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(replyPayload),
-        signal: createFetchTimeoutSignal(),
-      });
-    } catch {
-      void 0;
-    }
-  }
+  await sendTelegramReply(botToken, chatId, replyText, topicId, fetcher);
 
   return jsonResponse(
     {

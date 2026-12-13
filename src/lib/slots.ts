@@ -121,6 +121,14 @@ export async function readWeeklySlotsRaw(
   return undefined;
 }
 
+export async function readWeeklySlots(
+  env?: SlotsStorageEnv,
+  fetchImpl?: typeof fetch,
+): Promise<SlotsStatus> {
+  const raw = await readWeeklySlotsRaw(env, fetchImpl);
+  return getSlotsStatus(raw);
+}
+
 export async function writeWeeklySlots(
   slots: number,
   env?: SlotsStorageEnv,
