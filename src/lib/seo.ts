@@ -1,4 +1,10 @@
+import siteContext from '../data/site_context_lock.json';
 import type { PageSeoConfig } from '../types/contracts';
+
+const SOCIAL_SAME_AS_URLS = [
+  siteContext.brand.instagramUrl,
+  siteContext.brand.facebookUrl,
+].filter((url): url is string => typeof url === 'string' && /^https?:\/\//i.test(url));
 
 export const SITE_ORIGIN = 'https://levelupcleaning.ca';
 
@@ -128,7 +134,7 @@ export function buildJsonLdGraph(config: PageSeoConfig): Record<string, unknown>
       longitude: -113.4938,
     },
     areaServed: areaServedNodes,
-    sameAs: ['https://www.instagram.com/levelupcleaning.yeg/'],
+    sameAs: SOCIAL_SAME_AS_URLS,
   };
 
   const webSiteNode: Record<string, unknown> = {

@@ -6,14 +6,31 @@ import {
   sha256Hex,
 } from '../src/lib/capi';
 import {
-  AUTHORIZED_TELEGRAM_ADMIN_IDS,
   escapeTelegramHtml,
   formatTelegramLeadMessage,
+  matchesPhotoMagicBytes,
+  parseTelegramChatIds,
+  parseTelegramTopicId,
   processLeadSubmission,
+  resolveHttpsOrigin,
   validateLeadPayload,
 } from '../src/lib/lead-pipeline';
 import { lookupPostalCode } from '../src/lib/postal';
 import { calculateQuote } from '../src/lib/pricing';
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return globalThis.btoa(binary);
+}
+
+const VALID_JPEG_B64 = bytesToBase64(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]));
+const VALID_PNG_B64 = bytesToBase64(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+const VALID_WEBP_B64 = bytesToBase64(
+  new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50]),
+);
 
 describe('capi.ts — Meta Conversions API hashing, normalization, and dispatch', () => {
   it('computes SHA-256 hex digests and normalizes North American phone numbers', async () => {
@@ -132,7 +149,7 @@ describe('capi.ts — Meta Conversions API hashing, normalization, and dispatch'
   });
 });
 
-describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots, Signed Buttons & CAPI', () => {
+describe('lead-pipeline.ts — Anti-bot timing, magic-byte photo validation, Telegram group/topic dispatch, and CAPI Lead', () => {
   const validBase = {
     name: 'Olena Kovalenko',
     phone: '(780) 710-1503',
@@ -162,22 +179,71 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     },
   };
 
-  it('escapes HTML entities safely for Telegram parse_mode=HTML', () => {
+  it('escapes HTML, parses chat/topic IDs, validates magic bytes, and allows only allowlisted origins', () => {
     expect(escapeTelegramHtml(`<script>alert("x" & 'y')</script>`)).toBe(
       '&lt;script&gt;alert(&quot;x&quot; &amp; &#39;y&#39;)&lt;/script&gt;',
     );
     expect(escapeTelegramHtml(null as unknown as string)).toBe('');
+
+    expect(parseTelegramChatIds('')).toEqual([]);
+    expect(parseTelegramChatIds('-1001234567890')).toEqual(['-1001234567890']);
+    expect(parseTelegramChatIds(' -100111 , 222333 , ')).toEqual(['-100111', '222333']);
+
+    expect(parseTelegramTopicId('42')).toBe(42);
+    expect(parseTelegramTopicId(19)).toBe(19);
+    expect(parseTelegramTopicId(0)).toBeUndefined();
+    expect(parseTelegramTopicId(-5)).toBeUndefined();
+    expect(parseTelegramTopicId('abc')).toBeUndefined();
+    expect(parseTelegramTopicId('')).toBeUndefined();
+
+    expect(matchesPhotoMagicBytes(new Uint8Array([0xff, 0xd8, 0xff]), 'image/jpeg')).toBe(true);
+    expect(matchesPhotoMagicBytes(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), 'image/png')).toBe(true);
+    expect(
+      matchesPhotoMagicBytes(
+        new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]),
+        'image/webp',
+      ),
+    ).toBe(true);
+    expect(matchesPhotoMagicBytes(new Uint8Array([0x00, 0x01, 0x02]), 'image/gif')).toBe(false);
+
+    expect(resolveHttpsOrigin('https://evil.example/steal')).toBe('https://levelupcleaning.ca');
+    expect(resolveHttpsOrigin('https://preview-1.levelup.pages.dev/pricing')).toBe(
+      'https://preview-1.levelup.pages.dev',
+    );
+    expect(
+      resolveHttpsOrigin('https://evil.example', { PUBLIC_SITE_ORIGIN: 'https://custom.example.ca' }),
+    ).toBe('https://custom.example.ca');
   });
 
-  it('rejects every invalid residential, B2B, gift, slot, and photo payload branch', () => {
-    expect(validateLeadPayload(null).valid).toBe(false);
-    expect(validateLeadPayload([]).valid).toBe(false);
-    expect(validateLeadPayload('str').valid).toBe(false);
+  it('enforces invisible timing check, honeypot, magic-byte photo check, and all validation branches', () => {
+    const fixedNow = 1_800_000_000_000;
 
-    expect(validateLeadPayload({ ...validBase, honeypot: 'https://spam.example' })).toEqual({
+    expect(validateLeadPayload(null, fixedNow).valid).toBe(false);
+    expect(validateLeadPayload([], fixedNow).valid).toBe(false);
+    expect(validateLeadPayload('str', fixedNow).valid).toBe(false);
+
+    expect(validateLeadPayload({ ...validBase, honeypot: 'https://spam.example' }, fixedNow)).toEqual({
       valid: false,
       error: 'Automated submission rejected.',
     });
+
+    expect(validateLeadPayload({ ...validBase, formStartedAtMs: 'bad' }, fixedNow)).toEqual({
+      valid: false,
+      error: 'Invalid form timing metadata.',
+    });
+    expect(validateLeadPayload({ ...validBase, formStartedAtMs: fixedNow - 500 }, fixedNow)).toEqual({
+      valid: false,
+      error: 'Automated submission rejected.',
+    });
+    expect(validateLeadPayload({ ...validBase, formStartedAtMs: fixedNow + 70_000 }, fixedNow)).toEqual({
+      valid: false,
+      error: 'Automated submission rejected.',
+    });
+    const timingOk = validateLeadPayload({ ...validBase, formStartedAtMs: fixedNow - 4000 }, fixedNow);
+    expect(timingOk.valid).toBe(true);
+    if (timingOk.valid) {
+      expect(timingOk.data.formStartedAtMs).toBe(fixedNow - 4000);
+    }
 
     expect(validateLeadPayload({ ...validBase, leadType: 'invalid_type' })).toEqual({
       valid: false,
@@ -335,7 +401,7 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
       valid: false,
       error: 'Snap & Lock photos must be provided as an array.',
     });
-    const validPhoto = { filename: 'kitchen.jpg', mimeType: 'image/jpeg', base64Data: 'QUJDRA==' };
+    const validPhoto = { filename: 'kitchen.jpg', mimeType: 'image/jpeg', base64Data: VALID_JPEG_B64 };
     expect(
       validateLeadPayload({ ...validBase, snapPhotos: [validPhoto, validPhoto, validPhoto] }),
     ).toEqual({
@@ -359,23 +425,56 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
       validateLeadPayload({ ...validBase, snapPhotos: [{ ...validPhoto, base64Data: '   ' }] }),
     ).toEqual({
       valid: false,
-      error: 'Each Snap & Lock photo must be non-empty and at most 2,500,000 characters.',
+      error: 'Each Snap & Lock photo must be non-empty and at most 2 MB.',
     });
     expect(
       validateLeadPayload({
         ...validBase,
-        snapPhotos: [{ ...validPhoto, base64Data: 'A'.repeat(2_500_001) }],
+        snapPhotos: [{ ...validPhoto, base64Data: 'A'.repeat(2_800_001) }],
       }),
     ).toEqual({
       valid: false,
-      error: 'Each Snap & Lock photo must be non-empty and at most 2,500,000 characters.',
+      error: 'Each Snap & Lock photo must be non-empty and at most 2 MB.',
+    });
+    expect(
+      validateLeadPayload({
+        ...validBase,
+        snapPhotos: [{ ...validPhoto, base64Data: '!!!not-base64!!!' }],
+      }),
+    ).toEqual({
+      valid: false,
+      error: 'Snap & Lock photo contains invalid base64 image data.',
+    });
+    expect(
+      validateLeadPayload({
+        ...validBase,
+        snapPhotos: [{ ...validPhoto, base64Data: VALID_PNG_B64 }],
+      }),
+    ).toEqual({
+      valid: false,
+      error: 'Snap & Lock photo binary signature does not match declared image type.',
+    });
+
+    const oversizedBinary = new Uint8Array(2_000_001);
+    oversizedBinary[0] = 0xff;
+    oversizedBinary[1] = 0xd8;
+    oversizedBinary[2] = 0xff;
+    const oversizedB64 = Buffer.from(oversizedBinary).toString('base64');
+    expect(
+      validateLeadPayload({
+        ...validBase,
+        snapPhotos: [{ filename: 'huge.jpg', mimeType: 'image/jpeg', base64Data: oversizedB64 }],
+      }),
+    ).toEqual({
+      valid: false,
+      error: 'Each Snap & Lock photo must be non-empty and at most 2 MB.',
     });
   });
 
   it('formats Telegram HTML cards for residential, hourly, B2B partner roles, and gift orders', () => {
     const validated = validateLeadPayload({
       ...validBase,
-      snapPhotos: [{ filename: '', mimeType: 'image/webp', base64Data: 'QUJDRA==' }],
+      snapPhotos: [{ filename: '', mimeType: 'image/webp', base64Data: VALID_WEBP_B64 }],
     });
     expect(validated.valid).toBe(true);
     if (!validated.valid) return;
@@ -492,8 +591,11 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     expect(giftMsg).toContain('src=google');
   });
 
-  it('processes lead submissions with HMAC-signed URL buttons, ledger, sheets, email & CAPI', async () => {
-    const invalidRes = await processLeadSubmission({ name: '' }, { TELEGRAM_BOT_TOKEN: 'bot-tok' });
+  it('saves lead record BEFORE dispatching Telegram group/topic alerts with zero payment buttons and sanitized CAPI origin', async () => {
+    const invalidRes = await processLeadSubmission(
+      { name: '' },
+      { TELEGRAM_BOT_TOKEN: 'bot-tok', TELEGRAM_CHAT_ID: '-100123' },
+    );
     expect(invalidRes.ok).toBe(false);
     expect(invalidRes.mode).toBe('live');
 
@@ -508,6 +610,16 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     expect(demoRes.adminEmailSent).toBe(false);
     expect(demoRes.formProviderDispatched).toBe(false);
     expect(demoRes.finalPreTaxCad).toBe(344);
+    expect(demoFetch).not.toHaveBeenCalled();
+
+    const noChatIdRes = await processLeadSubmission(
+      validBase,
+      { TELEGRAM_BOT_TOKEN: 'bot-tok-only', TELEGRAM_CHAT_ID: '' },
+      { fetchImpl: demoFetch as unknown as typeof fetch },
+    );
+    expect(noChatIdRes.ok).toBe(true);
+    expect(noChatIdRes.mode).toBe('demo');
+    expect(noChatIdRes.telegramDispatched).toBe(false);
     expect(demoFetch).not.toHaveBeenCalled();
 
     const giftRes = await processLeadSubmission(
@@ -528,13 +640,26 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     expect(giftRes.ok).toBe(true);
     expect(giftRes.finalPreTaxCad).toBe(250);
 
+    const executionOrder: string[] = [];
     const calls: Array<{ url: string; init?: RequestInit }> = [];
     const liveFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      calls.push({ url: String(url), init });
+      const u = String(url);
+      if (u.endsWith('/sendMessage')) {
+        executionOrder.push('telegram_message');
+      } else if (u.endsWith('/sendPhoto')) {
+        executionOrder.push('telegram_photo');
+      }
+      calls.push({ url: u, init });
       return new Response('{"ok":true}', { status: 200 });
     });
 
-    const signedRes = await processLeadSubmission(
+    const kvPut = vi.fn(async (key: string) => {
+      if (key.startsWith('levelup_lead:')) {
+        executionOrder.push('kv_save');
+      }
+    });
+
+    const liveRes = await processLeadSubmission(
       {
         ...validBase,
         preferredDate: 'Friday morning',
@@ -543,39 +668,43 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
           {
             filename: 'oven.jpg',
             mimeType: 'image/jpeg',
-            base64Data: 'data:image/jpeg;base64,SGVsbG8td29ybGQ_',
+            base64Data: `data:image/jpeg;base64,${VALID_JPEG_B64}`,
           },
         ],
       },
       {
         TELEGRAM_BOT_TOKEN: '123456:TEST_TOKEN',
-        TELEGRAM_WEBHOOK_SECRET: 'whsec_test_signing_key',
+        TELEGRAM_CHAT_ID: '-100999888777, 11223344',
+        TELEGRAM_TOPIC_ID: '42',
         META_PIXEL_ID: 'px999',
         META_CAPI_TOKEN: 'capi_tok',
         GOOGLE_SHEETS_WEBHOOK_URL: 'https://script.google.com/macros/s/demo/exec',
         RESEND_API_KEY: 're_test_key',
         LEVELUP_KV: {
           get: vi.fn(async () => null),
-          put: vi.fn(async () => {}),
+          put: kvPut,
         },
       },
       {
         clientIpAddress: '198.51.100.5',
         clientUserAgent: 'PlaywrightTest/1.0',
-        eventSourceUrl: 'https://levelupcleaning.ca/lp/move-out',
+        eventSourceUrl: 'https://evil-spoofed.example/phish',
         fetchImpl: liveFetch as unknown as typeof fetch,
       },
     );
 
-    expect(signedRes.ok).toBe(true);
-    expect(signedRes.mode).toBe('live');
-    expect(signedRes.ledgerSaved).toBe(true);
-    expect(signedRes.sheetsDispatched).toBe(true);
-    expect(signedRes.confirmationEmailSent).toBe(true);
-    expect(signedRes.adminEmailSent).toBe(true);
-    expect(signedRes.formProviderDispatched).toBe(false);
-    expect(signedRes.telegramDispatched).toBe(true);
-    expect(signedRes.capiDispatched).toBe(true);
+    expect(liveRes.ok).toBe(true);
+    expect(liveRes.mode).toBe('live');
+    expect(liveRes.ledgerSaved).toBe(true);
+    expect(liveRes.sheetsDispatched).toBe(true);
+    expect(liveRes.confirmationEmailSent).toBe(true);
+    expect(liveRes.adminEmailSent).toBe(true);
+    expect(liveRes.formProviderDispatched).toBe(false);
+    expect(liveRes.telegramDispatched).toBe(true);
+    expect(liveRes.capiDispatched).toBe(true);
+
+    expect(executionOrder[0]).toBe('kv_save');
+    expect(executionOrder.indexOf('kv_save')).toBeLessThan(executionOrder.indexOf('telegram_message'));
 
     const msgCalls = calls.filter((c) => c.url.endsWith('/sendMessage'));
     const photoCalls = calls.filter((c) => c.url.endsWith('/sendPhoto'));
@@ -584,26 +713,29 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
     expect(photoCalls).toHaveLength(2);
     expect(capiCalls).toHaveLength(1);
 
-    const sentAdminIds = msgCalls.map((c) => JSON.parse(String(c.init?.body)).chat_id);
-    expect(sentAdminIds).toEqual([...AUTHORIZED_TELEGRAM_ADMIN_IDS]);
+    const parsedMsg0 = JSON.parse(String(msgCalls[0].init?.body));
+    const parsedMsg1 = JSON.parse(String(msgCalls[1].init?.body));
+    expect([parsedMsg0.chat_id, parsedMsg1.chat_id]).toEqual(['-100999888777', '11223344']);
+    expect(parsedMsg0.message_thread_id).toBe(42);
+    expect(parsedMsg0.reply_markup).toBeUndefined();
 
-    const keyboard = JSON.parse(String(msgCalls[0].init?.body)).reply_markup.inline_keyboard;
-    expect(keyboard).toHaveLength(1);
-    expect(keyboard[0][0].url).toContain('https://levelupcleaning.ca/api/admin-action?token=');
-    expect(keyboard[0][1].url).toContain('https://levelupcleaning.ca/api/admin-action?token=');
+    const photoForm = photoCalls[0].init?.body as FormData;
+    expect(photoForm.get('message_thread_id')).toBe('42');
+
+    const capiBody = JSON.parse(String(capiCalls[0].init?.body));
+    expect(capiBody.data[0].event_name).toBe('Lead');
+    expect(capiBody.data[0].event_source_url).toBe('https://levelupcleaning.ca/lp/move-out');
 
     let msgAttempt = 0;
-    const fallbackCalls: Array<{ url: string; init?: RequestInit }> = [];
-    const flakyFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+    const flakyFetch = vi.fn(async (url: string | URL | Request) => {
       const u = String(url);
-      fallbackCalls.push({ url: u, init });
       if (u.endsWith('/sendMessage')) {
         msgAttempt += 1;
-        if (msgAttempt === 1) throw new Error('Timeout on first admin');
+        if (msgAttempt === 1) throw new Error('Timeout on first chat');
         return new Response('{"ok":true}', { status: 200 });
       }
       if (u.endsWith('/sendPhoto')) {
-        throw new Error('Photo upload network blip');
+        throw new Error('Photo upload timeout');
       }
       return new Response('{"events_received":1}', { status: 200 });
     });
@@ -612,56 +744,30 @@ describe('lead-pipeline.ts — Validation, HTML escaping, B2B/Gift cards, Slots,
       {
         ...validBase,
         attribution: undefined,
-        snapPhotos: [{ filename: 'bath.png', mimeType: 'image/png', base64Data: 'QUJD' }],
+        snapPhotos: [{ filename: 'bath.png', mimeType: 'image/png', base64Data: VALID_PNG_B64 }],
       },
-      { TELEGRAM_BOT_TOKEN: '123456:TEST_TOKEN' },
       {
-        eventSourceUrl: 'http://localhost:4321/',
+        TELEGRAM_BOT_TOKEN: '123456:TEST_TOKEN',
+        TELEGRAM_CHAT_ID: '-100111, -100222',
+      },
+      {
+        eventSourceUrl: 'http://localhost:4321/pricing',
         fetchImpl: flakyFetch as unknown as typeof fetch,
       },
     );
     expect(recovered.ok).toBe(true);
     expect(recovered.telegramDispatched).toBe(true);
-    const cbKeyboard = JSON.parse(String(fallbackCalls[1].init?.body)).reply_markup.inline_keyboard;
-    expect(cbKeyboard[0][0].callback_data).toMatch(/^paid:LU-/);
 
     const badOriginFetch = vi.fn(async () => new Response('{"ok":true}', { status: 200 }));
     const badOriginRes = await processLeadSubmission(
       { ...validBase, attribution: undefined },
-      { TELEGRAM_BOT_TOKEN: '123456:TEST_TOKEN', ADMIN_ACTION_SECRET: 'alt_admin_sec' },
+      { TELEGRAM_BOT_TOKEN: '123456:TEST_TOKEN', TELEGRAM_CHAT_ID: '-100333' },
       { eventSourceUrl: 'not-a-valid-url', fetchImpl: badOriginFetch as unknown as typeof fetch },
     );
     expect(badOriginRes.ok).toBe(true);
   });
 
-  it('routes Telegram messages to TELEGRAM_CHAT_ID when set and enables live mode for email/webhook channels without Telegram', async () => {
-    const tgCalls: Array<{ url: string; chatId: string }> = [];
-    const tgFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      const u = String(url);
-      if (u.endsWith('/sendMessage')) {
-        tgCalls.push({ url: u, chatId: JSON.parse(String(init?.body)).chat_id });
-      }
-      return new Response('{"ok":true}', { status: 200 });
-    });
-
-    const singleChatRes = await processLeadSubmission(
-      validBase,
-      { TELEGRAM_BOT_TOKEN: 'bot_tok', TELEGRAM_CHAT_ID: '99887766' },
-      { fetchImpl: tgFetch as unknown as typeof fetch },
-    );
-    expect(singleChatRes.ok).toBe(true);
-    expect(singleChatRes.telegramDispatched).toBe(true);
-    expect(tgCalls.map((c) => c.chatId)).toEqual(['99887766']);
-
-    tgCalls.length = 0;
-    const multiChatRes = await processLeadSubmission(
-      validBase,
-      { TELEGRAM_BOT_TOKEN: 'bot_tok', TELEGRAM_CHAT_ID: ' 111222 , 333444 , ' },
-      { fetchImpl: tgFetch as unknown as typeof fetch },
-    );
-    expect(multiChatRes.ok).toBe(true);
-    expect(tgCalls.map((c) => c.chatId)).toEqual(['111222', '333444']);
-
+  it('enables live mode for email, Web3Forms, Formspree, and Sheets channels without Telegram', async () => {
     const channelCalls: Array<{ url: string; body: Record<string, unknown> }> = [];
     const channelFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       channelCalls.push({ url: String(url), body: JSON.parse(String(init?.body)) });

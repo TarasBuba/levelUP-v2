@@ -1,4 +1,4 @@
-import strategyData from '../data/strategy.json';
+import pricingRuntime from '../data/pricing_runtime.json';
 import type {
   AddonBreakdownItem,
   AddonId,
@@ -8,10 +8,9 @@ import type {
   QuoteInput,
   ServiceId,
 } from '../types/contracts';
-import { lookupPostalCode } from './postal';
 import { resolvePromo } from './promo';
 
-const PRICING = strategyData.pricing;
+const PRICING = pricingRuntime.pricing;
 
 const VALID_ADDON_IDS: readonly AddonId[] = [
   'inside_oven',
@@ -65,6 +64,18 @@ function normalizePackageService(service: ServiceId): PackageServiceId {
     return service;
   }
   return 'regular';
+}
+
+function normalizeAreaLabel(raw?: string): string {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) {
+    return '';
+  }
+  const compact = trimmed.replace(/[\s-]+/g, '').toUpperCase();
+  if (/^[A-Z]\d[A-Z](?:\d[A-Z]\d)?$/.test(compact)) {
+    return compact.length === 6 ? `${compact.slice(0, 3)} ${compact.slice(3)}` : compact;
+  }
+  return trimmed;
 }
 
 function buildAddonsBreakdown(
@@ -144,7 +155,6 @@ export function calculateQuote(input: QuoteInput): QuoteBreakdown {
   let basePriceCad: number;
   let extraBathroomFeeCad: number;
   let frequencyDiscountPct: number;
-  let competitorMedianCad: number;
 
   if (isHourly) {
     mode = 'hourly';
@@ -153,7 +163,6 @@ export function calculateQuote(input: QuoteInput): QuoteBreakdown {
     basePriceCad = hours * cleaners * PRICING.hourly.ratePerCleanerCad;
     extraBathroomFeeCad = 0;
     frequencyDiscountPct = HOURLY_FREQUENCY_DISCOUNT_PCT[frequency];
-    competitorMedianCad = PRICING.edmontonMarketBenchmarks.medianHourlyCad * hours * cleaners;
   } else {
     mode = 'flat_rate';
     const pkgId = normalizePackageService(input.service);
@@ -164,16 +173,6 @@ export function calculateQuote(input: QuoteInput): QuoteBreakdown {
     basePriceCad = pkg.baseByBedrooms[bedroomKey];
     extraBathroomFeeCad = (bathrooms - 1) * PRICING.extraBathroomFeeCad;
     frequencyDiscountPct = pkg.frequencyDiscountPct[frequency] ?? 0;
-
-    const mediansMap = PRICING.edmontonMarketBenchmarks.mediansCad as Record<
-      string,
-      Record<string, number> | undefined
-    >;
-    const serviceMedians = mediansMap[pkgId] ?? PRICING.edmontonMarketBenchmarks.mediansCad.regular;
-    const medianBedroomKey = `${bedrooms}bd` as keyof typeof PRICING.edmontonMarketBenchmarks.mediansCad.regular;
-    competitorMedianCad =
-      serviceMedians[medianBedroomKey] ??
-      PRICING.edmontonMarketBenchmarks.mediansCad.regular[medianBedroomKey];
   }
 
   const isMoveOutPackage = mode === 'flat_rate' && service === 'move_out';
@@ -182,8 +181,7 @@ export function calculateQuote(input: QuoteInput): QuoteBreakdown {
     isMoveOutPackage,
   );
 
-  const postalResult = input.postalCode ? lookupPostalCode(input.postalCode) : null;
-  const travelFeeCad = postalResult && postalResult.valid ? postalResult.travelFeeCad : 0;
+  const travelFeeCad = 0;
 
   const subtotalBeforeDiscountsCad =
     basePriceCad + extraBathroomFeeCad + addonsTotalCad + travelFeeCad;
@@ -208,7 +206,8 @@ export function calculateQuote(input: QuoteInput): QuoteBreakdown {
   );
 
   const estimatedGstCad = Math.round(finalPreTaxCad * PRICING.gstRate * 100) / 100;
-  const competitorSavingsCad = Math.max(0, competitorMedianCad - finalPreTaxCad);
+  const competitorMedianCad = 0;
+  const competitorSavingsCad = 0;
 
   return {
     mode,
@@ -237,13 +236,13 @@ export function buildSmsPrefillHref(
   customerName?: string,
 ): string {
   const cleanName = String(customerName ?? '').trim();
-  const cleanPostal = String(postalCode ?? '').trim().toUpperCase();
+  const cleanArea = normalizeAreaLabel(postalCode);
 
   const intro = cleanName
     ? `Hi LevelUp Cleaning! I'm ${cleanName} and I'd like to book `
     : `Hi LevelUp Cleaning! I'd like to book `;
 
-  const areaPart = cleanPostal ? ` in ${cleanPostal}` : '';
+  const areaPart = cleanArea ? ` in ${cleanArea}` : '';
   const promoPart =
     quote.promo.discountCad > 0 ? ` (includes $${quote.promo.discountCad} promo)` : '';
 

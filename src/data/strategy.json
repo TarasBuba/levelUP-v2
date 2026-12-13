@@ -1,5 +1,5 @@
 {
-  "version": "2026.11.23",
+  "version": "2026.12.13",
   "pricing": {
     "currency": "CAD",
     "gstRate": 0.05,
@@ -141,51 +141,7 @@
           "5bd": 615
         }
       }
-    },
-    "competitorComparison": [
-      {
-        "feature": "Flat-Rate Transparency",
-        "levelup": "Instant online CAD flat rate + $48/hr custom option (pre-tax + 5% AB GST where applicable)",
-        "edmontonMedian": "$50/hr median; flat rates often require phone quote",
-        "franchiseChains": "In-home estimate required; variable team-hour billing",
-        "kijijiCleaners": "Cash hourly estimates that frequently run over time"
-      },
-      {
-        "feature": "Move-Out Oven + Fridge + Cabinets Included ($135 Value)",
-        "levelup": "Included FREE in every Move-Out package ($135 saved automatically)",
-        "edmontonMedian": "Billed extra ($35–$60 each; +$120 to +$165 total)",
-        "franchiseChains": "A-la-carte add-on fees per appliance and cupboard",
-        "kijijiCleaners": "Rarely included; extra hours billed on the spot"
-      },
-      {
-        "feature": "$0 Upfront + Photo-Verified Walkthrough",
-        "levelup": "$0 deposit; pay only after 50-point on-site sign-off or SMS photo report",
-        "edmontonMedian": "Credit card hold or 25%–50% deposit upfront",
-        "franchiseChains": "Card on file charged automatically before walkthrough",
-        "kijijiCleaners": "No formal checklist or photo verification"
-      },
-      {
-        "feature": "100% Pet-Safe Botanical Formulas",
-        "levelup": "Standard on every clean — eucalyptus botanicals, zero bleach or ammonia",
-        "edmontonMedian": "Often a $15–$25 eco upgrade or mixed conventional sprays",
-        "franchiseChains": "Commercial chemical concentrates unless eco add-on requested",
-        "kijijiCleaners": "Client supplies products or harsh grocery bleach used"
-      },
-      {
-        "feature": "Same-Week Edmonton Dispatch",
-        "levelup": "Live open-slot tracker, direct SMS (+1 (780) 710-1503), $0 travel in Edmonton/St. Albert/Sherwood Park",
-        "edmontonMedian": "3–7 day wait; outer suburbs often incur $20–$35 fees",
-        "franchiseChains": "Call-centre routing with 1–2 week peak waitlists",
-        "kijijiCleaners": "Unpredictable solo availability and last-minute cancellations"
-      },
-      {
-        "feature": "Official Landlord Inspection Receipt",
-        "levelup": "Itemized Alberta RTA-ready Move-Out receipt emailed immediately on completion",
-        "edmontonMedian": "Generic invoice; checklist breakdown rarely attached",
-        "franchiseChains": "Standard payment receipt without room-by-room walkthrough notes",
-        "kijijiCleaners": "Cash e-Transfer only — no formal receipt for landlords"
-      }
-    ]
+    }
   },
   "promoEngine": {
     "defaultMode": "tiered",
@@ -632,7 +588,7 @@
             "content_name": "Edmonton Move-Out Inspection Clean",
             "content_category": "move_out",
             "currency": "CAD",
-            "value": 310
+            "value": 319
           }
         },
         "Lead": {
@@ -721,7 +677,7 @@
             "content_name": "Edmonton 50-Point Deep Reset",
             "content_category": "deep_clean",
             "currency": "CAD",
-            "value": 350
+            "value": 299
           }
         },
         "Lead": {
@@ -812,7 +768,7 @@
             "content_name": "Edmonton Pet-Safe Botanical Clean",
             "content_category": "regular",
             "currency": "CAD",
-            "value": 215
+            "value": 225
           }
         },
         "Lead": {

@@ -1,0 +1,130 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import siteContext from '../data/site_context_lock.json';
+import type { PageSeoConfig } from '../types/contracts';
+
+const { brand } = siteContext;
+
+const seoConfig: PageSeoConfig = {
+  title: 'Page Not Found (404) | LevelUp Cleaning Edmonton',
+  description:
+    'The LevelUp Cleaning page you requested could not be found. Return to our Edmonton flat-rate calculator, review transparent pricing, or text our local team.',
+  canonicalPath: '/404',
+  noindex: true,
+  breadcrumbs: [
+    { name: 'Home', path: '/' },
+    { name: 'Page Not Found', path: '/404' },
+  ],
+};
+
+const smsHelpHref = `sms:${brand.phoneE164}?&body=${encodeURIComponent(
+  "Hi LevelUp Cleaning! I'm looking for a cleaning quote in Edmonton.",
+)}`;
+
+const quickLinks = [
+  {
+    href: '/',
+    title: 'Home',
+    detail: 'Overview of our Edmonton eco-cleaning team, standards, and instant quote tool.',
+  },
+  {
+    href: '/#quote-calculator',
+    title: 'Get Instant Price',
+    detail: 'Calculate a pre-tax CAD flat-rate or $48/hr estimate in 30 seconds with $0 upfront deposit.',
+  },
+  {
+    href: '/pricing',
+    title: 'Transparent Pricing',
+    detail: 'Full package rates from $129 CAD (+ 5% AB GST where applicable) across Edmonton, St. Albert & Sherwood Park.',
+  },
+  {
+    href: '/move-out-cleaning-edmonton',
+    title: 'Move-Out / Move-In Inspection Clean',
+    detail: 'Inside oven, fridge & cabinets included free ($135 value) with an Alberta RTA-ready receipt.',
+  },
+  {
+    href: '/checklist',
+    title: '50-Point Cleaning Checklist',
+    detail: 'Room-by-room botanical care breakdown reviewed at walkthrough sign-off before payment.',
+  },
+];
+---
+
+<MainLayout seoConfig={seoConfig} ctaHref="/#quote-calculator">
+  <section class="py-16 sm:py-24">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div class="rounded-lg border border-spruce/15 bg-[#FFFDF9] p-6 sm:p-10 space-y-8">
+        <div class="space-y-4 border-b border-spruce/12 pb-7">
+          <p class="text-xs font-semibold uppercase tracking-wider text-eucalyptus">
+            404 • Page Not Found • Edmonton, AB
+          </p>
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold leading-tight text-spruce">
+            We couldn&rsquo;t find that page.
+          </h1>
+          <p class="max-w-2xl text-base leading-relaxed text-spruce/80">
+            The link may have moved or expired. Use the shortcuts below to calculate your flat-rate Edmonton clean with $0 upfront deposit, or text our local dispatch team directly.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a
+              href="/#quote-calculator"
+              class="inline-flex min-h-[46px] items-center justify-center rounded-md bg-eucalyptus px-5 py-2.5 text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover"
+            >
+              Get Instant Price
+            </a>
+            <a
+              href="/"
+              class="inline-flex min-h-[46px] items-center justify-center rounded-md border border-spruce/25 bg-linen px-5 py-2.5 text-sm font-semibold text-spruce transition hover:border-eucalyptus"
+            >
+              Home
+            </a>
+            <a
+              href="/pricing"
+              class="inline-flex min-h-[46px] items-center justify-center rounded-md border border-spruce/25 bg-linen px-5 py-2.5 text-sm font-semibold text-spruce transition hover:border-eucalyptus"
+            >
+              Pricing
+            </a>
+            <a
+              href={smsHelpHref}
+              class="inline-flex min-h-[46px] items-center justify-center rounded-md border border-eucalyptus/40 bg-card px-5 py-2.5 text-sm font-semibold text-spruce transition hover:border-eucalyptus"
+            >
+              SMS {brand.phoneDisplay}
+            </a>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <p class="text-xs font-semibold uppercase tracking-wider text-spruce/70">
+            Popular Edmonton Pages
+          </p>
+          <ul class="divide-y divide-spruce/15 border-y border-spruce/15">
+            {quickLinks.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="flex min-h-[54px] flex-col sm:flex-row sm:items-center sm:justify-between gap-1 py-3.5 transition hover:text-eucalyptus"
+                >
+                  <span class="text-sm font-semibold text-spruce">{item.title}</span>
+                  <span class="text-xs sm:text-sm text-spruce/75">{item.detail}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs sm:text-sm text-spruce/80">
+          <span>
+            Need quick help from our Edmonton crew? Call or text{' '}
+            <a href={smsHelpHref} class="font-semibold text-eucalyptus underline underline-offset-4 hover:text-spruce">
+              {brand.phoneDisplay}
+            </a>
+            .
+          </span>
+          <span class="font-mono tabular-nums text-xs text-spruce/70">
+            $0 Upfront • Pay After Walkthrough Sign-Off
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+</MainLayout>

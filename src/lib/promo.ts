@@ -1,8 +1,8 @@
-import strategyData from '../data/strategy.json';
+import pricingRuntime from '../data/pricing_runtime.json';
 import type { PromoPreset, PromoResolution, PromoTier } from '../types/contracts';
 
-const PROMO_PRESETS: Record<string, PromoPreset> = strategyData.promoEngine.presets;
-const PROMO_TIERS: PromoTier[] = [...strategyData.promoEngine.tiers].sort(
+const PROMO_PRESETS: Record<string, PromoPreset> = pricingRuntime.promoEngine.presets;
+const PROMO_TIERS: PromoTier[] = [...pricingRuntime.promoEngine.tiers].sort(
   (a, b) => b.minSubtotalCad - a.minSubtotalCad,
 );
 

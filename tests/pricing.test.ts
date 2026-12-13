@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest';
+import pricingRuntime from '../src/data/pricing_runtime.json';
 import { buildSmsPrefillHref, calculateQuote } from '../src/lib/pricing';
 import type { Frequency, ServiceId } from '../src/types/contracts';
 
 describe('pricing.ts — Hybrid flat-rate & hourly quote engine', () => {
+  it('uses slim pricing_runtime.json with zero FSA directory and zero competitorComparison arrays', () => {
+    const runtimeRecord = pricingRuntime as Record<string, unknown>;
+    const pricingRecord = pricingRuntime.pricing as Record<string, unknown>;
+    expect(runtimeRecord).not.toHaveProperty('fsaDirectory');
+    expect(runtimeRecord).not.toHaveProperty('adFunnels');
+    expect(pricingRecord).not.toHaveProperty('competitorComparison');
+    expect(pricingRecord).not.toHaveProperty('edmontonMarketBenchmarks');
+    expect(pricingRuntime.pricing.packages.regular.baseByBedrooms['1']).toBe(139);
+    expect(pricingRuntime.pricing.packages.deep_clean.baseByBedrooms['1']).toBe(219);
+    expect(pricingRuntime.pricing.packages.move_out.baseByBedrooms['1']).toBe(245);
+    expect(pricingRuntime.pricing.packages.airbnb.baseByBedrooms['1']).toBe(129);
+  });
+
   it('computes flat-rate packages across 1–5 bedrooms, extra bathrooms, and clamped inputs', () => {
     const regular1 = calculateQuote({
       mode: 'flat_rate',
@@ -17,8 +31,8 @@ describe('pricing.ts — Hybrid flat-rate & hourly quote engine', () => {
     expect(regular1.promo.discountCad).toBe(0);
     expect(regular1.finalPreTaxCad).toBe(139);
     expect(regular1.estimatedGstCad).toBe(6.95);
-    expect(regular1.competitorMedianCad).toBe(145);
-    expect(regular1.competitorSavingsCad).toBe(6);
+    expect(regular1.competitorMedianCad).toBe(0);
+    expect(regular1.competitorSavingsCad).toBe(0);
 
     const regular2 = calculateQuote({
       mode: 'flat_rate',
@@ -64,16 +78,17 @@ describe('pricing.ts — Hybrid flat-rate & hourly quote engine', () => {
       mode: 'flat_rate',
       service: 'deep_clean',
       bedrooms: 4,
-      bathrooms: 3,
+      bathrooms: 4,
       postalCode: 'T8L',
     });
     expect(deep4.basePriceCad).toBe(425);
-    expect(deep4.extraBathroomFeeCad).toBe(50);
-    expect(deep4.travelFeeCad).toBe(15);
-    expect(deep4.subtotalBeforeDiscountsCad).toBe(490);
+    expect(deep4.extraBathroomFeeCad).toBe(75);
+    expect(deep4.travelFeeCad).toBe(0);
+    expect(deep4.subtotalBeforeDiscountsCad).toBe(500);
+    expect(deep4.promo.appliedCode).toBe('tier_75');
     expect(deep4.promo.discountCad).toBe(75);
-    expect(deep4.finalPreTaxCad).toBe(415);
-    expect(deep4.estimatedGstCad).toBe(20.75);
+    expect(deep4.finalPreTaxCad).toBe(425);
+    expect(deep4.estimatedGstCad).toBe(21.25);
 
     const clampedLow = calculateQuote({
       mode: 'flat_rate',
@@ -140,7 +155,7 @@ describe('pricing.ts — Hybrid flat-rate & hourly quote engine', () => {
     expect(moveOutWeekly.frequencyDiscountCad).toBe(0);
   });
 
-  it('computes hourly mode ($48/hr, clamped 3..10h and 1..3 cleaners) and Airbnb competitorMedianCad fallback', () => {
+  it('computes hourly mode ($48/hr, clamped 3..10h and 1..3 cleaners) and Airbnb package cleanly', () => {
     const hourlyDefault = calculateQuote({
       mode: 'hourly',
       service: 'hourly',
@@ -149,7 +164,8 @@ describe('pricing.ts — Hybrid flat-rate & hourly quote engine', () => {
     });
     expect(hourlyDefault.mode).toBe('hourly');
     expect(hourlyDefault.basePriceCad).toBe(144);
-    expect(hourlyDefault.competitorMedianCad).toBe(150);
+    expect(hourlyDefault.competitorMedianCad).toBe(0);
+    expect(hourlyDefault.competitorSavingsCad).toBe(0);
 
     const hourlyMax = calculateQuote({
       mode: 'flat_rate',
@@ -162,7 +178,7 @@ describe('pricing.ts — Hybrid flat-rate & hourly quote engine', () => {
     expect(hourlyMax.basePriceCad).toBe(1440);
     expect(hourlyMax.frequencyDiscountPct).toBe(10);
     expect(hourlyMax.frequencyDiscountCad).toBe(144);
-    expect(hourlyMax.competitorMedianCad).toBe(1500);
+    expect(hourlyMax.competitorMedianCad).toBe(0);
 
     const airbnb2 = calculateQuote({
       mode: 'flat_rate',
@@ -173,7 +189,7 @@ describe('pricing.ts — Hybrid flat-rate & hourly quote engine', () => {
     });
     expect(airbnb2.basePriceCad).toBe(169);
     expect(airbnb2.addonsTotalCad).toBe(100);
-    expect(airbnb2.competitorMedianCad).toBe(189);
+    expect(airbnb2.competitorMedianCad).toBe(0);
     expect(airbnb2.competitorSavingsCad).toBe(0);
   });
 
@@ -212,7 +228,7 @@ describe('pricing.ts — Hybrid flat-rate & hourly quote engine', () => {
     expect(floorClamped.estimatedGstCad).toBe(4.75);
   });
 
-  it('builds 1-tap pre-filled SMS href with and without optional customer/postal/promo details', () => {
+  it('builds 1-tap pre-filled SMS href with postal code, area label, or minimal defaults', () => {
     const quote = calculateQuote({
       mode: 'flat_rate',
       service: 'move_out',
@@ -229,6 +245,12 @@ describe('pricing.ts — Hybrid flat-rate & hourly quote engine', () => {
     expect(decodedFull).toContain('in T6W');
     expect(decodedFull).toContain('+ 5% AB GST where applicable');
     expect(decodedFull).toContain('(includes $50 promo)');
+
+    const sixCharHref = buildSmsPrefillHref(quote, 't6w1a2', 'Jordan');
+    expect(decodeURIComponent(sixCharHref.split('body=')[1])).toContain('in T6W 1A2');
+
+    const cityHref = buildSmsPrefillHref(quote, 'Edmonton', 'Jordan');
+    expect(decodeURIComponent(cityHref.split('body=')[1])).toContain('in Edmonton');
 
     const noPromoQuote = {
       ...quote,

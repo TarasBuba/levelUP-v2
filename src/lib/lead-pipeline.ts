@@ -4,6 +4,7 @@ import type {
   B2BPartnerDetails,
   Frequency,
   GiftCertificateDetails,
+  LeadPipelineEnv,
   LeadSubmissionPayload,
   LeadSubmissionResult,
   LeadType,
@@ -13,16 +14,10 @@ import type {
   ServiceId,
   SnapPhotoAttachment,
 } from '../types/contracts';
-import { buildSignedAdminUrl } from './admin-signing';
-import {
-  buildCapiEventPayload,
-  type CapiEnv,
-  dispatchMetaCapiEvent,
-} from './capi';
+import { buildCapiEventPayload, dispatchMetaCapiEvent } from './capi';
 import {
   dispatchGoogleSheetsLead,
   dispatchWebhookFormProvider,
-  type LeadLedgerEnv,
   type LeadLedgerRecord,
   saveLeadRecord,
   sendAdminNotificationEmail,
@@ -30,12 +25,20 @@ import {
 } from './lead-ledger';
 import { lookupPostalCode } from './postal';
 import { buildSmsPrefillHref, calculateQuote } from './pricing';
+import {
+  createFetchTimeoutSignal,
+  isAllowedLeadOrigin,
+  resolveAllowedOrigin,
+} from './rate-limit';
 
-export const AUTHORIZED_TELEGRAM_ADMIN_IDS = ['633982504', '332623386'] as const;
+export type { LeadPipelineEnv };
 
 const ALLOWED_PHOTO_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_SNAP_PHOTOS = 2;
-const MAX_SNAP_PHOTO_BASE64_CHARS = 2_500_000;
+const MAX_SNAP_PHOTO_BYTES = 2_000_000;
+const MAX_SNAP_PHOTO_BASE64_CHARS = 2_800_000;
+const MIN_FORM_FILL_MS = 1200;
+const MAX_FUTURE_CLOCK_SKEW_MS = 60_000;
 
 const VALID_LEAD_TYPES: readonly LeadType[] = [
   'residential_quote',
@@ -76,24 +79,32 @@ const VALID_GIFT_DELIVERY: readonly GiftCertificateDetails['deliveryMethod'][] =
   'printable_pdf',
 ];
 
-export interface LeadPipelineEnv extends CapiEnv, LeadLedgerEnv {
-  TELEGRAM_BOT_TOKEN?: string;
-  TELEGRAM_CHAT_ID?: string;
-  TELEGRAM_WEBHOOK_SECRET?: string;
-  ADMIN_ACTION_SECRET?: string;
-}
-
 export interface LeadRequestMeta {
   clientIpAddress?: string;
   clientUserAgent?: string;
   eventSourceUrl?: string;
   fetchImpl?: typeof fetch;
+  waitUntil?: (promise: Promise<unknown>) => void;
+  nowMs?: number;
 }
 
-interface TelegramInlineButton {
-  text: string;
-  url?: string;
-  callback_data?: string;
+export function parseTelegramChatIds(raw?: string): string[] {
+  return String(raw ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+}
+
+export function parseTelegramTopicId(raw?: string | number): number | undefined {
+  if (typeof raw === 'number') {
+    return Number.isInteger(raw) && raw > 0 ? raw : undefined;
+  }
+  const trimmed = String(raw ?? '').trim();
+  if (!/^\d+$/.test(trimmed)) {
+    return undefined;
+  }
+  const parsed = Number.parseInt(trimmed, 10);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 export function escapeTelegramHtml(text: string): string {
@@ -157,6 +168,56 @@ function sanitizeAttribution(raw: unknown): AttributionData | undefined {
   };
 }
 
+export function decodeBase64ToBytes(rawBase64: string): Uint8Array {
+  const cleaned = rawBase64
+    .trim()
+    .replace(/^data:image\/(?:jpeg|png|webp);base64,/i, '')
+    .replace(/\s+/g, '')
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
+
+  if (!cleaned || !/^[A-Za-z0-9+/=]+$/.test(cleaned)) {
+    throw new Error('Invalid base64 payload.');
+  }
+
+  const padded = cleaned.padEnd(Math.ceil(cleaned.length / 4) * 4, '=');
+  const binary = globalThis.atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+export function matchesPhotoMagicBytes(bytes: Uint8Array, mimeType: string): boolean {
+  if (mimeType === 'image/jpeg') {
+    return bytes.byteLength >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (mimeType === 'image/png') {
+    return (
+      bytes.byteLength >= 4 &&
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47
+    );
+  }
+  if (mimeType === 'image/webp') {
+    return (
+      bytes.byteLength >= 12 &&
+      bytes[0] === 0x52 &&
+      bytes[1] === 0x49 &&
+      bytes[2] === 0x46 &&
+      bytes[3] === 0x46 &&
+      bytes[8] === 0x57 &&
+      bytes[9] === 0x45 &&
+      bytes[10] === 0x42 &&
+      bytes[11] === 0x50
+    );
+  }
+  return false;
+}
+
 function parseQuoteInput(
   rawQuote: unknown,
   postalCode: string,
@@ -218,6 +279,7 @@ function parseQuoteInput(
 
 export function validateLeadPayload(
   body: unknown,
+  nowMs = Date.now(),
 ): { valid: true; data: LeadSubmissionPayload } | { valid: false; error: string } {
   if (!isPlainObject(body)) {
     return { valid: false, error: 'Request body must be a JSON object.' };
@@ -225,6 +287,20 @@ export function validateLeadPayload(
 
   if (body.honeypot !== undefined && body.honeypot !== null && String(body.honeypot).trim() !== '') {
     return { valid: false, error: 'Automated submission rejected.' };
+  }
+
+  let formStartedAtMs: number | undefined;
+  if (body.formStartedAtMs !== undefined && body.formStartedAtMs !== null) {
+    if (typeof body.formStartedAtMs !== 'number' || !Number.isFinite(body.formStartedAtMs)) {
+      return { valid: false, error: 'Invalid form timing metadata.' };
+    }
+    if (
+      nowMs - body.formStartedAtMs < MIN_FORM_FILL_MS ||
+      body.formStartedAtMs > nowMs + MAX_FUTURE_CLOCK_SKEW_MS
+    ) {
+      return { valid: false, error: 'Automated submission rejected.' };
+    }
+    formStartedAtMs = Math.floor(body.formStartedAtMs);
   }
 
   let leadType: LeadType = 'residential_quote';
@@ -388,7 +464,28 @@ export function validateLeadPayload(
       ) {
         return {
           valid: false,
-          error: 'Each Snap & Lock photo must be non-empty and at most 2,500,000 characters.',
+          error: 'Each Snap & Lock photo must be non-empty and at most 2 MB.',
+        };
+      }
+      let decodedBytes: Uint8Array;
+      try {
+        decodedBytes = decodeBase64ToBytes(item.base64Data);
+      } catch {
+        return {
+          valid: false,
+          error: 'Snap & Lock photo contains invalid base64 image data.',
+        };
+      }
+      if (decodedBytes.byteLength === 0 || decodedBytes.byteLength > MAX_SNAP_PHOTO_BYTES) {
+        return {
+          valid: false,
+          error: 'Each Snap & Lock photo must be non-empty and at most 2 MB.',
+        };
+      }
+      if (!matchesPhotoMagicBytes(decodedBytes, item.mimeType)) {
+        return {
+          valid: false,
+          error: 'Snap & Lock photo binary signature does not match declared image type.',
         };
       }
       const filename =
@@ -418,6 +515,7 @@ export function validateLeadPayload(
     ...(notes ? { notes } : {}),
     caslSmsConsent: true,
     honeypot: '',
+    ...(formStartedAtMs !== undefined ? { formStartedAtMs } : {}),
     quoteInput,
     ...(b2bDetails ? { b2bDetails } : {}),
     ...(giftDetails ? { giftDetails } : {}),
@@ -452,9 +550,13 @@ export function formatTelegramLeadMessage(
     }
     lines.push(`📍 <b>Primary Zone:</b> ${safeArea} (<code>${safePostal}</code>)`);
     lines.push('');
-    lines.push(`💼 <b>Partner Role:</b> ${escapeTelegramHtml(formatB2bRoleLabel(data.b2bDetails.companyOrRole))}`);
+    lines.push(
+      `💼 <b>Partner Role:</b> ${escapeTelegramHtml(formatB2bRoleLabel(data.b2bDetails.companyOrRole))}`,
+    );
     lines.push(`🏘 <b>Properties / Units:</b> ${data.b2bDetails.propertiesCount}`);
-    lines.push(`⏰ <b>Turnover Window:</b> ${escapeTelegramHtml(data.b2bDetails.preferredTurnoverWindow)}`);
+    lines.push(
+      `⏰ <b>Turnover Window:</b> ${escapeTelegramHtml(data.b2bDetails.preferredTurnoverWindow)}`,
+    );
     lines.push(`🔁 <b>Cadence:</b> ${escapeTelegramHtml(data.b2bDetails.monthlyFrequency)}`);
     if (data.notes) {
       lines.push(`📝 <b>Notes:</b> ${escapeTelegramHtml(data.notes)}`);
@@ -487,7 +589,9 @@ export function formatTelegramLeadMessage(
     lines.push(`🎀 <b>Recipient:</b> ${escapeTelegramHtml(data.giftDetails.recipientName)}`);
     lines.push(`📬 <b>Delivery:</b> ${escapeTelegramHtml(data.giftDetails.deliveryMethod)}`);
     if (data.giftDetails.personalMessage) {
-      lines.push(`💌 <b>Card Message:</b> ${escapeTelegramHtml(data.giftDetails.personalMessage)}`);
+      lines.push(
+        `💌 <b>Card Message:</b> ${escapeTelegramHtml(data.giftDetails.personalMessage)}`,
+      );
     }
     if (data.notes) {
       lines.push(`📝 <b>Notes:</b> ${escapeTelegramHtml(data.notes)}`);
@@ -587,93 +691,36 @@ export function formatTelegramLeadMessage(
   return lines.join('\n');
 }
 
-function decodeBase64ToBytes(rawBase64: string): Uint8Array {
-  const cleaned = rawBase64
-    .trim()
-    .replace(/^data:image\/(?:jpeg|png|webp);base64,/i, '')
-    .replace(/\s+/g, '')
-    .replace(/-/g, '+')
-    .replace(/_/g, '/');
-
-  const padded = cleaned.padEnd(Math.ceil(cleaned.length / 4) * 4, '=');
-  const binary = globalThis.atob(padded);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes;
-}
-
 function generateCompactLeadId(): string {
   const uuidHex = globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase();
   return `LU-${uuidHex}`;
 }
 
-function resolveHttpsOrigin(eventSourceUrl?: string): string {
-  if (eventSourceUrl) {
-    try {
-      const parsed = new URL(eventSourceUrl);
-      if (parsed.protocol === 'https:') {
-        return parsed.origin;
-      }
-    } catch {
-      return 'https://levelupcleaning.ca';
-    }
-  }
-  return 'https://levelupcleaning.ca';
+export function resolveHttpsOrigin(eventSourceUrl?: string, env?: LeadPipelineEnv): string {
+  return resolveAllowedOrigin(eventSourceUrl, env);
 }
 
-async function buildTelegramInlineKeyboard(
-  leadId: string,
-  data: LeadSubmissionPayload,
-  quote: QuoteBreakdown,
-  signingSecret: string,
-  origin: string,
-): Promise<TelegramInlineButton[][]> {
-  if (signingSecret) {
-    const [confirmPriceUrl, markPaidUrl] = await Promise.all([
-      buildSignedAdminUrl(
-        origin,
-        {
-          action: 'confirm_price',
-          leadId,
-          amountCad: quote.finalPreTaxCad,
-          service: quote.service,
-          name: data.name,
-          phone: data.phone,
-        },
-        signingSecret,
-      ),
-      buildSignedAdminUrl(
-        origin,
-        {
-          action: 'mark_paid',
-          leadId,
-          amountCad: quote.finalPreTaxCad,
-          service: quote.service,
-          name: data.name,
-        },
-        signingSecret,
-      ),
-    ]);
-
-    return [
-      [
-        { text: '📸 Price Confirmed → SMS', url: confirmPriceUrl },
-        { text: `💰 Paid $${quote.finalPreTaxCad} CAD`, url: markPaidUrl },
-      ],
-    ];
+function resolveSafeEventSourceUrl(
+  rawEventSourceUrl: string | undefined,
+  landingPath: string | undefined,
+  env?: LeadPipelineEnv,
+): string {
+  if (rawEventSourceUrl?.trim()) {
+    try {
+      const parsed = new URL(rawEventSourceUrl.trim());
+      if (isAllowedLeadOrigin(parsed.origin, env)) {
+        return `${parsed.origin}${parsed.pathname}${parsed.search}`;
+      }
+    } catch {
+      void 0;
+    }
   }
 
-  const callbackData = `paid:${leadId}:${quote.finalPreTaxCad}:${quote.service}`;
-  return [
-    [
-      {
-        text: `💰 Paid $${quote.finalPreTaxCad} CAD`,
-        callback_data: callbackData,
-      },
-    ],
-  ];
+  const origin = resolveHttpsOrigin(undefined, env);
+  if (landingPath) {
+    return `${origin}${landingPath.startsWith('/') ? '' : '/'}${landingPath}`;
+  }
+  return `${origin}/`;
 }
 
 async function dispatchTelegramAlerts(
@@ -682,45 +729,32 @@ async function dispatchTelegramAlerts(
   quote: QuoteBreakdown,
   postal: PostalLookupResult,
   botToken: string,
-  signingSecret: string,
-  origin: string,
+  targetChatIds: readonly string[],
+  topicId: number | undefined,
   fetchImpl: typeof fetch,
-  chatIdOverride?: string,
 ): Promise<boolean> {
   const htmlMessage = formatTelegramLeadMessage(leadId, data, quote, postal);
-  const inlineKeyboard = await buildTelegramInlineKeyboard(
-    leadId,
-    data,
-    quote,
-    signingSecret,
-    origin,
-  );
   const sendMessageUrl = `https://api.telegram.org/bot${botToken}/sendMessage`;
   const sendPhotoUrl = `https://api.telegram.org/bot${botToken}/sendPhoto`;
-
-  const customChatIds = (chatIdOverride ?? '')
-    .split(',')
-    .map((id) => id.trim())
-    .filter(Boolean);
-  const targetChatIds: readonly string[] =
-    customChatIds.length > 0 ? customChatIds : AUTHORIZED_TELEGRAM_ADMIN_IDS;
 
   let anyMessageSent = false;
 
   for (const chatId of targetChatIds) {
     try {
+      const messageBody: Record<string, unknown> = {
+        chat_id: chatId,
+        text: htmlMessage,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
+      };
+      if (topicId !== undefined) {
+        messageBody.message_thread_id = topicId;
+      }
       const msgRes = await fetchImpl(sendMessageUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: htmlMessage,
-          parse_mode: 'HTML',
-          disable_web_page_preview: true,
-          reply_markup: {
-            inline_keyboard: inlineKeyboard,
-          },
-        }),
+        body: JSON.stringify(messageBody),
+        signal: createFetchTimeoutSignal(),
       });
 
       if (msgRes.ok) {
@@ -742,6 +776,9 @@ async function dispatchTelegramAlerts(
           const blob = new Blob([arrayBuffer], { type: photo.mimeType });
           const formData = new FormData();
           formData.append('chat_id', chatId);
+          if (topicId !== undefined) {
+            formData.append('message_thread_id', String(topicId));
+          }
           formData.append(
             'caption',
             `📸 Snap & Lock (${i + 1}/${data.snapPhotos.length}) — #${leadId} (${data.name})`.slice(
@@ -754,6 +791,7 @@ async function dispatchTelegramAlerts(
           await fetchImpl(sendPhotoUrl, {
             method: 'POST',
             body: formData,
+            signal: createFetchTimeoutSignal(),
           });
         } catch {
           continue;
@@ -770,10 +808,13 @@ export async function processLeadSubmission(
   env?: LeadPipelineEnv,
   meta?: LeadRequestMeta,
 ): Promise<LeadSubmissionResult> {
-  const hasTelegramSecret = Boolean(env?.TELEGRAM_BOT_TOKEN?.trim());
+  const telegramBotToken = env?.TELEGRAM_BOT_TOKEN?.trim() ?? '';
+  const telegramChatIds = parseTelegramChatIds(env?.TELEGRAM_CHAT_ID);
+  const telegramTopicId = parseTelegramTopicId(env?.TELEGRAM_TOPIC_ID);
+  const hasTelegramConfig = Boolean(telegramBotToken && telegramChatIds.length > 0);
   const hasCapiSecrets = Boolean(env?.META_PIXEL_ID?.trim() && env?.META_CAPI_TOKEN?.trim());
   const mode: 'live' | 'demo' =
-    hasTelegramSecret ||
+    hasTelegramConfig ||
     hasCapiSecrets ||
     Boolean(env?.RESEND_API_KEY?.trim()) ||
     Boolean(env?.WEB3FORMS_ACCESS_KEY?.trim()) ||
@@ -782,7 +823,7 @@ export async function processLeadSubmission(
       ? 'live'
       : 'demo';
 
-  const validation = validateLeadPayload(body);
+  const validation = validateLeadPayload(body, meta?.nowMs);
   if (!validation.valid) {
     return {
       ok: false,
@@ -818,15 +859,11 @@ export async function processLeadSubmission(
   const smsPrefillHref = buildSmsPrefillHref(quote, postal.normalizedFsa, data.name);
   const fetcher = meta?.fetchImpl ?? globalThis.fetch;
 
-  const eventSourceUrl =
-    meta?.eventSourceUrl?.trim() ||
-    (data.attribution?.landingPath
-      ? `https://levelupcleaning.ca${data.attribution.landingPath.startsWith('/') ? '' : '/'}${data.attribution.landingPath}`
-      : 'https://levelupcleaning.ca/');
-
-  const signingSecret =
-    env?.TELEGRAM_WEBHOOK_SECRET?.trim() || env?.ADMIN_ACTION_SECRET?.trim() || '';
-  const origin = resolveHttpsOrigin(eventSourceUrl);
+  const eventSourceUrl = resolveSafeEventSourceUrl(
+    meta?.eventSourceUrl,
+    data.attribution?.landingPath,
+    env,
+  );
 
   const ledgerRecord: LeadLedgerRecord = {
     leadId,
@@ -853,34 +890,7 @@ export async function processLeadSubmission(
     snapPhotosCount: data.snapPhotos?.length ?? 0,
   };
 
-  let telegramDispatched = false;
-  if (hasTelegramSecret && env?.TELEGRAM_BOT_TOKEN) {
-    telegramDispatched = await dispatchTelegramAlerts(
-      leadId,
-      data,
-      quote,
-      postal,
-      env.TELEGRAM_BOT_TOKEN.trim(),
-      signingSecret,
-      origin,
-      fetcher,
-      env.TELEGRAM_CHAT_ID,
-    );
-  }
-
-  const [
-    ledgerSaved,
-    sheetsDispatched,
-    confirmationEmailSent,
-    adminEmailSent,
-    formProviderDispatched,
-  ] = await Promise.all([
-    saveLeadRecord(ledgerRecord, env, fetcher),
-    dispatchGoogleSheetsLead(ledgerRecord, env, fetcher),
-    sendCustomerConfirmationEmail(data, leadId, quote, env, fetcher),
-    sendAdminNotificationEmail(ledgerRecord, env, fetcher),
-    dispatchWebhookFormProvider(ledgerRecord, env, fetcher),
-  ]);
+  const ledgerSaved = await saveLeadRecord(ledgerRecord, env, fetcher);
 
   const capiPayload = await buildCapiEventPayload({
     eventName: 'Lead',
@@ -902,7 +912,32 @@ export async function processLeadSubmission(
     externalId: leadId,
   });
 
-  const capiResult = await dispatchMetaCapiEvent(capiPayload, env, fetcher);
+  const [
+    telegramDispatched,
+    sheetsDispatched,
+    confirmationEmailSent,
+    adminEmailSent,
+    formProviderDispatched,
+    capiResult,
+  ] = await Promise.all([
+    hasTelegramConfig
+      ? dispatchTelegramAlerts(
+          leadId,
+          data,
+          quote,
+          postal,
+          telegramBotToken,
+          telegramChatIds,
+          telegramTopicId,
+          fetcher,
+        )
+      : Promise.resolve(false),
+    dispatchGoogleSheetsLead(ledgerRecord, env, fetcher),
+    sendCustomerConfirmationEmail(data, leadId, quote, env, fetcher),
+    sendAdminNotificationEmail(ledgerRecord, env, fetcher),
+    dispatchWebhookFormProvider(ledgerRecord, env, fetcher),
+    dispatchMetaCapiEvent(capiPayload, env, fetcher),
+  ]);
 
   return {
     ok: true,

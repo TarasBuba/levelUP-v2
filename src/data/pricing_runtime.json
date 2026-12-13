@@ -1,0 +1,188 @@
+{
+  "version": "2026.12.13",
+  "pricing": {
+    "currency": "CAD",
+    "gstRate": 0.05,
+    "taxDisplayNote": "+ 5% AB GST where applicable",
+    "minimumFloorCad": 95,
+    "extraBathroomFeeCad": 25,
+    "hourly": {
+      "ratePerCleanerCad": 48,
+      "minHours": 3,
+      "maxHours": 10,
+      "minCleaners": 1,
+      "maxCleaners": 3
+    },
+    "packages": {
+      "regular": {
+        "title": "Recurring Eco-Maintenance",
+        "baseByBedrooms": {
+          "1": 139,
+          "2": 179,
+          "3": 225,
+          "4": 279,
+          "5": 335
+        },
+        "frequencyDiscountPct": {
+          "one_time": 0,
+          "monthly": 5,
+          "biweekly": 10,
+          "weekly": 15
+        }
+      },
+      "deep_clean": {
+        "title": "The LevelUp 50-Point Deep Reset",
+        "baseByBedrooms": {
+          "1": 219,
+          "2": 299,
+          "3": 369,
+          "4": 425,
+          "5": 499
+        },
+        "frequencyDiscountPct": {
+          "one_time": 0,
+          "monthly": 5,
+          "biweekly": 10,
+          "weekly": 15
+        }
+      },
+      "move_out": {
+        "title": "Move-Out / Move-In Inspection Clean",
+        "baseByBedrooms": {
+          "1": 245,
+          "2": 319,
+          "3": 409,
+          "4": 509,
+          "5": 595
+        },
+        "includedAddonsFree": [
+          "inside_oven",
+          "inside_fridge",
+          "inside_cabinets"
+        ],
+        "frequencyDiscountPct": {
+          "one_time": 0,
+          "monthly": 0,
+          "biweekly": 0,
+          "weekly": 0
+        }
+      },
+      "airbnb": {
+        "title": "Airbnb & Short-Term 5-Star Turnover",
+        "baseByBedrooms": {
+          "1": 129,
+          "2": 169,
+          "3": 225,
+          "4": 285,
+          "5": 339
+        },
+        "frequencyDiscountPct": {
+          "one_time": 0,
+          "monthly": 5,
+          "biweekly": 10,
+          "weekly": 15
+        }
+      }
+    },
+    "addons": {
+      "inside_oven": {
+        "label": "Inside Oven & Glass Degrease",
+        "priceCad": 45
+      },
+      "inside_fridge": {
+        "label": "Inside Fridge & Crisper Sanitize",
+        "priceCad": 45
+      },
+      "inside_cabinets": {
+        "label": "Inside Kitchen & Bath Cabinets",
+        "priceCad": 45
+      },
+      "interior_windows": {
+        "label": "Interior Windows, Tracks & Sills",
+        "priceCad": 50
+      },
+      "wall_spot_wash": {
+        "label": "Wall Scuff & Door Frame Detailing",
+        "priceCad": 45
+      },
+      "heavy_pet_hair": {
+        "label": "Heavy Pet Fur HEPA Extraction",
+        "priceCad": 35
+      },
+      "basement_suite": {
+        "label": "Finished Basement Level",
+        "priceCad": 65
+      }
+    }
+  },
+  "promoEngine": {
+    "defaultMode": "tiered",
+    "minimumOrderFloorCad": 95,
+    "urlParamNames": [
+      "promo",
+      "offer",
+      "ref"
+    ],
+    "tiers": [
+      {
+        "minSubtotalCad": 175,
+        "discountCad": 25,
+        "badge": "$25 OFF First Clean"
+      },
+      {
+        "minSubtotalCad": 300,
+        "discountCad": 50,
+        "badge": "$50 OFF Large Home / Move-Out"
+      },
+      {
+        "minSubtotalCad": 480,
+        "discountCad": 75,
+        "badge": "$75 OFF Full Estate Reset"
+      }
+    ],
+    "presets": {
+      "25": {
+        "code": "25",
+        "discountCad": 25,
+        "badge": "$25 OFF Your First Clean",
+        "minSubtotalCad": 175
+      },
+      "50": {
+        "code": "50",
+        "discountCad": 50,
+        "badge": "$50 OFF Special Offer",
+        "minSubtotalCad": 200
+      },
+      "100": {
+        "code": "100",
+        "discountCad": 100,
+        "badge": "$100 OFF Executive / Recurring Bundle",
+        "minSubtotalCad": 260
+      },
+      "holiday50": {
+        "code": "holiday50",
+        "discountCad": 50,
+        "badge": "$50 OFF December Holiday Reset",
+        "minSubtotalCad": 220
+      },
+      "welcome25": {
+        "code": "welcome25",
+        "discountCad": 25,
+        "badge": "$25 OFF First Clean (WELCOME25)",
+        "minSubtotalCad": 175
+      },
+      "move50": {
+        "code": "move50",
+        "discountCad": 50,
+        "badge": "$50 OFF Move-Out Special",
+        "minSubtotalCad": 240
+      },
+      "friend30": {
+        "code": "friend30",
+        "discountCad": 30,
+        "badge": "$30 Referral Credit (Give $30, Get $30)",
+        "minSubtotalCad": 129
+      }
+    }
+  }
+}

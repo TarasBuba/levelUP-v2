@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { isSupportedFsa, lookupPostalCode } from '../src/lib/postal';
 import {
   extractReferralCode,
@@ -7,7 +7,13 @@ import {
   interpolatePromoToken,
   resolvePromo,
 } from '../src/lib/promo';
-import { DEFAULT_WEEKLY_SLOTS, getSlotsStatus, parseSlotsValue } from '../src/lib/slots';
+import {
+  DEFAULT_WEEKLY_SLOTS,
+  getSlotsStatus,
+  parseSlotsValue,
+  readWeeklySlotsRaw,
+  writeWeeklySlots,
+} from '../src/lib/slots';
 import strategy from '../src/data/strategy.json';
 
 describe('postal.ts — Greater Edmonton FSA & postal code validation', () => {
@@ -335,7 +341,7 @@ describe('promo.ts — URL overrides, tiered promos, and token interpolation', (
   });
 });
 
-describe('slots.ts — Weekly open-slot parsing and badge status', () => {
+describe('slots.ts — Weekly open-slot parsing, KV/Upstash persistence, and badge status', () => {
   it('parses numbers, strings, clamping bounds, and fallbacks accurately', () => {
     expect(DEFAULT_WEEKLY_SLOTS).toBe(3);
     expect(parseSlotsValue(5)).toBe(5);
@@ -388,5 +394,81 @@ describe('slots.ts — Weekly open-slot parsing and badge status', () => {
       label: '6 open slots available in Edmonton this week',
       urgent: false,
     });
+  });
+
+  it('reads and writes weekly slots across Cloudflare KV and Upstash Redis with graceful fallbacks', async () => {
+    const kvPut = vi.fn(async () => {});
+    expect(await writeWeeklySlots(4, { LEVELUP_KV: { get: vi.fn(), put: kvPut } })).toEqual({
+      persisted: true,
+      backend: 'kv',
+    });
+    expect(kvPut).toHaveBeenCalledWith('weekly_open_slots', '4');
+
+    const kvThrow = {
+      get: vi.fn(async () => {
+        throw new Error('KV get fail');
+      }),
+      put: vi.fn(async () => {
+        throw new Error('KV put fail');
+      }),
+    };
+
+    const upstashOk = vi.fn(async () => new Response('{"result":"6"}', { status: 200 }));
+    expect(
+      await writeWeeklySlots(
+        6,
+        {
+          LEVELUP_KV: kvThrow,
+          UPSTASH_REDIS_REST_URL: 'https://redis.example/',
+          UPSTASH_REDIS_REST_TOKEN: 'tok',
+        },
+        upstashOk as unknown as typeof fetch,
+      ),
+    ).toEqual({ persisted: true, backend: 'upstash' });
+
+    expect(
+      await readWeeklySlotsRaw(
+        {
+          LEVELUP_KV: kvThrow,
+          UPSTASH_REDIS_REST_URL: 'https://redis.example/',
+          UPSTASH_REDIS_REST_TOKEN: 'tok',
+        },
+        upstashOk as unknown as typeof fetch,
+      ),
+    ).toBe('6');
+
+    const upstashNull = vi.fn(async () => new Response('{"result":null}', { status: 200 }));
+    expect(
+      await readWeeklySlotsRaw(
+        { UPSTASH_REDIS_REST_URL: 'https://redis.example', UPSTASH_REDIS_REST_TOKEN: 'tok' },
+        upstashNull as unknown as typeof fetch,
+      ),
+    ).toBeUndefined();
+
+    const upstashThrow = vi.fn(async () => {
+      throw new Error('Redis fail');
+    });
+    expect(
+      await readWeeklySlotsRaw(
+        { UPSTASH_REDIS_REST_URL: 'https://redis.example', UPSTASH_REDIS_REST_TOKEN: 'tok' },
+        upstashThrow as unknown as typeof fetch,
+      ),
+    ).toBeUndefined();
+    expect(
+      await writeWeeklySlots(
+        2,
+        { UPSTASH_REDIS_REST_URL: 'https://redis.example', UPSTASH_REDIS_REST_TOKEN: 'tok' },
+        upstashThrow as unknown as typeof fetch,
+      ),
+    ).toEqual({ persisted: false, backend: 'none' });
+
+    const upstashBadHttp = vi.fn(async () => new Response('err', { status: 500 }));
+    expect(
+      await writeWeeklySlots(
+        2,
+        { UPSTASH_REDIS_REST_URL: 'https://redis.example', UPSTASH_REDIS_REST_TOKEN: 'tok' },
+        upstashBadHttp as unknown as typeof fetch,
+      ),
+    ).toEqual({ persisted: false, backend: 'none' });
   });
 });

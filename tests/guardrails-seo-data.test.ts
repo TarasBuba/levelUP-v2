@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -19,6 +19,7 @@ import { renderLlmsTxt, GET as getLlmsTxt } from '../src/pages/llms.txt';
 import { GET as getSitemapXml } from '../src/pages/sitemap.xml';
 import { scanCommentsInProject } from '../scripts/strip-comments.mjs';
 import strategy from '../src/data/strategy.json';
+import siteContext from '../src/data/site_context_lock.json';
 import siteCopy from '../src/data/site_copy.json';
 import mediaManifest from '../src/data/media_manifest.json';
 
@@ -167,6 +168,18 @@ describe('seo.ts, llms.txt, sitemap.xml, zero-comment policy, and JSON data inte
       'BreadcrumbList',
     ]);
 
+    const cleaningServiceNode = nodes.find((n) => n['@type'] === 'CleaningService');
+    const sameAs = cleaningServiceNode?.sameAs as string[];
+    expect(Array.isArray(sameAs)).toBe(true);
+    expect(sameAs).toEqual([
+      siteContext.brand.instagramUrl,
+      siteContext.brand.facebookUrl,
+    ]);
+    for (const url of sameAs) {
+      expect(url).toMatch(/^https:\/\/www\.(instagram|facebook)\.com\/[a-z0-9._-]+\/$/i);
+      expect(url).not.toContain('/search/');
+    }
+
     const catalogNode = nodes.find((n) => n['@type'] === 'OfferCatalog');
     expect(catalogNode?.['@id']).toBe('https://levelupcleaning.ca/pricing#offer-catalog');
     expect(Array.isArray(catalogNode?.itemListElement)).toBe(true);
@@ -223,6 +236,70 @@ describe('seo.ts, llms.txt, sitemap.xml, zero-comment policy, and JSON data inte
     expect(scanForbiddenClaims(JSON.stringify(strategy))).toEqual([]);
     expect(scanForbiddenClaims(JSON.stringify(siteCopy))).toEqual([]);
     expect(scanForbiddenClaims(JSON.stringify(mediaManifest))).toEqual([]);
+
+    const { guardrails: lockGuardrails, ...siteContextPublic } = siteContext;
+    expect(scanForbiddenClaims(JSON.stringify(siteContextPublic))).toEqual([]);
+    expect(
+      scanForbiddenClaims(
+        JSON.stringify({
+          approvedTrustPillars: lockGuardrails.approvedTrustPillars,
+          surfaceSafetyRule: lockGuardrails.surfaceSafetyRule,
+          taxDisplayRule: lockGuardrails.taxDisplayRule,
+        }),
+      ),
+    ).toEqual([]);
+
+    expect('competitorComparison' in strategy.pricing).toBe(false);
+    expect(JSON.stringify(strategy)).not.toContain('competitorComparison');
+
+    expect('authorizedAdminIds' in siteContext.telegramIntegration).toBe(false);
+    expect(JSON.stringify(siteContext)).not.toContain('633982504');
+    expect(JSON.stringify(siteContext)).not.toContain('332623386');
+    expect(siteContext.telegramIntegration.defaultWeeklyOpenSlots).toBe(3);
+    expect(siteContext.telegramIntegration.setupNote).toContain('TELEGRAM_CHAT_ID');
+
+    expect(strategy.pricing.hourly).toEqual(siteContext.pricingModel.hourly);
+    expect(strategy.pricing.packages).toEqual(siteContext.pricingModel.packages);
+    expect(strategy.pricing.addons).toEqual(siteContext.pricingModel.addons);
+    expect(strategy.pricing.minimumFloorCad).toBe(siteContext.pricingModel.minimumFloorCad);
+    expect(strategy.pricing.extraBathroomFeeCad).toBe(siteContext.pricingModel.extraBathroomFeeCad);
+    expect(strategy.promoEngine.tiers).toEqual(siteContext.pricingModel.promoEngine.tiers);
+    expect(strategy.promoEngine.presets).toEqual(siteContext.pricingModel.promoEngine.namedPresets);
+
+    expect(strategy.pricing.packages.regular.baseByBedrooms['1']).toBe(139);
+    expect(strategy.pricing.packages.deep_clean.baseByBedrooms['1']).toBe(219);
+    expect(strategy.pricing.packages.move_out.baseByBedrooms['1']).toBe(245);
+    expect(strategy.pricing.packages.airbnb.baseByBedrooms['1']).toBe(129);
+    expect(strategy.pricing.hourly.ratePerCleanerCad).toBe(48);
+    expect(strategy.promoEngine.tiers[0].minSubtotalCad).toBe(175);
+    expect(strategy.adFunnels['move-out'].metaCapiEvents.ViewContent.customData.value).toBe(319);
+    expect(strategy.adFunnels['deep-reset'].metaCapiEvents.ViewContent.customData.value).toBe(299);
+    expect(strategy.adFunnels['pet-safe'].metaCapiEvents.ViewContent.customData.value).toBe(225);
+
+    const rootSiteLockPath = resolve(__dirname, '../../data/site_context_lock.json');
+    if (existsSync(rootSiteLockPath)) {
+      const rootLock = JSON.parse(readFileSync(rootSiteLockPath, 'utf8'));
+      expect(rootLock.version).toBe(siteContext.version);
+      expect(rootLock.brand).toEqual(siteContext.brand);
+      expect(rootLock.pricingModel).toEqual(siteContext.pricingModel);
+      expect(rootLock.telegramIntegration).toEqual(siteContext.telegramIntegration);
+      expect('authorizedAdminIds' in rootLock.telegramIntegration).toBe(false);
+    }
+
+    const rootBrandPath = resolve(__dirname, '../../data/brand.json');
+    if (existsSync(rootBrandPath)) {
+      const rootBrandRaw = readFileSync(rootBrandPath, 'utf8');
+      expect(scanForbiddenClaims(rootBrandRaw)).toEqual([]);
+      const rootBrand = JSON.parse(rootBrandRaw);
+      expect(rootBrand.hourly_rate_cad).toBe(48);
+      const serviceById = Object.fromEntries(
+        rootBrand.services.map((svc: { id: string }) => [svc.id, svc]),
+      );
+      expect(serviceById.regular.recommended_launch_price['1bd']).toBe(139);
+      expect(serviceById.deep_clean.recommended_launch_price['1bd']).toBe(219);
+      expect(serviceById.move_out.recommended_launch_price['1bd_condo']).toBe(245);
+      expect(serviceById.airbnb.recommended_launch_price['1bd_unit']).toBe(129);
+    }
 
     const competitorFreeSections = [
       siteCopy.areaHubs,

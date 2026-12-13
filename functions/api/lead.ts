@@ -2,6 +2,12 @@ import {
   type LeadPipelineEnv,
   processLeadSubmission,
 } from '../../src/lib/lead-pipeline';
+import {
+  checkLeadRateLimit,
+  isAllowedLeadOrigin,
+  LEAD_RATE_LIMIT_WINDOW_SECONDS,
+  resolveAllowedOrigin,
+} from '../../src/lib/rate-limit';
 import type { LeadSubmissionResult } from '../../src/types/contracts';
 
 export interface PagesFunctionContext<Env = LeadPipelineEnv> {
@@ -12,75 +18,111 @@ export interface PagesFunctionContext<Env = LeadPipelineEnv> {
   fetchImpl?: typeof fetch;
 }
 
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': 'https://levelupcleaning.ca',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
+function buildCorsHeaders(
+  originHeader: string | null | undefined,
+  env?: LeadPipelineEnv,
+): Record<string, string> {
+  return {
+    'Access-Control-Allow-Origin': resolveAllowedOrigin(originHeader, env),
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    Vary: 'Origin',
+  };
+}
 
 function jsonResponse(
   payload: LeadSubmissionResult | Record<string, unknown>,
   status: number,
+  extraHeaders: Record<string, string>,
 ): Response {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
-      ...CORS_HEADERS,
+      ...extraHeaders,
     },
   });
 }
 
-export async function onRequestOptions(): Promise<Response> {
+function errorLeadPayload(error: string): LeadSubmissionResult {
+  return {
+    ok: false,
+    leadId: '',
+    finalPreTaxCad: 0,
+    areaName: '',
+    smsPrefillHref: 'sms:+17807101503',
+    telegramDispatched: false,
+    capiDispatched: false,
+    mode: 'demo',
+    error,
+  };
+}
+
+export async function onRequestOptions(
+  context?: Partial<PagesFunctionContext<LeadPipelineEnv>>,
+): Promise<Response> {
+  const originHeader = context?.request?.headers.get('Origin') ?? null;
+  if (originHeader && !isAllowedLeadOrigin(originHeader, context?.env)) {
+    return jsonResponse(
+      { ok: false, error: 'Forbidden origin.' },
+      403,
+      buildCorsHeaders(null, context?.env),
+    );
+  }
   return new Response(null, {
     status: 204,
-    headers: CORS_HEADERS,
+    headers: buildCorsHeaders(originHeader, context?.env),
   });
 }
 
 export async function onRequestPost(
   context: PagesFunctionContext<LeadPipelineEnv>,
 ): Promise<Response> {
+  const originHeader = context.request.headers.get('Origin');
+  if (originHeader && !isAllowedLeadOrigin(originHeader, context.env)) {
+    return jsonResponse(
+      errorLeadPayload('Origin not allowed.'),
+      403,
+      buildCorsHeaders(null, context.env),
+    );
+  }
+
+  const corsHeaders = buildCorsHeaders(originHeader, context.env);
+
   const contentLengthHeader = context.request.headers.get('content-length');
   if (contentLengthHeader) {
     const contentLength = Number(contentLengthHeader);
     if (Number.isFinite(contentLength) && contentLength > 8_000_000) {
       return jsonResponse(
-        {
-          ok: false,
-          leadId: '',
-          finalPreTaxCad: 0,
-          areaName: '',
-          smsPrefillHref: 'sms:+17807101503',
-          telegramDispatched: false,
-          capiDispatched: false,
-          mode: 'demo',
-          error: 'Request payload exceeds maximum allowed size.',
-        },
+        errorLeadPayload('Request payload exceeds maximum allowed size.'),
         400,
+        corsHeaders,
       );
     }
+  }
+
+  const rateLimit = await checkLeadRateLimit(context.request, context.env, {
+    fetchImpl: context.fetchImpl,
+  });
+  if (!rateLimit.allowed) {
+    return jsonResponse(
+      errorLeadPayload(
+        'Too many quote requests. Please wait a few minutes or text +1 (780) 710-1503 directly.',
+      ),
+      429,
+      {
+        ...corsHeaders,
+        'Retry-After': String(LEAD_RATE_LIMIT_WINDOW_SECONDS),
+      },
+    );
   }
 
   let body: unknown;
   try {
     body = await context.request.json();
   } catch {
-    return jsonResponse(
-      {
-        ok: false,
-        leadId: '',
-        finalPreTaxCad: 0,
-        areaName: '',
-        smsPrefillHref: 'sms:+17807101503',
-        telegramDispatched: false,
-        capiDispatched: false,
-        mode: 'demo',
-        error: 'Malformed JSON body.',
-      },
-      400,
-    );
+    return jsonResponse(errorLeadPayload('Malformed JSON body.'), 400, corsHeaders);
   }
 
   const clientIpAddress =
@@ -89,14 +131,15 @@ export async function onRequestPost(
     undefined;
 
   const clientUserAgent = context.request.headers.get('User-Agent') ?? undefined;
-  const referer = context.request.headers.get('Referer') ?? undefined;
+  const referer = context.request.headers.get('Referer') ?? originHeader ?? undefined;
 
   const result = await processLeadSubmission(body, context.env, {
     clientIpAddress,
     clientUserAgent,
     eventSourceUrl: referer,
     fetchImpl: context.fetchImpl,
+    waitUntil: context.waitUntil,
   });
 
-  return jsonResponse(result, result.ok ? 200 : 400);
+  return jsonResponse(result, result.ok ? 200 : 400, corsHeaders);
 }

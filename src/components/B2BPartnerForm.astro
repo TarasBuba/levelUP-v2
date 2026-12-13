@@ -262,6 +262,7 @@ const smsPartnerHref = `sms:${brand.phoneE164}?&body=${encodeURIComponent(
   import { trackClientLeadConversion } from '../lib/tracking';
 
   document.querySelectorAll<HTMLFormElement>('[data-b2b-form]').forEach((form) => {
+    let formStartedAtMs = Date.now();
     let selectedRole: B2BPartnerDetails['companyOrRole'] = 'airbnb_host';
 
     const roleBtns = Array.from(form.querySelectorAll<HTMLButtonElement>('[data-b2b-role]'));
@@ -332,9 +333,20 @@ const smsPartnerHref = `sms:${brand.phoneE164}?&body=${encodeURIComponent(
       }
     });
 
-    const showErr = (msg: string) => {
+    const showErr = (msg: string, smsFallbackHref?: string) => {
       if (!errorEl) return;
-      errorEl.textContent = msg;
+      errorEl.replaceChildren();
+      const textEl = document.createElement('p');
+      textEl.textContent = msg;
+      errorEl.appendChild(textEl);
+      if (smsFallbackHref) {
+        const cta = document.createElement('a');
+        cta.href = smsFallbackHref;
+        cta.textContent = 'Text +1 (780) 710-1503';
+        cta.className =
+          'mt-2.5 inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-4 py-2 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover';
+        errorEl.appendChild(cta);
+      }
       errorEl.hidden = false;
     };
 
@@ -375,6 +387,7 @@ const smsPartnerHref = `sms:${brand.phoneE164}?&body=${encodeURIComponent(
         ...(notesEl?.value.trim() ? { notes: notesEl.value.trim() } : {}),
         caslSmsConsent: true,
         honeypot: honeypotEl?.value || '',
+        formStartedAtMs,
         quoteInput: {
           mode: 'flat_rate',
           service: 'airbnb',
@@ -405,6 +418,17 @@ const smsPartnerHref = `sms:${brand.phoneE164}?&body=${encodeURIComponent(
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(payload),
         });
+        if (res.status === 429 || res.status === 403) {
+          const fallbackSms = `sms:+17807101503?&body=${encodeURIComponent(
+            `Hi LevelUp Cleaning! I'm ${nameVal} inquiring about VIP Edmonton B2B partner rates for ${propsCount} ${propsCount === 1 ? 'property' : 'properties'}.`,
+          )}`;
+          const message =
+            res.status === 429
+              ? 'Too many requests were sent in a short time. Please wait a few minutes or text our Edmonton B2B desk directly.'
+              : 'This request could not be verified automatically. Please refresh the page or text our Edmonton B2B desk directly.';
+          showErr(message, fallbackSms);
+          return;
+        }
         const ct = res.headers.get('content-type') || '';
         if (ct.includes('application/json')) {
           const result = (await res.json()) as LeadSubmissionResult;
@@ -412,6 +436,7 @@ const smsPartnerHref = `sms:${brand.phoneE164}?&body=${encodeURIComponent(
             showErr(result.error || 'Could not send request. Please text +1 (780) 710-1503.');
             return;
           }
+          formStartedAtMs = Date.now();
           trackClientLeadConversion({
             leadId: result.leadId,
             valueCad: result.finalPreTaxCad,
@@ -425,6 +450,7 @@ const smsPartnerHref = `sms:${brand.phoneE164}?&body=${encodeURIComponent(
           }
           if (successEl) successEl.hidden = false;
         } else {
+          formStartedAtMs = Date.now();
           if (successDetail) {
             successDetail.textContent = `Partner inquiry prepared for ${propsCount} properties. Text +1 (780) 710-1503 for immediate live scheduling.`;
           }

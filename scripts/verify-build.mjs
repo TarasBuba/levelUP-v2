@@ -53,8 +53,35 @@ const SECRET_LEAK_RULES = [
   { label: 'UPSTASH_REDIS_REST_TOKEN', regex: /UPSTASH_REDIS_REST_TOKEN/ },
   { label: 'BLOB_READ_WRITE_TOKEN', regex: /BLOB_READ_WRITE_TOKEN/ },
   { label: 'RESEND_API_KEY', regex: /RESEND_API_KEY/ },
+  { label: 'saveToVercelBlob', regex: /\bsaveToVercelBlob\b/ },
+  { label: 'admin-action', regex: /admin-action/i },
+  { label: 'AUTHORIZED_TELEGRAM_ADMIN_IDS', regex: /AUTHORIZED_TELEGRAM_ADMIN_IDS/ },
+  { label: '633982504', regex: /633982504/ },
+  { label: '332623386', regex: /332623386/ },
   { label: 'whsec secret', regex: /\bwhsec[_A-Za-z0-9-]*/ },
   { label: 'Telegram bot token literal', regex: /bot\d+:[A-Za-z0-9_-]{30,}/ },
+];
+
+const SOURCE_BANNED_DIRS = ['src', 'functions', 'api'];
+const SOURCE_BANNED_EXTENSIONS = new Set([
+  '.ts',
+  '.mts',
+  '.mjs',
+  '.js',
+  '.astro',
+  '.json',
+  '.css',
+  '.html',
+  '.txt',
+  '.sql',
+]);
+const SOURCE_BANNED_RULES = [
+  { label: 'BLOB_READ_WRITE_TOKEN', regex: /BLOB_READ_WRITE_TOKEN/ },
+  { label: 'saveToVercelBlob', regex: /\bsaveToVercelBlob\b/ },
+  { label: 'admin-action', regex: /admin-action/i },
+  { label: 'AUTHORIZED_TELEGRAM_ADMIN_IDS', regex: /AUTHORIZED_TELEGRAM_ADMIN_IDS/ },
+  { label: '633982504', regex: /633982504/ },
+  { label: '332623386', regex: /332623386/ },
 ];
 
 const TEXT_SCAN_EXTENSIONS = new Set(['.html', '.js', '.css', '.txt', '.xml', '.mjs', '.json']);
@@ -144,6 +171,26 @@ if (commentViolations.length > 0) {
   }
 }
 
+let scannedSourceFiles = 0;
+for (const subDir of SOURCE_BANNED_DIRS) {
+  const fullSubDir = join(websiteRoot, subDir);
+  for (const filePath of walkFiles(fullSubDir)) {
+    const relPath = relative(websiteRoot, filePath).replace(/\\/g, '/');
+    if (/admin-action/i.test(relPath)) {
+      errors.push(`Banned legacy admin-action file found in workspace: ${relPath}`);
+    }
+    const ext = extname(filePath).toLowerCase();
+    if (!SOURCE_BANNED_EXTENSIONS.has(ext)) continue;
+    scannedSourceFiles += 1;
+    const sourceContent = readFileSync(filePath, 'utf8');
+    for (const rule of SOURCE_BANNED_RULES) {
+      if (rule.regex.test(sourceContent)) {
+        errors.push(`Banned legacy/secret pattern "${rule.label}" matched in ${relPath}`);
+      }
+    }
+  }
+}
+
 if (!existsSync(distDir)) {
   console.error(`[verify-build] FAIL: dist directory does not exist at ${distDir}`);
   process.exit(1);
@@ -158,14 +205,39 @@ for (const route of ALL_EXPECTED_ROUTES) {
 
 const allDistFiles = walkFiles(distDir);
 const htmlFiles = allDistFiles.filter((f) => extname(f).toLowerCase() === '.html');
-if (htmlFiles.length !== 21) {
-  errors.push(`Expected exactly 21 HTML pages in dist/, found ${htmlFiles.length}`);
+const expectedHtmlCount = ALL_EXPECTED_ROUTES.length + 1;
+if (htmlFiles.length !== expectedHtmlCount) {
+  errors.push(`Expected exactly ${expectedHtmlCount} HTML pages in dist/, found ${htmlFiles.length}`);
 }
 
-for (const metaFile of ['sitemap.xml', 'robots.txt', 'llms.txt']) {
+const notFoundHtmlPath = join(distDir, '404.html');
+if (!existsSync(notFoundHtmlPath)) {
+  errors.push('Missing required custom error page dist/404.html');
+} else {
+  const notFoundHtml = readFileSync(notFoundHtmlPath, 'utf8');
+  if (!hasNoindexMeta(notFoundHtml)) {
+    errors.push('dist/404.html is missing <meta name="robots" content="noindex...">');
+  }
+}
+
+for (const metaFile of ['sitemap.xml', 'robots.txt', 'llms.txt', '_headers']) {
   const full = join(distDir, metaFile);
   if (!existsSync(full)) {
     errors.push(`Missing required root file dist/${metaFile}`);
+  }
+}
+
+const headersPath = join(distDir, '_headers');
+if (existsSync(headersPath)) {
+  const headersContent = readFileSync(headersPath, 'utf8');
+  for (const requiredHeader of [
+    'X-Content-Type-Options: nosniff',
+    'X-Frame-Options: DENY',
+    'Content-Security-Policy:',
+  ]) {
+    if (!headersContent.includes(requiredHeader)) {
+      errors.push(`dist/_headers is missing required header directive "${requiredHeader}"`);
+    }
   }
 }
 
@@ -324,8 +396,12 @@ for (const indexableRoute of EXPECTED_INDEXABLE_ROUTES) {
   }
 }
 
-if (sitemapContent.includes('/lp/') || sitemapContent.includes('/admin/')) {
-  errors.push('dist/sitemap.xml must contain ZERO /lp/* or /admin/* routes');
+if (
+  sitemapContent.includes('/lp/') ||
+  sitemapContent.includes('/admin/') ||
+  sitemapContent.includes('/404')
+) {
+  errors.push('dist/sitemap.xml must contain ZERO /lp/*, /admin/*, or /404 routes');
 }
 
 for (const noindexRoute of EXPECTED_NOINDEX_ROUTES) {
@@ -378,7 +454,7 @@ for (const jsFile of jsFiles) {
   totalGzipJsBytes += gzipSync(buf, { level: 9 }).byteLength;
 }
 
-if (totalGzipJsBytes >= MAX_GZIP_JS_BYTES) {
+if (totalGzipJsBytes > MAX_GZIP_JS_BYTES) {
   errors.push(
     `Total gzipped client JS (${totalGzipJsBytes} bytes) exceeds 20 KB (${MAX_GZIP_JS_BYTES} bytes) budget`,
   );
@@ -426,7 +502,9 @@ console.log(
   [
     `[verify-build] PASSED deterministic dist/ verification:`,
     `  - Zero-comment source audit: 0 files with comments`,
-    `  - HTML routes: ${htmlFiles.length}/21 (18 indexable + 3 /lp/* noindex; sitemap.xml=${sitemapLocs.length})`,
+    `  - Source legacy/secret audit (${scannedSourceFiles} files in src/functions/api): 0 banned matches`,
+    `  - HTML routes: ${htmlFiles.length}/${expectedHtmlCount} (18 indexable + 3 /lp/* noindex + 404.html; sitemap.xml=${sitemapLocs.length})`,
+    `  - Root deployment files: sitemap.xml, robots.txt, llms.txt, _headers verified`,
     `  - Forbidden claims & secret leaks: 0 across ${allDistFiles.length} built files`,
     `  - JSON-LD @graph (incl. OfferCatalog on /pricing & ItemList on /checklist) & /lp/* isolation: verified`,
     `  - Client JS bundle (${jsFiles.length} chunks): ${(totalGzipJsBytes / 1024).toFixed(2)} KB gzipped (${totalGzipJsBytes}/${MAX_GZIP_JS_BYTES} bytes; raw ${(totalRawJsBytes / 1024).toFixed(2)} KB)`,

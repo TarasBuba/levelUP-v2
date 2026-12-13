@@ -226,6 +226,7 @@ const { brand } = siteContext;
   import { trackClientLeadConversion } from '../lib/tracking';
 
   document.querySelectorAll<HTMLFormElement>('[data-gift-form]').forEach((form) => {
+    let formStartedAtMs = Date.now();
     let amountCad = 250;
     let isCustom = false;
 
@@ -338,9 +339,20 @@ const { brand } = siteContext;
       }
     });
 
-    const showErr = (msg: string) => {
+    const showErr = (msg: string, smsFallbackHref?: string) => {
       if (!errorEl) return;
-      errorEl.textContent = msg;
+      errorEl.replaceChildren();
+      const textEl = document.createElement('p');
+      textEl.textContent = msg;
+      errorEl.appendChild(textEl);
+      if (smsFallbackHref) {
+        const cta = document.createElement('a');
+        cta.href = smsFallbackHref;
+        cta.textContent = 'Text +1 (780) 710-1503';
+        cta.className =
+          'mt-2.5 inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-4 py-2 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover';
+        errorEl.appendChild(cta);
+      }
       errorEl.hidden = false;
     };
 
@@ -399,6 +411,7 @@ const { brand } = siteContext;
         postalCode: 'T5J',
         caslSmsConsent: true,
         honeypot: honeypotEl?.value || '',
+        formStartedAtMs,
         quoteInput: {
           mode: 'flat_rate',
           service: 'regular',
@@ -424,6 +437,17 @@ const { brand } = siteContext;
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(payload),
         });
+        if (res.status === 429 || res.status === 403) {
+          const fallbackSms = `sms:+17807101503?&body=${encodeURIComponent(
+            `Hi LevelUp Cleaning! I'm ${buyerName} and I'd like to order a $${finalAmount} CAD Gift a Clean certificate for ${recipientName}.`,
+          )}`;
+          const message =
+            res.status === 429
+              ? 'Too many requests were sent in a short time. Please wait a few minutes or text our Edmonton team directly to complete your gift certificate.'
+              : 'This request could not be verified automatically. Please refresh the page or text our Edmonton team directly to complete your gift certificate.';
+          showErr(message, fallbackSms);
+          return;
+        }
         const ct = res.headers.get('content-type') || '';
         if (ct.includes('application/json')) {
           const result = (await res.json()) as LeadSubmissionResult;
@@ -431,6 +455,7 @@ const { brand } = siteContext;
             showErr(result.error || 'Could not process gift order right now. Please text +1 (780) 710-1503.');
             return;
           }
+          formStartedAtMs = Date.now();
           trackClientLeadConversion({
             leadId: result.leadId,
             valueCad: finalAmount,
@@ -443,6 +468,7 @@ const { brand } = siteContext;
           }
           if (successEl) successEl.hidden = false;
         } else {
+          formStartedAtMs = Date.now();
           if (successDetail) {
             successDetail.textContent = `Gift certificate request for $${finalAmount} CAD (${recipientName}) prepared. Text +1 (780) 710-1503 for immediate delivery.`;
           }

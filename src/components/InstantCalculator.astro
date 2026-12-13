@@ -1,6 +1,6 @@
 ---
 import type { AddonId, Frequency, ServiceId } from '../types/contracts';
-import strategy from '../data/strategy.json';
+import pricingRuntime from '../data/pricing_runtime.json';
 import { buildSmsPrefillHref, calculateQuote } from '../lib/pricing';
 
 interface Props {
@@ -52,7 +52,7 @@ const frequencyOptions: Array<{ id: Frequency; label: string; sub: string }> = [
   { id: 'weekly', label: 'Weekly', sub: '15% Off' },
 ];
 
-const addonEntries = Object.entries(strategy.pricing.addons) as Array<
+const addonEntries = Object.entries(pricingRuntime.pricing.addons) as Array<
   [AddonId, { label: string; priceCad: number }]
 >;
 
@@ -869,6 +869,8 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     const form = root.querySelector<HTMLFormElement>('[data-calc-form]');
     if (!form) return;
 
+    let formStartedAtMs = Date.now();
+
     const urlParams = new URLSearchParams(window.location.search);
     const urlPromo = (urlParams.get('promo') || urlParams.get('offer') || '').trim();
     const urlRefCode = extractReferralCode(window.location.search);
@@ -1451,9 +1453,20 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       }
     });
 
-    function showError(msg: string) {
+    function showError(msg: string, smsFallbackHref?: string) {
       if (!errorBox) return;
-      errorBox.textContent = msg;
+      errorBox.replaceChildren();
+      const textEl = document.createElement('p');
+      textEl.textContent = msg;
+      errorBox.appendChild(textEl);
+      if (smsFallbackHref) {
+        const cta = document.createElement('a');
+        cta.href = smsFallbackHref;
+        cta.textContent = 'Text +1 (780) 710-1503';
+        cta.className =
+          'mt-2.5 inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-4 py-2 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover';
+        errorBox.appendChild(cta);
+      }
       errorBox.hidden = false;
     }
 
@@ -1533,6 +1546,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         ...(combinedNotes ? { notes: combinedNotes } : {}),
         caslSmsConsent: true,
         honeypot: honeypotInput?.value || '',
+        formStartedAtMs,
         quoteInput,
         ...(snapPhotos.length > 0 ? { snapPhotos } : {}),
         attribution,
@@ -1550,6 +1564,17 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
           body: JSON.stringify(payload),
         });
 
+        if (res.status === 429 || res.status === 403) {
+          const fallbackQuote = calculateQuote(quoteInput);
+          const fallbackSms = buildSmsPrefillHref(fallbackQuote, 'Edmonton', nameVal);
+          const message =
+            res.status === 429
+              ? 'Too many requests were sent in a short time. Please wait a few minutes or text our Edmonton team directly for immediate booking.'
+              : 'This request could not be verified automatically. Please refresh the page or text our Edmonton team directly to lock in your quote.';
+          showError(message, fallbackSms);
+          return;
+        }
+
         const contentType = res.headers.get('content-type') || '';
         if (contentType.includes('application/json')) {
           const result = (await res.json()) as LeadSubmissionResult;
@@ -1559,6 +1584,8 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             );
             return;
           }
+
+          formStartedAtMs = Date.now();
 
           trackClientLeadConversion({
             leadId: result.leadId,
@@ -1586,6 +1613,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
             successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         } else {
+          formStartedAtMs = Date.now();
           const localQuote = calculateQuote(quoteInput);
           const fallbackHref = buildSmsPrefillHref(localQuote, 'Edmonton', nameVal);
           const personalRefUrl = `https://levelupcleaning.ca/?ref=${makePersonalRefCode(nameVal)}`;

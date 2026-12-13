@@ -5,11 +5,13 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     page,
   }) => {
     let leadPostCalls = 0;
+    const firstLeadPayloads: Array<Record<string, unknown>> = [];
 
     await page.route('**/api/lead', async (route) => {
       if (route.request().method() === 'POST') {
         leadPostCalls += 1;
-        const body = route.request().postDataJSON();
+        const body = route.request().postDataJSON() as Record<string, unknown>;
+        firstLeadPayloads.push(body);
         await route.fulfill({
           status: 200,
           contentType: 'application/json; charset=utf-8',
@@ -19,7 +21,7 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
             finalPreTaxCad: 384,
             areaName: 'Edmonton Central',
             smsPrefillHref: `sms:+17807101503?&body=${encodeURIComponent(
-              `Hi LevelUp Cleaning! I'm ${body.name} booking ${body.preferredDate || 'flexible'}.`,
+              `Hi LevelUp Cleaning! I'm ${String(body.name || '')} booking ${String(body.preferredDate || 'flexible')}.`,
             )}`,
             telegramDispatched: true,
             capiDispatched: true,
@@ -57,6 +59,8 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     await calc.locator('[data-submit-btn]').click();
 
     expect(leadPostCalls).toBe(1);
+    expect(typeof firstLeadPayloads[0]?.formStartedAtMs).toBe('number');
+    expect(Number(firstLeadPayloads[0]?.formStartedAtMs)).toBeGreaterThan(0);
     await expect(calc.locator('[data-form-error]')).toBeHidden();
     await expect(calc.locator('[data-form-success]')).toBeVisible();
     await expect(calc.locator('[data-success-detail]')).toContainText('LU-CLEAN26');
@@ -528,5 +532,81 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     }
     await expect(footer.locator('span', { hasText: /^Facebook:/ })).toHaveCount(0);
     await expect(footer.locator('span', { hasText: /^Instagram:/ })).toHaveCount(0);
+  });
+
+  test('Custom editorial 404 page renders noindex, calculator & SMS links, and is excluded from /sitemap.xml', async ({
+    page,
+  }) => {
+    const response = await page.goto('/non-existent-edmonton-page-404');
+    expect(response?.status()).toBe(404);
+
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/i);
+    await expect(
+      page.getByRole('heading', { level: 1, name: /couldn.t find that page/i }),
+    ).toBeVisible();
+    await expect(page.locator('main a[href="/#quote-calculator"]').first()).toBeVisible();
+
+    const smsLink = page.locator('main a[href^="sms:+17807101503"]').first();
+    await expect(smsLink).toBeVisible();
+    await expect(smsLink).toContainText('+1 (780) 710-1503');
+
+    await expect(page.locator('.rounded-3xl')).toHaveCount(0);
+    await expect(page.locator('.rounded-2xl')).toHaveCount(0);
+    await expect(page.locator('.animate-ping')).toHaveCount(0);
+
+    const sitemapRes = await page.request.get('/sitemap.xml');
+    expect(sitemapRes.status()).toBe(200);
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml).not.toContain('/404');
+    expect(sitemapXml).not.toContain('404.html');
+  });
+
+  test('Quote calculator sends invisible formStartedAtMs and shows calm SMS fallback CTA on HTTP 429', async ({
+    page,
+  }) => {
+    const capturedPayloads: Array<Record<string, unknown>> = [];
+
+    await page.route('**/api/lead', async (route) => {
+      if (route.request().method() === 'POST') {
+        capturedPayloads.push(route.request().postDataJSON() as Record<string, unknown>);
+        await route.fulfill({
+          status: 429,
+          headers: {
+            'Retry-After': '600',
+          },
+          contentType: 'application/json; charset=utf-8',
+          body: JSON.stringify({
+            ok: false,
+            error: 'Too many quote requests from this connection.',
+          }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.goto('/');
+
+    const calc = page.locator('#quote-calculator[data-calculator-root]');
+    await calc.scrollIntoViewIfNeeded();
+    await calc.locator('[data-name-input]').fill('Jordan Taylor');
+    await calc.locator('[data-phone-input]').fill('(780) 710-1503');
+    await calc.locator('[data-casl-checkbox]').check();
+    await calc.locator('[data-submit-btn]').click();
+
+    await expect.poll(() => capturedPayloads.length).toBe(1);
+    const sent = capturedPayloads[0];
+    expect(typeof sent.formStartedAtMs).toBe('number');
+    expect(Number.isFinite(sent.formStartedAtMs as number)).toBe(true);
+    expect(sent.formStartedAtMs as number).toBeGreaterThan(0);
+
+    const errorBox = calc.locator('[data-form-error]');
+    await expect(calc.locator('[data-form-success]')).toBeHidden();
+    await expect(errorBox).toBeVisible();
+    await expect(errorBox).toContainText(/too many requests/i);
+
+    const smsCta = errorBox.locator('a[href^="sms:+17807101503"]');
+    await expect(smsCta).toBeVisible();
+    await expect(smsCta).toContainText('+1 (780) 710-1503');
   });
 });

@@ -1,5 +1,5 @@
 {
-  "version": "2026.11.23",
+  "version": "2026.12.13",
   "brand": {
     "companyName": "LevelUp Cleaning",
     "legalName": "LevelUp Cleaning Services Ltd.",
@@ -13,6 +13,7 @@
     "instagramHandle": "@levelupcleaning.yeg",
     "instagramUrl": "https://www.instagram.com/levelupcleaning.yeg/",
     "facebookPageName": "LevelUp Cleaning",
+    "facebookUrl": "https://www.facebook.com/levelupcleaning.yeg/",
     "languages": ["English (Canadian)", "Ukrainian"],
     "palette": {
       "bgLinen": "#FAF7F2",
@@ -140,7 +141,7 @@
     "fridayResetStudioReel": "data/posts/rendered/friday_reset_reel_studio.mp4"
   },
   "telegramIntegration": {
-    "authorizedAdminIds": ["633982504", "332623386"],
-    "defaultWeeklyOpenSlots": 3
+    "defaultWeeklyOpenSlots": 3,
+    "setupNote": "Configure TELEGRAM_CHAT_ID in Cloudflare Pages env"
   }
 }

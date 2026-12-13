@@ -118,6 +118,46 @@ export interface GiftCertificateDetails {
   deliveryMethod: 'email' | 'sms' | 'printable_pdf';
 }
 
+export interface KvPutOptions {
+  expirationTtl?: number;
+}
+
+export interface KvNamespaceLike {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string, options?: KvPutOptions): Promise<void>;
+}
+
+export interface D1PreparedStatementLike {
+  bind(...values: unknown[]): {
+    run(): Promise<unknown>;
+  };
+}
+
+export interface D1DatabaseLike {
+  prepare(query: string): D1PreparedStatementLike;
+}
+
+export interface LeadPipelineEnv {
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
+  TELEGRAM_TOPIC_ID?: string;
+  TELEGRAM_WEBHOOK_SECRET?: string;
+  META_PIXEL_ID?: string;
+  META_CAPI_TOKEN?: string;
+  META_TEST_EVENT_CODE?: string;
+  LEVELUP_KV?: KvNamespaceLike;
+  LEVELUP_DB?: D1DatabaseLike;
+  UPSTASH_REDIS_REST_URL?: string;
+  UPSTASH_REDIS_REST_TOKEN?: string;
+  GOOGLE_SHEETS_WEBHOOK_URL?: string;
+  RESEND_API_KEY?: string;
+  RESEND_FROM_EMAIL?: string;
+  LEAD_NOTIFY_EMAIL?: string;
+  WEB3FORMS_ACCESS_KEY?: string;
+  FORMSPREE_ENDPOINT?: string;
+  PUBLIC_SITE_ORIGIN?: string;
+}
+
 export interface LeadSubmissionPayload {
   leadType?: LeadType;
   name: string;
@@ -129,6 +169,7 @@ export interface LeadSubmissionPayload {
   notes?: string;
   caslSmsConsent: boolean;
   honeypot?: string;
+  formStartedAtMs?: number;
   quoteInput: QuoteInput;
   b2bDetails?: B2BPartnerDetails;
   giftDetails?: GiftCertificateDetails;

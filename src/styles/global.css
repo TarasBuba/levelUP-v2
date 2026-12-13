@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@source not "../../scripts";
+@source not "../../e2e";
+@source not "../../tests";
+@source not "../../DESIGN.md";
 
 @theme {
   --color-linen: #FAF7F2;

@@ -9,9 +9,11 @@ export default async function handler(request: Request): Promise<Response> {
       env: {
         TELEGRAM_WEBHOOK_SECRET: process.env.TELEGRAM_WEBHOOK_SECRET,
         TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
-        META_PIXEL_ID: process.env.META_PIXEL_ID,
-        META_CAPI_TOKEN: process.env.META_CAPI_TOKEN,
-        META_TEST_EVENT_CODE: process.env.META_TEST_EVENT_CODE,
+        TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID,
+        TELEGRAM_TOPIC_ID: process.env.TELEGRAM_TOPIC_ID,
+        UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
+        UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+        PUBLIC_SITE_ORIGIN: process.env.PUBLIC_SITE_ORIGIN,
       },
     });
   }

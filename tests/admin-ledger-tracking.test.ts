@@ -1,13 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  buildSignedAdminUrl,
-  constantTimeEqual,
-  createSignedAdminToken,
-  verifySignedAdminToken,
-} from '../src/lib/admin-signing';
-import {
   dispatchGoogleSheetsLead,
   dispatchWebhookFormProvider,
+  LEAD_INDEX_MAX_ENTRIES,
+  LEAD_KV_INDEX_KEY,
+  LEAD_RETENTION_SECONDS,
   saveLeadRecord,
   sendAdminNotificationEmail,
   sendCustomerConfirmationEmail,
@@ -15,183 +12,229 @@ import {
 } from '../src/lib/lead-ledger';
 import { calculateQuote } from '../src/lib/pricing';
 import {
+  checkLeadRateLimit,
+  createFetchTimeoutSignal,
+  extractClientIp,
+  getInMemoryRateLimitSize,
+  hashClientIp,
+  isAllowedLeadOrigin,
+  MAX_MEMORY_BUCKETS,
+  resetInMemoryRateLimitStore,
+  resolveAllowedOrigin,
+} from '../src/lib/rate-limit';
+import {
   initAdTracking,
   trackClientLeadConversion,
   trackClientViewContent,
 } from '../src/lib/tracking';
 import type { LeadSubmissionPayload } from '../src/types/contracts';
 
-async function signSegment(segment: string, secret: string): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await globalThis.crypto.subtle.importKey(
-    'raw',
-    enc.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign'],
-  );
-  const sig = new Uint8Array(await globalThis.crypto.subtle.sign('HMAC', key, enc.encode(segment)));
-  let bin = '';
-  for (let i = 0; i < sig.length; i += 1) {
-    bin += String.fromCharCode(sig[i]);
-  }
-  return globalThis.btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-}
-
-function encodeBase64UrlJson(value: unknown): string {
-  const bytes = new TextEncoder().encode(JSON.stringify(value));
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    bin += String.fromCharCode(bytes[i]);
-  }
-  return globalThis.btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-}
-
-describe('admin-signing.ts — HMAC-SHA256 tokens, constant-time compare, and signed admin URLs', () => {
-  const SECRET = 'super_secret_admin_signing_key_2026';
-
-  it('compares strings in constant time across equal, unequal, different-length, and nullish values', async () => {
-    expect(await constantTimeEqual('abc123', 'abc123')).toBe(true);
-    expect(await constantTimeEqual('abc123', 'abc124')).toBe(false);
-    expect(await constantTimeEqual('short', 'much_longer_value')).toBe(false);
-    expect(await constantTimeEqual(undefined as unknown as string, '')).toBe(true);
+describe('rate-limit.ts — Origin allowlisting, IP hashing, timeouts, and KV/Upstash/memory rate limiting', () => {
+  afterEach(() => {
+    resetInMemoryRateLimitStore();
+    vi.restoreAllMocks();
   });
 
-  it('creates, signs, builds URLs, and verifies valid and invalid admin action tokens', async () => {
-    await expect(
-      createSignedAdminToken({ action: 'confirm_price', leadId: 'LU-1' }, '   '),
-    ).rejects.toThrow('Admin signing secret is required.');
+  it('validates allowed origins and rejects spoofed or malformed origins', () => {
+    expect(isAllowedLeadOrigin('https://levelupcleaning.ca')).toBe(true);
+    expect(isAllowedLeadOrigin('https://www.levelupcleaning.ca')).toBe(true);
+    expect(isAllowedLeadOrigin('https://levelup-v2-blond.vercel.app')).toBe(true);
+    expect(isAllowedLeadOrigin('https://preview-abc.levelup-cleaning.pages.dev')).toBe(true);
+    expect(isAllowedLeadOrigin('http://localhost:4321')).toBe(true);
+    expect(isAllowedLeadOrigin('http://127.0.0.1:8788')).toBe(true);
+    expect(
+      isAllowedLeadOrigin('https://staging.example.ca', {
+        PUBLIC_SITE_ORIGIN: 'https://staging.example.ca/',
+      }),
+    ).toBe(true);
 
-    const nowUnix = 1_800_000_000;
-    const tokenWithExp = await createSignedAdminToken(
-      {
-        action: 'confirm_price',
-        leadId: 'LU-100',
-        amountCad: 285,
-        name: 'Jordan',
-        phone: '(780) 710-1503',
-        exp: nowUnix + 3600,
+    expect(isAllowedLeadOrigin('')).toBe(false);
+    expect(isAllowedLeadOrigin(null)).toBe(false);
+    expect(isAllowedLeadOrigin('not-a-url')).toBe(false);
+    expect(isAllowedLeadOrigin('https://levelupcleaning.ca/evil')).toBe(false);
+    expect(isAllowedLeadOrigin('http://levelupcleaning.ca')).toBe(false);
+    expect(isAllowedLeadOrigin('https://evil.example')).toBe(false);
+    expect(isAllowedLeadOrigin('https://levelupcleaning.ca.evil.com')).toBe(false);
+    expect(isAllowedLeadOrigin('https://pages.dev')).toBe(false);
+    expect(isAllowedLeadOrigin('https://evilpages.dev')).toBe(false);
+    expect(isAllowedLeadOrigin('https://levelupcleaning.ca:8443')).toBe(false);
+    expect(
+      isAllowedLeadOrigin('https://staging.example.ca', {
+        PUBLIC_SITE_ORIGIN: 'ftp://staging.example.ca',
+      }),
+    ).toBe(false);
+    expect(
+      isAllowedLeadOrigin('https://staging.example.ca', {
+        PUBLIC_SITE_ORIGIN: 'not a valid origin',
+      }),
+    ).toBe(false);
+
+    expect(resolveAllowedOrigin('https://preview.levelup.pages.dev/lp/move-out')).toBe(
+      'https://preview.levelup.pages.dev',
+    );
+    expect(resolveAllowedOrigin('https://evil.example/phish')).toBe('https://levelupcleaning.ca');
+    expect(
+      resolveAllowedOrigin('https://evil.example/phish', {
+        PUBLIC_SITE_ORIGIN: 'https://custom.levelupcleaning.ca',
+      }),
+    ).toBe('https://custom.levelupcleaning.ca');
+    expect(resolveAllowedOrigin('invalid-url')).toBe('https://levelupcleaning.ca');
+    expect(resolveAllowedOrigin(null)).toBe('https://levelupcleaning.ca');
+  });
+
+  it('extracts client IPs, hashes via SHA-256, and creates timeout signals with fallback', async () => {
+    const cfReq = new Request('https://levelupcleaning.ca/api/lead', {
+      headers: { 'CF-Connecting-IP': '198.51.100.7', 'X-Forwarded-For': '203.0.113.9' },
+    });
+    expect(extractClientIp(cfReq)).toBe('198.51.100.7');
+
+    const xffReq = new Request('https://levelupcleaning.ca/api/lead', {
+      headers: { 'X-Forwarded-For': '203.0.113.9, 10.0.0.1' },
+    });
+    expect(extractClientIp(xffReq)).toBe('203.0.113.9');
+
+    const noIpReq = new Request('https://levelupcleaning.ca/api/lead');
+    expect(extractClientIp(noIpReq)).toBe('unknown');
+
+    const hashA = await hashClientIp('198.51.100.7');
+    const hashB = await hashClientIp('  198.51.100.7 ');
+    const hashEmpty = await hashClientIp('');
+    expect(hashA).toMatch(/^[0-9a-f]{64}$/);
+    expect(hashA).toBe(hashB);
+    expect(hashEmpty).toBe(await hashClientIp('unknown'));
+
+    const signal = createFetchTimeoutSignal(5000);
+    expect(signal).toBeDefined();
+
+    const originalTimeout = AbortSignal.timeout;
+    Object.defineProperty(AbortSignal, 'timeout', {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
+    try {
+      expect(createFetchTimeoutSignal(5000)).toBeUndefined();
+    } finally {
+      Object.defineProperty(AbortSignal, 'timeout', {
+        value: originalTimeout,
+        configurable: true,
+        writable: true,
+      });
+    }
+  });
+
+  it('enforces 5 per 600s rate limits across Cloudflare KV, Upstash Redis, and capped memory fallback', async () => {
+    const kvStore = new Map<string, string>();
+    const kvPuts: Array<{ key: string; value: string; ttl?: number }> = [];
+    const kv = {
+      get: vi.fn(async (key: string) => kvStore.get(key) ?? null),
+      put: vi.fn(async (key: string, value: string, opts?: { expirationTtl?: number }) => {
+        kvStore.set(key, value);
+        kvPuts.push({ key, value, ttl: opts?.expirationTtl });
+      }),
+    };
+
+    const startMs = 1_800_000_000_000;
+    for (let i = 1; i <= 5; i += 1) {
+      const res = await checkLeadRateLimit('198.51.100.20', { LEVELUP_KV: kv }, { nowMs: startMs + i * 1000 });
+      expect(res.allowed).toBe(true);
+      expect(res.backend).toBe('kv');
+      expect(res.remaining).toBe(5 - i);
+    }
+    expect(kvPuts[0].key).toMatch(/^rl:lead:[0-9a-f]{64}$/);
+    expect(kvPuts[0].ttl).toBe(600);
+
+    const blockedKv = await checkLeadRateLimit('198.51.100.20', { LEVELUP_KV: kv }, { nowMs: startMs + 10_000 });
+    expect(blockedKv).toMatchObject({
+      allowed: false,
+      remaining: 0,
+      retryAfterSeconds: 600,
+      backend: 'kv',
+    });
+
+    const resetKv = await checkLeadRateLimit(
+      '198.51.100.20',
+      { LEVELUP_KV: kv },
+      { nowMs: startMs + 601_000 },
+    );
+    expect(resetKv.allowed).toBe(true);
+    expect(resetKv.remaining).toBe(4);
+
+    kvStore.set(kvPuts[0].key, '{corrupt-json');
+    const badJsonKv = await checkLeadRateLimit('198.51.100.20', { LEVELUP_KV: kv }, { nowMs: startMs + 602_000 });
+    expect(badJsonKv.allowed).toBe(true);
+
+    kvStore.set(kvPuts[0].key, JSON.stringify({ count: 'nope' }));
+    const invalidShapeKv = await checkLeadRateLimit('198.51.100.20', { LEVELUP_KV: kv }, { nowMs: startMs + 603_000 });
+    expect(invalidShapeKv.allowed).toBe(true);
+
+    let redisCount = 0;
+    const redisUrls: string[] = [];
+    const upstashFetch = vi.fn(async (url: string | URL | Request) => {
+      const u = String(url);
+      redisUrls.push(u);
+      if (u.includes('/incr/')) {
+        redisCount += 1;
+        return new Response(JSON.stringify({ result: redisCount }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ result: 1 }), { status: 200 });
+    });
+
+    const upstashEnv = {
+      LEVELUP_KV: {
+        get: vi.fn(async () => {
+          throw new Error('KV hiccup');
+        }),
+        put: vi.fn(async () => {}),
       },
-      SECRET,
+      UPSTASH_REDIS_REST_URL: 'https://redis.example/',
+      UPSTASH_REDIS_REST_TOKEN: 'tok',
+    };
+
+    const up1 = await checkLeadRateLimit('198.51.100.30', upstashEnv, {
+      fetchImpl: upstashFetch as unknown as typeof fetch,
+    });
+    expect(up1).toMatchObject({ allowed: true, remaining: 4, backend: 'upstash' });
+    expect(redisUrls.some((u) => u.includes('/expire/') && u.endsWith('/600'))).toBe(true);
+
+    redisCount = 5;
+    const upBlocked = await checkLeadRateLimit('198.51.100.30', upstashEnv, {
+      fetchImpl: upstashFetch as unknown as typeof fetch,
+    });
+    expect(upBlocked).toMatchObject({ allowed: false, retryAfterSeconds: 600, backend: 'upstash' });
+
+    const failingUpstash = vi.fn(async () => {
+      throw new Error('Redis down');
+    });
+    const memFallback = await checkLeadRateLimit(
+      '   ',
+      { UPSTASH_REDIS_REST_URL: 'https://redis.example', UPSTASH_REDIS_REST_TOKEN: 'tok' },
+      { fetchImpl: failingUpstash as unknown as typeof fetch, nowMs: startMs },
     );
-    const verified = await verifySignedAdminToken(tokenWithExp, SECRET, nowUnix);
-    expect(verified).toEqual({
-      valid: true,
-      payload: {
-        action: 'confirm_price',
-        leadId: 'LU-100',
-        amountCad: 285,
-        name: 'Jordan',
-        phone: '(780) 710-1503',
-        exp: nowUnix + 3600,
-      },
-    });
+    expect(memFallback).toMatchObject({ allowed: true, remaining: 4, backend: 'memory' });
 
-    const defaultTtlUrl = await buildSignedAdminUrl(
-      'https://levelupcleaning.ca/',
-      { action: 'mark_paid', leadId: 'LU-200', amountCad: 310, service: 'move_out' },
-      SECRET,
-    );
-    expect(defaultTtlUrl).toContain('https://levelupcleaning.ca/api/admin-action?token=');
-    const parsedToken = new URL(defaultTtlUrl).searchParams.get('token')!;
-    const verifiedDefault = await verifySignedAdminToken(parsedToken, SECRET);
-    expect(verifiedDefault.valid).toBe(true);
+    resetInMemoryRateLimitStore();
+    for (let i = 0; i < MAX_MEMORY_BUCKETS; i += 1) {
+      await checkLeadRateLimit(`10.0.${Math.floor(i / 256)}.${i % 256}`, undefined, {
+        nowMs: i < 5 ? startMs - 700_000 : startMs,
+      });
+    }
+    expect(getInMemoryRateLimitSize()).toBe(MAX_MEMORY_BUCKETS);
 
-    const fallbackOriginUrl = await buildSignedAdminUrl(
-      '',
-      { action: 'mark_paid', leadId: 'LU-201', amountCad: 150 },
-      SECRET,
-    );
-    expect(fallbackOriginUrl.startsWith('https://levelupcleaning.ca/api/admin-action?token=')).toBe(
-      true,
-    );
+    await checkLeadRateLimit('198.51.100.250', undefined, { nowMs: startMs + 100 });
+    expect(getInMemoryRateLimitSize()).toBeLessThanOrEqual(MAX_MEMORY_BUCKETS);
 
-    expect(await verifySignedAdminToken(tokenWithExp, '')).toEqual({
-      valid: false,
-      error: 'Signing secret is not configured.',
-    });
-    expect(await verifySignedAdminToken('no-dot-token', SECRET)).toEqual({
-      valid: false,
-      error: 'Malformed admin action token.',
-    });
-    expect(await verifySignedAdminToken('a.b.c', SECRET)).toEqual({
-      valid: false,
-      error: 'Malformed admin action token.',
-    });
-    expect(await verifySignedAdminToken('.sig', SECRET)).toEqual({
-      valid: false,
-      error: 'Malformed admin action token.',
-    });
-
-    const [seg, sig] = tokenWithExp.split('.');
-    const tamperedSig = `${sig.slice(0, -1)}${sig.endsWith('A') ? 'B' : 'A'}`;
-    expect(await verifySignedAdminToken(`${seg}.${tamperedSig}`, SECRET, nowUnix)).toEqual({
-      valid: false,
-      error: 'Invalid admin action signature.',
-    });
-
-    expect(await verifySignedAdminToken(tokenWithExp, SECRET, nowUnix + 7200)).toEqual({
-      valid: false,
-      error: 'Admin action link has expired.',
-    });
-
-    const corruptedPayloadSeg = 'bm90LWpzb24';
-    const corruptedToken = `${corruptedPayloadSeg}.${await signSegment(corruptedPayloadSeg, SECRET)}`;
-    expect(await verifySignedAdminToken(corruptedToken, SECRET, nowUnix)).toEqual({
-      valid: false,
-      error: 'Corrupted admin action payload.',
-    });
-
-    const arraySeg = encodeBase64UrlJson(['not', 'object']);
-    expect(
-      await verifySignedAdminToken(`${arraySeg}.${await signSegment(arraySeg, SECRET)}`, SECRET, nowUnix),
-    ).toEqual({
-      valid: false,
-      error: 'Invalid admin action payload object.',
-    });
-
-    const badActionSeg = encodeBase64UrlJson({ action: 'delete_all', leadId: 'LU-1', exp: nowUnix + 60 });
-    expect(
-      await verifySignedAdminToken(
-        `${badActionSeg}.${await signSegment(badActionSeg, SECRET)}`,
-        SECRET,
-        nowUnix,
-      ),
-    ).toEqual({
-      valid: false,
-      error: 'Unsupported admin action type.',
-    });
-
-    const missingLeadSeg = encodeBase64UrlJson({ action: 'mark_paid', leadId: '  ', exp: nowUnix + 60 });
-    expect(
-      await verifySignedAdminToken(
-        `${missingLeadSeg}.${await signSegment(missingLeadSeg, SECRET)}`,
-        SECRET,
-        nowUnix,
-      ),
-    ).toEqual({
-      valid: false,
-      error: 'Missing lead identifier in admin token.',
-    });
-
-    const missingExpSeg = encodeBase64UrlJson({ action: 'mark_paid', leadId: 'LU-1' });
-    expect(
-      await verifySignedAdminToken(
-        `${missingExpSeg}.${await signSegment(missingExpSeg, SECRET)}`,
-        SECRET,
-        nowUnix,
-      ),
-    ).toEqual({
-      valid: false,
-      error: 'Admin action link has expired.',
-    });
+    for (let i = 0; i < 10; i += 1) {
+      await checkLeadRateLimit(`172.16.0.${i}`, undefined, { nowMs: startMs + 200 });
+    }
+    expect(getInMemoryRateLimitSize()).toBeLessThanOrEqual(MAX_MEMORY_BUCKETS);
   });
 });
 
-describe('lead-ledger.ts — Lead persistence, Google Sheets webhook, and Resend email', () => {
+describe('lead-ledger.ts — Cloudflare KV + D1 90-day retention, Upstash fallback, Sheets, Resend, and Web3Forms', () => {
   const sampleRecord: LeadLedgerRecord = {
     leadId: 'LU-LEDGER1',
-    createdAt: '2026-11-28T18:00:00.000Z',
+    createdAt: '2026-12-13T18:00:00.000Z',
     leadType: 'residential_quote',
     name: 'Jordan <Taylor>',
     phone: '(780) 710-1503',
@@ -206,18 +249,97 @@ describe('lead-ledger.ts — Lead persistence, Google Sheets webhook, and Resend
     snapPhotosCount: 0,
   };
 
-  it('saves lead records across Upstash, Blob, KV, and gracefully returns false when unconfigured or failing', async () => {
+  it('persists leads to Cloudflare KV with 90-day TTL and 500-ID capped index, plus optional D1 and Upstash fallback', async () => {
     expect(await saveLeadRecord(sampleRecord)).toBe(false);
 
-    const upstashOk = vi.fn(async () => new Response('{"result":"OK"}', { status: 200 }));
+    const existingIds = Array.from({ length: 505 }, (_, i) => `LU-OLD-${i}`);
+    const kvData = new Map<string, string>([[LEAD_KV_INDEX_KEY, JSON.stringify(existingIds)]]);
+    const kvCalls: Array<{ key: string; value: string; ttl?: number }> = [];
+    const kvMock = {
+      get: vi.fn(async (key: string) => kvData.get(key) ?? null),
+      put: vi.fn(async (key: string, value: string, opts?: { expirationTtl?: number }) => {
+        kvData.set(key, value);
+        kvCalls.push({ key, value, ttl: opts?.expirationTtl });
+      }),
+    };
+
+    const d1Bindings: unknown[][] = [];
+    const d1Queries: string[] = [];
+    const d1Mock = {
+      prepare: vi.fn((query: string) => {
+        d1Queries.push(query);
+        return {
+          bind: (...values: unknown[]) => {
+            d1Bindings.push(values);
+            return {
+              run: vi.fn(async () => ({ success: true })),
+            };
+          },
+        };
+      }),
+    };
+
+    expect(
+      await saveLeadRecord(sampleRecord, { LEVELUP_KV: kvMock, LEVELUP_DB: d1Mock }),
+    ).toBe(true);
+
+    expect(kvCalls).toHaveLength(2);
+    expect(kvCalls[0].key).toBe('levelup_lead:LU-LEDGER1');
+    expect(kvCalls[0].ttl).toBe(LEAD_RETENTION_SECONDS);
+    expect(kvCalls[1].key).toBe(LEAD_KV_INDEX_KEY);
+    expect(kvCalls[1].ttl).toBe(LEAD_RETENTION_SECONDS);
+    const updatedIndex = JSON.parse(kvCalls[1].value) as string[];
+    expect(updatedIndex).toHaveLength(LEAD_INDEX_MAX_ENTRIES);
+    expect(updatedIndex[0]).toBe('LU-LEDGER1');
+
+    expect(d1Queries[0]).toContain('INSERT OR REPLACE INTO leads');
+    expect(d1Bindings[0][0]).toBe('LU-LEDGER1');
+    expect(d1Bindings[0][5]).toBe('jordan@example.ca');
+    expect(d1Bindings[0][11]).toBe('2027-03-13T18:00:00.000Z');
+
+    kvData.set(LEAD_KV_INDEX_KEY, '{bad-json');
+    expect(await saveLeadRecord({ ...sampleRecord, email: undefined, createdAt: 'not-a-date' }, { LEVELUP_KV: kvMock, LEVELUP_DB: d1Mock })).toBe(true);
+    expect(d1Bindings[1][5]).toBeNull();
+
+    kvData.set(LEAD_KV_INDEX_KEY, JSON.stringify({ not: 'an-array' }));
+    expect(await saveLeadRecord(sampleRecord, { LEVELUP_KV: kvMock })).toBe(true);
+
+    const failingKv = {
+      get: vi.fn(async () => null),
+      put: vi.fn(async () => {
+        throw new Error('kv fail');
+      }),
+    };
+    const failingD1 = {
+      prepare: vi.fn(() => {
+        throw new Error('d1 fail');
+      }),
+    };
+
+    const upstashUrls: string[] = [];
+    const upstashOk = vi.fn(async (url: string | URL | Request) => {
+      upstashUrls.push(String(url));
+      return new Response('{"result":"OK"}', { status: 200 });
+    });
+
     expect(
       await saveLeadRecord(
         sampleRecord,
-        { UPSTASH_REDIS_REST_URL: 'https://redis.example/', UPSTASH_REDIS_REST_TOKEN: 'tok' },
+        {
+          LEVELUP_KV: failingKv,
+          LEVELUP_DB: failingD1,
+          UPSTASH_REDIS_REST_URL: 'https://redis.example/',
+          UPSTASH_REDIS_REST_TOKEN: 'tok',
+        },
         upstashOk as unknown as typeof fetch,
       ),
     ).toBe(true);
-    expect(upstashOk).toHaveBeenCalledTimes(2);
+    expect(upstashUrls).toEqual([
+      `https://redis.example/set/levelup_lead:LU-LEDGER1?EX=${LEAD_RETENTION_SECONDS}`,
+      'https://redis.example/lpush/levelup_leads_v1',
+      'https://redis.example/ltrim/levelup_leads_v1/0/499',
+    ]);
+    expect(upstashUrls.some((u) => u.includes('vercel-storage.com'))).toBe(false);
 
     const upstashThrow = vi.fn(async () => {
       throw new Error('redis err');
@@ -230,42 +352,7 @@ describe('lead-ledger.ts — Lead persistence, Google Sheets webhook, and Resend
       ),
     ).toBe(false);
 
-    const blobOk = vi.fn(async () => new Response('{}', { status: 200 }));
-    expect(
-      await saveLeadRecord(
-        sampleRecord,
-        { BLOB_READ_WRITE_TOKEN: 'blob_tok' },
-        blobOk as unknown as typeof fetch,
-      ),
-    ).toBe(true);
-
-    const blobThrow = vi.fn(async () => {
-      throw new Error('blob err');
-    });
-    expect(
-      await saveLeadRecord(
-        sampleRecord,
-        { BLOB_READ_WRITE_TOKEN: 'blob_tok' },
-        blobThrow as unknown as typeof fetch,
-      ),
-    ).toBe(false);
-
-    const kvPut = vi.fn(async () => {});
-    expect(
-      await saveLeadRecord(sampleRecord, { LEVELUP_KV: { get: vi.fn(), put: kvPut } }),
-    ).toBe(true);
-    expect(kvPut).toHaveBeenCalledWith('lead:LU-LEDGER1', expect.any(String));
-
-    expect(
-      await saveLeadRecord(sampleRecord, {
-        LEVELUP_KV: {
-          get: vi.fn(),
-          put: vi.fn(async () => {
-            throw new Error('kv fail');
-          }),
-        },
-      }),
-    ).toBe(false);
+    expect(await saveLeadRecord(sampleRecord, { LEVELUP_KV: failingKv })).toBe(false);
   });
 
   it('dispatches Google Sheets webhook and handles missing URL, HTTP error, and network failure', async () => {
@@ -494,7 +581,7 @@ describe('lead-ledger.ts — Lead persistence, Google Sheets webhook, and Resend
     ).toBe(false);
   });
 
-  it('dispatches Web3Forms and Formspree form webhooks and handles HTTP and network errors', async () => {
+  it('dispatches structured Web3Forms and Formspree form webhooks for residential, B2B, and gift leads', async () => {
     expect(await dispatchWebhookFormProvider(sampleRecord)).toBe(false);
 
     const captured: Array<{ url: string; init?: RequestInit }> = [];
@@ -519,20 +606,35 @@ describe('lead-ledger.ts — Lead persistence, Google Sheets webhook, and Resend
     const w3fPayload = JSON.parse(String(captured[0].init?.body));
     expect(w3fPayload).toMatchObject({
       access_key: 'w3f_key_123',
+      subject: 'New LevelUp Lead #LU-LEDGER1 — Move-Out / Move-In Inspection Clean ($285 CAD)',
       from_name: 'LevelUp Cleaning Website',
       name: sampleRecord.name,
       phone: sampleRecord.phone,
       email: '',
+      area: 'Windermere (T6W)',
       service: sampleRecord.serviceTitle,
       total_cad: sampleRecord.finalPreTaxCad,
-      preferred_date: '',
+      preferred_date: 'Flexible',
       notes: '',
       lead_id: sampleRecord.leadId,
+      lead_type: 'residential_quote',
     });
+    expect(w3fPayload.replyto).toBeUndefined();
+    expect(String(w3fPayload.quote_summary)).toContain('$285 CAD');
 
     expect(
       await dispatchWebhookFormProvider(
-        { ...sampleRecord, notes: 'Door code 4455' },
+        {
+          ...sampleRecord,
+          leadType: 'b2b_partner',
+          b2bDetails: {
+            companyOrRole: 'realtor',
+            propertiesCount: 6,
+            preferredTurnoverWindow: '11am-3pm',
+            monthlyFrequency: 'Weekly',
+          },
+          notes: 'Door code 4455',
+        },
         {
           WEB3FORMS_ACCESS_KEY: 'w3f_key_456',
           FORMSPREE_ENDPOINT: 'https://formspree.io/f/xyzabc',
@@ -540,6 +642,28 @@ describe('lead-ledger.ts — Lead persistence, Google Sheets webhook, and Resend
         okFetch as unknown as typeof fetch,
       ),
     ).toBe(true);
+    const b2bW3f = JSON.parse(String(captured[1].init?.body));
+    expect(b2bW3f.replyto).toBe('jordan@example.ca');
+    expect(String(b2bW3f.quote_summary)).toContain('B2B Partner (realtor)');
+
+    expect(
+      await dispatchWebhookFormProvider(
+        {
+          ...sampleRecord,
+          leadType: 'gift_certificate',
+          giftDetails: {
+            amountCad: 300,
+            recipientName: 'Sarah',
+            deliveryMethod: 'email',
+          },
+        },
+        { WEB3FORMS_ACCESS_KEY: 'w3f_key_789' },
+        okFetch as unknown as typeof fetch,
+      ),
+    ).toBe(true);
+    const giftW3f = JSON.parse(String(captured[3].init?.body));
+    expect(String(giftW3f.quote_summary)).toContain('Gift Certificate — $300 CAD for Sarah');
+
     const formspreeCall = captured.find((c) => c.url === 'https://formspree.io/f/xyzabc');
     expect(formspreeCall).toBeDefined();
     expect((formspreeCall?.init?.headers as Record<string, string>)?.Accept).toBe('application/json');

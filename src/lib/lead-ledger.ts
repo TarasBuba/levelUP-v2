@@ -1,24 +1,29 @@
 import type {
   B2BPartnerDetails,
+  D1DatabaseLike,
   GiftCertificateDetails,
+  KvNamespaceLike,
   LeadSubmissionPayload,
   LeadType,
   QuoteBreakdown,
   ServiceId,
 } from '../types/contracts';
-import type { KvNamespaceLike } from './slots';
+import { createFetchTimeoutSignal } from './rate-limit';
 
-const BLOB_API_BASE = 'https://blob.vercel-storage.com';
+export const LEAD_RETENTION_SECONDS = 7_776_000;
+export const LEAD_INDEX_MAX_ENTRIES = 500;
+export const LEAD_KV_INDEX_KEY = 'levelup_leads_index_v1';
+
 const RESEND_API_URL = 'https://api.resend.com/emails';
 const DEFAULT_FROM_EMAIL = 'LevelUp Cleaning Edmonton <hello@levelupcleaning.ca>';
 const DEFAULT_ADMIN_NOTIFY_EMAIL = 'hello@levelupcleaning.ca';
 const WEB3FORMS_API_URL = 'https://api.web3forms.com/submit';
 
 export interface LeadLedgerEnv {
+  LEVELUP_KV?: KvNamespaceLike;
+  LEVELUP_DB?: D1DatabaseLike;
   UPSTASH_REDIS_REST_URL?: string;
   UPSTASH_REDIS_REST_TOKEN?: string;
-  BLOB_READ_WRITE_TOKEN?: string;
-  LEVELUP_KV?: KvNamespaceLike;
   GOOGLE_SHEETS_WEBHOOK_URL?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
@@ -61,6 +66,27 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function parseLeadIndex(raw: string | null): string[] {
+  if (!raw) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed.filter((item): item is string => typeof item === 'string' && item.length > 0);
+  } catch {
+    return [];
+  }
+}
+
+function computeExpiresAtIso(createdAt: string): string {
+  const parsedMs = Date.parse(createdAt);
+  const baseMs = Number.isFinite(parsedMs) ? parsedMs : Date.now();
+  return new Date(baseMs + LEAD_RETENTION_SECONDS * 1000).toISOString();
+}
+
 export async function saveLeadRecord(
   record: LeadLedgerRecord,
   env?: LeadLedgerEnv,
@@ -68,8 +94,55 @@ export async function saveLeadRecord(
 ): Promise<boolean> {
   const fetcher = fetchImpl ?? globalThis.fetch;
   const serialized = JSON.stringify(record);
+  let saved = false;
 
-  if (env?.UPSTASH_REDIS_REST_URL?.trim() && env?.UPSTASH_REDIS_REST_TOKEN?.trim()) {
+  if (env?.LEVELUP_KV) {
+    try {
+      await env.LEVELUP_KV.put(`levelup_lead:${record.leadId}`, serialized, {
+        expirationTtl: LEAD_RETENTION_SECONDS,
+      });
+      const existingIds = parseLeadIndex(await env.LEVELUP_KV.get(LEAD_KV_INDEX_KEY));
+      const nextIndex = [
+        record.leadId,
+        ...existingIds.filter((id) => id !== record.leadId),
+      ].slice(0, LEAD_INDEX_MAX_ENTRIES);
+      await env.LEVELUP_KV.put(LEAD_KV_INDEX_KEY, JSON.stringify(nextIndex), {
+        expirationTtl: LEAD_RETENTION_SECONDS,
+      });
+      saved = true;
+    } catch {
+      void 0;
+    }
+  }
+
+  if (env?.LEVELUP_DB && typeof env.LEVELUP_DB.prepare === 'function') {
+    try {
+      const expiresAt = computeExpiresAtIso(record.createdAt);
+      await env.LEVELUP_DB.prepare(
+        'INSERT OR REPLACE INTO leads (lead_id, created_at, lead_type, name, phone, email, postal_code, area_name, service, final_pre_tax_cad, payload_json, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      )
+        .bind(
+          record.leadId,
+          record.createdAt,
+          record.leadType,
+          record.name,
+          record.phone,
+          record.email ?? null,
+          record.postalCode,
+          record.areaName,
+          record.service,
+          record.finalPreTaxCad,
+          serialized,
+          expiresAt,
+        )
+        .run();
+      saved = true;
+    } catch {
+      void 0;
+    }
+  }
+
+  if (!saved && env?.UPSTASH_REDIS_REST_URL?.trim() && env?.UPSTASH_REDIS_REST_TOKEN?.trim()) {
     const baseUrl = env.UPSTASH_REDIS_REST_URL.trim().replace(/\/+$/, '');
     const token = env.UPSTASH_REDIS_REST_TOKEN.trim();
     const headers = {
@@ -77,57 +150,37 @@ export async function saveLeadRecord(
       'Content-Type': 'application/json',
     };
     try {
-      const [setRes, listRes] = await Promise.all([
-        fetcher(`${baseUrl}/set/levelup_lead:${encodeURIComponent(record.leadId)}`, {
+      const [setRes, pushRes] = await Promise.all([
+        fetcher(
+          `${baseUrl}/set/levelup_lead:${encodeURIComponent(record.leadId)}?EX=${LEAD_RETENTION_SECONDS}`,
+          {
+            method: 'POST',
+            headers,
+            body: serialized,
+            signal: createFetchTimeoutSignal(),
+          },
+        ),
+        fetcher(`${baseUrl}/lpush/levelup_leads_v1`, {
           method: 'POST',
           headers,
           body: serialized,
-        }),
-        fetcher(`${baseUrl}/rpush/levelup_leads_v1`, {
-          method: 'POST',
-          headers,
-          body: serialized,
+          signal: createFetchTimeoutSignal(),
         }),
       ]);
-      return setRes.ok || listRes.ok;
+      if (pushRes.ok) {
+        await fetcher(`${baseUrl}/ltrim/levelup_leads_v1/0/${LEAD_INDEX_MAX_ENTRIES - 1}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          signal: createFetchTimeoutSignal(),
+        });
+      }
+      saved = setRes.ok || pushRes.ok;
     } catch {
       return false;
     }
   }
 
-  if (env?.BLOB_READ_WRITE_TOKEN?.trim()) {
-    const token = env.BLOB_READ_WRITE_TOKEN.trim();
-    try {
-      const response = await fetcher(
-        `${BLOB_API_BASE}/levelup/leads/${encodeURIComponent(record.leadId)}.json`,
-        {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-            'x-add-random-suffix': 'false',
-            'x-content-type': 'application/json',
-            'cache-control-max-age': '0',
-          },
-          body: serialized,
-        },
-      );
-      return response.ok;
-    } catch {
-      return false;
-    }
-  }
-
-  if (env?.LEVELUP_KV) {
-    try {
-      await env.LEVELUP_KV.put(`lead:${record.leadId}`, serialized);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  return false;
+  return saved;
 }
 
 export async function dispatchGoogleSheetsLead(
@@ -147,6 +200,7 @@ export async function dispatchGoogleSheetsLead(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(record),
+      signal: createFetchTimeoutSignal(),
     });
     return response.ok;
   } catch {
@@ -228,6 +282,7 @@ export async function sendCustomerConfirmationEmail(
         subject: `LevelUp Cleaning Edmonton — Reference #${leadId}`,
         html,
       }),
+      signal: createFetchTimeoutSignal(),
     });
     return response.ok;
   } catch {
@@ -302,11 +357,22 @@ export async function sendAdminNotificationEmail(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(bodyPayload),
+      signal: createFetchTimeoutSignal(),
     });
     return response.ok;
   } catch {
     return false;
   }
+}
+
+function formatQuoteSummary(record: LeadLedgerRecord): string {
+  if (record.leadType === 'gift_certificate' && record.giftDetails) {
+    return `Gift Certificate — $${Math.round(record.giftDetails.amountCad)} CAD for ${record.giftDetails.recipientName} (${record.giftDetails.deliveryMethod})`;
+  }
+  if (record.leadType === 'b2b_partner' && record.b2bDetails) {
+    return `B2B Partner (${record.b2bDetails.companyOrRole}) — ${record.b2bDetails.propertiesCount} properties, ${record.b2bDetails.preferredTurnoverWindow}`;
+  }
+  return `${record.serviceTitle} — $${record.finalPreTaxCad} CAD (+ 5% AB GST est. $${record.estimatedGstCad.toFixed(2)})`;
 }
 
 export async function dispatchWebhookFormProvider(
@@ -327,25 +393,31 @@ export async function dispatchWebhookFormProvider(
     tasks.push(
       (async () => {
         try {
+          const web3Payload: Record<string, unknown> = {
+            access_key: web3Key,
+            subject: `New LevelUp Lead #${record.leadId} — ${record.serviceTitle} ($${record.finalPreTaxCad} CAD)`,
+            from_name: 'LevelUp Cleaning Website',
+            ...(record.email ? { replyto: record.email } : {}),
+            name: record.name,
+            phone: record.phone,
+            email: record.email ?? '',
+            area: `${record.areaName} (${record.postalCode})`,
+            service: record.serviceTitle,
+            quote_summary: formatQuoteSummary(record),
+            total_cad: record.finalPreTaxCad,
+            preferred_date: record.preferredDate ?? 'Flexible',
+            notes: record.notes ?? '',
+            lead_id: record.leadId,
+            lead_type: record.leadType,
+          };
           const response = await fetcher(WEB3FORMS_API_URL, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               Accept: 'application/json',
             },
-            body: JSON.stringify({
-              access_key: web3Key,
-              subject: `New LevelUp Lead #${record.leadId} — ${record.serviceTitle}`,
-              from_name: 'LevelUp Cleaning Website',
-              name: record.name,
-              phone: record.phone,
-              email: record.email ?? '',
-              service: record.serviceTitle,
-              total_cad: record.finalPreTaxCad,
-              preferred_date: record.preferredDate ?? '',
-              notes: record.notes ?? '',
-              lead_id: record.leadId,
-            }),
+            body: JSON.stringify(web3Payload),
+            signal: createFetchTimeoutSignal(),
           });
           return response.ok;
         } catch {
@@ -366,6 +438,7 @@ export async function dispatchWebhookFormProvider(
               Accept: 'application/json',
             },
             body: JSON.stringify(record),
+            signal: createFetchTimeoutSignal(),
           });
           return response.ok;
         } catch {
