@@ -2,11 +2,5 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "levelup-cleaning-edmonton",
   "compatibility_date": "2026-12-01",
-  "pages_build_output_dir": "./dist",
-  "kv_namespaces": [
-    {
-      "binding": "LEVELUP_KV",
-      "id": "REPLACE_WITH_CF_KV_ID"
-    }
-  ]
+  "pages_build_output_dir": "./dist"
 }

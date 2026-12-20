@@ -783,8 +783,8 @@
       {
         "id": "oven",
         "label": "Oven Interior & Glass",
-        "xPct": 51,
-        "yPct": 59,
+        "xPct": 46,
+        "yPct": 68,
         "detail": "Manual botanical degreasing of cavity walls, racks, and inner tempered viewing glass—zero toxic aerosol fumes and zero risky pyrolytic self-clean thermal shock.",
         "competitorNote": "",
         "levelupStandard": "Included FREE in every Move-Out Clean (or +$45 add-on on Deep/Regular). We soften carbonized spills safely by hand to protect your oven's thermal fuse and control board."
@@ -792,8 +792,8 @@
       {
         "id": "hood",
         "label": "Range Hood Baffles",
-        "xPct": 51,
-        "yPct": 20,
+        "xPct": 46,
+        "yPct": 26,
         "detail": "Degreasing the hood canopy, underside lip, control buttons, and removable stainless mesh baffles where airborne cooking oil traps winter dust.",
         "competitorNote": "",
         "levelupStandard": "Removable mesh filters degreased and rinsed clean (safe ONLY on stainless/chrome mesh; never harsh acids on matte or stone surfaces), underside canopy buffed fingerprint-free."
@@ -801,8 +801,8 @@
       {
         "id": "island",
         "label": "Calacatta Quartz Island",
-        "xPct": 24,
-        "yPct": 68,
+        "xPct": 16,
+        "yPct": 72,
         "detail": "pH-neutral botanical cleaning across seams, waterfall edges, and overhang seating ledges to lift grease and coffee rings without clouding resin binders.",
         "competitorNote": "",
         "levelupStandard": "Exclusively pH-neutral stone-safe solutions and plush dry-buffed microfibre—zero vinegar, zero bleach, zero abrasive pads."
@@ -810,8 +810,8 @@
       {
         "id": "sink",
         "label": "Sink & Chrome/Matte Faucet",
-        "xPct": 89,
-        "yPct": 53,
+        "xPct": 87,
+        "yPct": 54,
         "detail": "Detailing the undermount silicone lip, strainer rim, soap dispenser base, and faucet aerator where EPCOR hard water leaves chalky white crusts.",
         "competitorNote": "",
         "levelupStandard": "Gentle finish-safe cleaning followed by immediate microfibre towel-drying so chrome gleams and matte-black coatings stay velvety and intact."
@@ -819,8 +819,8 @@
       {
         "id": "cabinets",
         "label": "Upper & Lower Cabinets",
-        "xPct": 64,
-        "yPct": 18,
+        "xPct": 30,
+        "yPct": 23,
         "detail": "Grease-free detailing of cabinet faces, shaker bevels, pulls, and—on Move-Out Cleans—every interior shelf, hinge zone, and cutlery drawer.",
         "competitorNote": "",
         "levelupStandard": "Interior cabinets and drawers included FREE in every Move-Out Clean; faces, bevels, and handles hand-wiped in Deep Resets with wood-safe botanical spray."
@@ -828,8 +828,8 @@
       {
         "id": "baseboards",
         "label": "Baseboards & Toe-Kicks",
-        "xPct": 69,
-        "yPct": 76,
+        "xPct": 72,
+        "yPct": 85,
         "detail": "Vacuuming crumb traps under recessed cabinet toe-kicks and hand-wiping baseboards coated in five months of Edmonton forced-air furnace dust.",
         "competitorNote": "",
         "levelupStandard": "Crevice-tool HEPA vacuuming first, then damp microfibre hand-wiping along every toe-kick and baseboard corner."
@@ -837,8 +837,8 @@
       {
         "id": "seals",
         "label": "Appliance Seals",
-        "xPct": 73,
-        "yPct": 54,
+        "xPct": 60,
+        "yPct": 59,
         "detail": "Opening fridge and dishwasher perimeters to clean hidden rubber door gaskets, inner door lips, and chrome handle undersides.",
         "competitorNote": "",
         "levelupStandard": "Every rubber gasket crease and dishwasher rim lip is wiped clean and dry (with full Inside Fridge & Crisper Sanitize included FREE on Move-Outs)."
@@ -850,7 +850,7 @@
       {
         "id": "shower_glass",
         "label": "Frameless Shower Glass",
-        "xPct": 30,
+        "xPct": 28,
         "yPct": 45,
         "detail": "Lifting soap film and North Saskatchewan River calcium spots across both sides of heavy tempered panels, hinges, and bottom rubber sweeps.",
         "competitorNote": "",
@@ -859,8 +859,8 @@
       {
         "id": "matte_fixture",
         "label": "Matte Black Rain Fixture",
-        "xPct": 17,
-        "yPct": 36,
+        "xPct": 21,
+        "yPct": 22,
         "detail": "Protecting powder-coated and PVD matte-black rain heads, thermostatic valves, and hand-wands from water-spot buildup without stripping the finish.",
         "competitorNote": "",
         "levelupStandard": "Warm water, mild pH-neutral botanical soap, plush microfibre, and complete dry-buffing—NEVER acids, abrasives, or melamine sponges."
@@ -868,8 +868,8 @@
       {
         "id": "grout",
         "label": "Tile Grout Lines",
-        "xPct": 15,
-        "yPct": 80,
+        "xPct": 13,
+        "yPct": 79,
         "detail": "Detail-brushing shower corners, niche ledges, and tub surrounds to lift body oils and early pinkish biofilm before it stains porous grout.",
         "competitorNote": "",
         "levelupStandard": "Soft nylon detail brushing with botanical cleaners—avoiding harsh bleach fumes and keeping acids strictly away from unsealed grout and natural stone."
@@ -877,8 +877,8 @@
       {
         "id": "vanity",
         "label": "Vanity & Mirror",
-        "xPct": 84,
-        "yPct": 60,
+        "xPct": 85,
+        "yPct": 76,
         "detail": "Polishing mirrors edge-to-edge, sanitizing countertop basins and toothpaste splatters, and wiping oak or painted vanity drawer fronts and pulls.",
         "competitorNote": "",
         "levelupStandard": "Lint-free glass microfibre polishing plus pH-neutral vanity care—safe on quartz, marble, porcelain, and solid oak cabinetry."
@@ -886,8 +886,8 @@
       {
         "id": "tub",
         "label": "Freestanding Tub",
-        "xPct": 50,
-        "yPct": 72,
+        "xPct": 53,
+        "yPct": 80,
         "detail": "Cleaning inside the soaking basin, overflow plate, outer acrylic/cast-iron apron, and the tight dust-catching gap behind freestanding tubs.",
         "competitorNote": "",
         "levelupStandard": "Full inside-and-out tub scrub with non-scratch pads, plus crevice HEPA vacuuming and damp wipe behind the tub base."
