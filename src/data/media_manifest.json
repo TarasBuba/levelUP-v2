@@ -1246,13 +1246,13 @@
             "path": "/media/photos/hero-bg-editorial-640w.avif",
             "width": 640,
             "height": 360,
-            "bytes": 4204
+            "bytes": 37301
           },
           "webp": {
             "path": "/media/photos/hero-bg-editorial-640w.webp",
             "width": 640,
             "height": 360,
-            "bytes": 6276
+            "bytes": 45180
           }
         },
         "1024": {
@@ -1262,13 +1262,13 @@
             "path": "/media/photos/hero-bg-editorial-1024w.avif",
             "width": 1024,
             "height": 576,
-            "bytes": 6858
+            "bytes": 65779
           },
           "webp": {
             "path": "/media/photos/hero-bg-editorial-1024w.webp",
             "width": 1024,
             "height": 576,
-            "bytes": 11740
+            "bytes": 83854
           }
         },
         "1440": {
@@ -1278,13 +1278,13 @@
             "path": "/media/photos/hero-bg-editorial-1440w.avif",
             "width": 1440,
             "height": 810,
-            "bytes": 8805
+            "bytes": 81828
           },
           "webp": {
             "path": "/media/photos/hero-bg-editorial-1440w.webp",
             "width": 1440,
             "height": 810,
-            "bytes": 17430
+            "bytes": 113682
           }
         }
       },
@@ -1292,7 +1292,7 @@
         "path": "/media/photos/hero-bg-editorial-fallback.jpg",
         "width": 1200,
         "height": 675,
-        "bytes": 36951
+        "bytes": 130578
       }
     }
   },

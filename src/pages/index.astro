@@ -201,8 +201,8 @@ const partnerTracks = [
 ---
 
 <MainLayout seoConfig={seoConfig} ctaHref="#quote-calculator">
-  <section class="relative overflow-hidden border-b border-spruce/15 pt-8 pb-12 sm:pt-12 sm:pb-16">
-    <div data-hero-backdrop aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+  <section class="relative overflow-hidden pt-8 pb-16 sm:pt-12 sm:pb-24">
+    <div data-hero-backdrop aria-hidden="true" class="hero-backdrop-mask pointer-events-none absolute inset-0 overflow-hidden">
       <picture>
         <source type="image/avif" srcset={heroBgPhoto.srcset.avif} sizes="100vw" />
         <source type="image/webp" srcset={heroBgPhoto.srcset.webp} sizes="100vw" />
@@ -213,12 +213,12 @@ const partnerTracks = [
           height="810"
           loading="eager"
           decoding="async"
-          class="h-full w-full object-cover opacity-55 hero-bg-drift"
+          class="h-full w-full object-cover object-center opacity-50 sm:opacity-55 blur-[1px] hero-bg-drift"
         />
       </picture>
-      <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/94 via-[#FAF7F2]/80 to-[#FAF7F2]/56"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/35 via-transparent to-[#FAF7F2]/90"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/88 via-[#FAF7F2]/64 to-[#FAF7F2]/28"></div>
     </div>
+    <div aria-hidden="true" class="hero-dissolve-blur pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-40 bg-gradient-to-b from-transparent via-[#FAF7F2]/75 to-[#FAF7F2] backdrop-blur-[8px]"></div>
     <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
         <div class="lg:col-span-5 space-y-6">
@@ -283,7 +283,7 @@ const partnerTracks = [
                   width="1440"
                   height="810"
                   fetchpriority="high"
-                  class="aspect-[16/9] w-full object-cover photo-zoom-img group-hover:scale-[1.045]"
+                  class="aspect-[16/9] w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
                 />
               </picture>
             </div>
@@ -347,7 +347,7 @@ const partnerTracks = [
                     width={initialPhoto.variants['640'].width}
                     height={initialPhoto.variants['640'].height}
                     loading="lazy"
-                    class="h-full w-full object-cover photo-zoom-img group-hover/photo:scale-[1.06]"
+                    class="h-full w-full object-cover photo-zoom-img group-hover/photo:scale-[1.03]"
                   />
                 </picture>
               </div>
@@ -455,7 +455,7 @@ const partnerTracks = [
                   width="640"
                   height="480"
                   loading="lazy"
-                  class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.06]"
+                  class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
                 />
               </picture>
             </span>
@@ -562,7 +562,7 @@ const partnerTracks = [
                   width="640"
                   height="480"
                   loading="lazy"
-                  class="h-full w-full object-cover photo-zoom-img group-hover/p:scale-[1.06]"
+                  class="h-full w-full object-cover photo-zoom-img group-hover/p:scale-[1.03]"
                 />
               </picture>
             </div>
@@ -618,7 +618,7 @@ const partnerTracks = [
                       width="640"
                       height="480"
                       loading="lazy"
-                      class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.06]"
+                      class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
                     />
                   </picture>
                 </div>
@@ -643,7 +643,7 @@ const partnerTracks = [
       <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
         <div class="lg:col-span-8">
           <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-spruce">
-            How Your Calm, $0-Upfront Visit Works
+            How It Works
           </h3>
           <div class="mt-6 grid gap-6 sm:grid-cols-2">
             {walkthroughSteps.map((s) => (
@@ -669,7 +669,7 @@ const partnerTracks = [
                   width="640"
                   height="480"
                   loading="lazy"
-                  class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.05]"
+                  class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
                 />
               </picture>
             </div>

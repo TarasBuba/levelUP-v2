@@ -609,4 +609,81 @@ test.describe('LevelUp Cleaning Edmonton — Production E2E Verification', () =>
     await expect(smsCta).toBeVisible();
     await expect(smsCta).toContainText('+1 (780) 710-1503');
   });
+
+  test('UI polish verification: How It Works steps, compact seasonal strip, seamless hero dissolve, smooth photo zoom, and static X-Ray images', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    await expect(page.getByRole('heading', { name: 'How It Works', exact: true })).toBeVisible();
+    const homeRawText = (await page.locator('body').textContent()) ?? '';
+    const homeVisibleText = await page.locator('body').innerText();
+    for (const stepLabel of ['Step 1', 'Step 2', 'Step 3', 'Step 4']) {
+      expect(homeRawText).toContain(stepLabel);
+      expect(homeVisibleText).toMatch(new RegExp(`\\b${stepLabel}\\b`, 'i'));
+    }
+    expect(homeRawText).not.toMatch(/Step\s+01/i);
+    expect(homeVisibleText).not.toMatch(/Step\s+01/i);
+    expect(homeVisibleText).not.toContain('How Your Calm, $0-Upfront Visit Works');
+
+    const seasonalStrip = page.locator('[data-seasonal-strip]');
+    await expect(seasonalStrip).toBeVisible();
+    const stripBox = await seasonalStrip.boundingBox();
+    expect(stripBox?.height ?? 99).toBeLessThanOrEqual(36);
+    const stripText = (await seasonalStrip.innerText()).trim();
+    expect(stripText).toContain('Instant Price →');
+    expect(stripText.length).toBeLessThanOrEqual(70);
+
+    const heroSection = page.locator('main > section').first();
+    const heroBorderBottom = await heroSection.evaluate(
+      (el) => getComputedStyle(el).borderBottomWidth,
+    );
+    expect(heroBorderBottom).toBe('0px');
+    const heroBackdrop = heroSection.locator('[data-hero-backdrop]');
+    await expect(heroBackdrop).toHaveCount(1);
+    await expect(heroBackdrop).toHaveClass(/hero-backdrop-mask/);
+    const heroDissolve = heroSection.locator('.hero-dissolve-blur');
+    await expect(heroDissolve).toHaveCount(1);
+    await expect(heroDissolve).toHaveClass(/backdrop-blur-\[8px\]/);
+
+    const zoomImg = page.locator('.photo-zoom-img').first();
+    await expect(zoomImg).toBeVisible();
+    const zoomTransition = await zoomImg.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        property: style.transitionProperty,
+        duration: style.transitionDuration,
+      };
+    });
+    expect(zoomTransition.property).toContain('scale');
+    expect(zoomTransition.duration).toMatch(/1\.15s/);
+
+    const xrayImgs = page.locator('[data-xray-stage] img');
+    await expect(xrayImgs).toHaveCount(2);
+    const xrayImgClasses = await xrayImgs.evaluateAll((imgs) =>
+      imgs.map((img) => img.getAttribute('class') || ''),
+    );
+    for (const cls of xrayImgClasses) {
+      expect(cls).not.toContain('photo-zoom-img');
+      expect(cls).not.toContain('scale-[');
+    }
+
+    await page.goto('/guides');
+    const guideZoomImg = page.locator('article img.photo-zoom-img').first();
+    await expect(guideZoomImg).toBeVisible();
+    const guideZoomTransition = await guideZoomImg.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        property: style.transitionProperty,
+        duration: style.transitionDuration,
+      };
+    });
+    expect(guideZoomTransition.property).toContain('scale');
+    expect(guideZoomTransition.duration).toMatch(/1\.15s/);
+
+    await page.goto('/pricing');
+    const pricingText = await page.locator('body').innerText();
+    expect(pricingText).not.toContain('2026 Transparent Rate Sheet');
+  });
 });

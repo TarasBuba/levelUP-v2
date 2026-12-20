@@ -1,14 +1,14 @@
 {
   "home": {
     "seasonalBanner": {
-      "badge": "NOVEMBER & DECEMBER 2026 • EDMONTON",
-      "headline": "December Holiday Reset & Move-Out Slots Filling Fast",
-      "subtext": "Lock in $50 OFF your Holiday Deep Reset or Move-Out Clean before winter hosting and end-of-month inspections. $0 upfront deposit — pay only after your walkthrough.",
-      "ctaLabel": "Claim Holiday Slot",
+      "badge": "Local Eco Team",
+      "headline": "Edmonton, St. Albert & Sherwood Park",
+      "subtext": "Local Eco Team — $0 upfront deposit, pay only after your walkthrough.",
+      "ctaLabel": "Instant Price",
       "ctaHref": "/#quote-calculator",
       "secondaryCtaLabel": "Gift a Clean",
       "secondaryCtaHref": "/gift-a-clean",
-      "promoCode": "holiday50"
+      "promoCode": "25"
     },
     "hero": {
       "eyebrow": "EST. 2024 • EDMONTON, AB • 100% PET & KID SAFE",
@@ -55,22 +55,22 @@
     ],
     "walkthroughSteps": [
       {
-        "step": "01",
+        "step": "1",
         "title": "Check Your Area & Lock Your Flat Rate",
         "body": "Enter your Greater Edmonton service area, choose Flat-Rate Package or Hourly Custom Clean, and see your transparent pre-tax CAD total in 30 seconds."
       },
       {
-        "step": "02",
+        "step": "2",
         "title": "Seamless Key, Fob, or In-Home Arrival",
         "body": "We arrive on time with colour-coded microfibres, pH-neutral botanical solutions, and sealed-system HEPA vacuums—whether you are home, at work, or handing off a condo concierge key."
       },
       {
-        "step": "03",
+        "step": "3",
         "title": "50-Point Surface-Safe Execution",
         "body": "We detail every baseboard, range hood baffle, quartz seam, and matte-black fixture using finish-appropriate chemistry—never abrasive scouring pads or harsh acids on delicate stone."
       },
       {
-        "step": "04",
+        "step": "4",
         "title": "Walkthrough Sign-Off & Pay Only When Satisfied",
         "body": "Walk through the home with us (or review our SMS photo-verified report for vacant move-outs), confirm every checklist line is spotless, and settle via Interac e-Transfer or card with an itemized receipt."
       }
@@ -1205,17 +1205,17 @@
     ],
     "howItWorks": [
       {
-        "step": "01",
+        "step": "1",
         "title": "Choose Your Gift Tier ($150, $250, or $350)",
         "body": "Pick the certificate amount that fits your recipient's home size—or text +1 (780) 710-1503 for a custom amount covering a full 4–5 bedroom estate."
       },
       {
-        "step": "02",
+        "step": "2",
         "title": "Send Your Request & Personal Message",
         "body": "Submit your recipient's name and your holiday note via our quick request form or SMS. We confirm payment via Interac e-Transfer or card and deliver your crisp printable/email-ready digital certificate the same day."
       },
       {
-        "step": "03",
+        "step": "3",
         "title": "They Pick Their Ideal Day",
         "body": "Your recipient simply texts +1 (780) 710-1503 or emails hello@levelupcleaning.ca with their certificate code to book whenever a calm reset helps most—before holiday hosting or after the New Year."
       }

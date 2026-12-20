@@ -70,6 +70,16 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+.hero-backdrop-mask {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 48%, rgba(0, 0, 0, 0.45) 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 48%, rgba(0, 0, 0, 0.45) 74%, transparent 100%);
+}
+
+.hero-dissolve-blur {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 100%);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -106,8 +116,11 @@ dialog::backdrop {
   }
 
   .photo-zoom-img {
-    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: transform;
+    scale: 1;
+    transition-property: scale, transform;
+    transition-duration: 1150ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: scale, transform;
   }
 
   html.motion-ready [data-reveal] {
