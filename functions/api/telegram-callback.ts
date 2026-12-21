@@ -3,7 +3,7 @@ import {
   parseTelegramChatIds,
   parseTelegramTopicId,
 } from '../../src/lib/lead-pipeline';
-import { createFetchTimeoutSignal } from '../../src/lib/rate-limit';
+import { createFetchTimeoutSignal, readBoundedJson } from '../../src/lib/rate-limit';
 import {
   parseSlotsValue,
   readWeeklySlots,
@@ -46,6 +46,7 @@ interface TelegramUpdate {
   message?: TelegramMessage;
 }
 
+const MAX_TELEGRAM_BODY_BYTES = 64_000;
 const SLOTS_COMMAND_REGEX = /^\/slots(?:@[A-Za-z0-9_]+)?\s+([0-9])\s*$/i;
 const STATUS_COMMAND_REGEX = /^\/(?:start|status)(?:@[A-Za-z0-9_]+)?(?:\s+.*)?$/i;
 
@@ -70,6 +71,7 @@ function jsonResponse(payload: Record<string, unknown>, status: number): Respons
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 }
@@ -150,12 +152,23 @@ export async function onRequestPost(context: TelegramFunctionContext): Promise<R
     );
   }
 
-  let update: TelegramUpdate;
-  try {
-    update = (await context.request.json()) as TelegramUpdate;
-  } catch {
+  const parsedBody = await readBoundedJson(context.request, MAX_TELEGRAM_BODY_BYTES);
+  if (!parsedBody.ok) {
+    return jsonResponse(
+      {
+        ok: false,
+        error:
+          parsedBody.reason === 'too_large'
+            ? 'Telegram update payload exceeds maximum allowed size.'
+            : 'Invalid Telegram update JSON.',
+      },
+      400,
+    );
+  }
+  if (!parsedBody.data || typeof parsedBody.data !== 'object' || Array.isArray(parsedBody.data)) {
     return jsonResponse({ ok: false, error: 'Invalid Telegram update JSON.' }, 400);
   }
+  const update = parsedBody.data as TelegramUpdate;
 
   if (!update.message) {
     return jsonResponse({ ok: true, action: 'ignored' }, 200);

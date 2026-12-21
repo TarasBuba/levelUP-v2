@@ -7,6 +7,7 @@ import FurrySupervisors from '../components/FurrySupervisors.astro';
 import TrustProtocol from '../components/TrustProtocol.astro';
 import ReferralStrip from '../components/ReferralStrip.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
+import ResponsivePhoto from '../components/ResponsivePhoto.astro';
 
 import siteContext from '../data/site_context_lock.json';
 import siteCopy from '../data/site_copy.json';
@@ -38,7 +39,8 @@ const seoConfig: PageSeoConfig = {
     'Quiet-luxury eco house & move-out cleaning in Edmonton, St. Albert & Sherwood Park from $139 CAD (Airbnb turnovers from $129, + 5% AB GST). Instant 30s price, $0 upfront deposit.',
   canonicalPath: '/',
   ogImage: heroPrimaryPhoto.variants['1024'].webp.path,
-  preloadHeroImage: heroPrimaryPhoto.variants['1024'].avif.path,
+  preloadHeroImageSrcset: heroPrimaryPhoto.srcset.avif,
+  preloadHeroImageSizes: '(min-width: 1024px) 58vw, 100vw',
   serviceSchema: {
     name: 'Eco-Friendly House & Move-Out Cleaning Edmonton',
     description:
@@ -203,19 +205,17 @@ const partnerTracks = [
 <MainLayout seoConfig={seoConfig} ctaHref="#quote-calculator">
   <section class="relative overflow-hidden pt-8 pb-16 sm:pt-12 sm:pb-24">
     <div data-hero-backdrop aria-hidden="true" class="hero-backdrop-mask pointer-events-none absolute inset-0 overflow-hidden">
-      <picture>
-        <source type="image/avif" srcset={heroBgPhoto.srcset.avif} sizes="100vw" />
-        <source type="image/webp" srcset={heroBgPhoto.srcset.webp} sizes="100vw" />
-        <img
-          src={heroBgPhoto.fallback.path}
-          alt=""
-          width="1440"
-          height="810"
-          loading="eager"
-          decoding="async"
-          class="h-full w-full object-cover object-center opacity-50 sm:opacity-55 blur-[1px] hero-bg-drift"
-        />
-      </picture>
+      <ResponsivePhoto
+        photo={heroBgPhoto}
+        alt=""
+        sizes="100vw"
+        width="1440"
+        height="810"
+        loading="eager"
+        decoding="async"
+        fetchpriority="low"
+        class="h-full w-full object-cover object-center opacity-50 sm:opacity-55 blur-[1px] hero-bg-drift"
+      />
       <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/88 via-[#FAF7F2]/64 to-[#FAF7F2]/28"></div>
     </div>
     <div aria-hidden="true" class="hero-dissolve-blur pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-40 bg-gradient-to-b from-transparent via-[#FAF7F2]/75 to-[#FAF7F2] backdrop-blur-[8px]"></div>
@@ -266,26 +266,14 @@ const partnerTracks = [
         <div class="lg:col-span-7">
           <figure class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] shadow-md">
             <div class="overflow-hidden">
-              <picture>
-                <source
-                  type="image/avif"
-                  srcset={heroPrimaryPhoto.srcset.avif}
-                  sizes="(min-width: 1024px) 58vw, 100vw"
-                />
-                <source
-                  type="image/webp"
-                  srcset={heroPrimaryPhoto.srcset.webp}
-                  sizes="(min-width: 1024px) 58vw, 100vw"
-                />
-                <img
-                  src={heroPrimaryPhoto.fallback.path}
-                  alt={heroPrimaryPhoto.alt}
-                  width="1440"
-                  height="810"
-                  fetchpriority="high"
-                  class="aspect-[16/9] w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
-                />
-              </picture>
+              <ResponsivePhoto
+                photo={heroPrimaryPhoto}
+                sizes="(min-width: 1024px) 58vw, 100vw"
+                width="1440"
+                height="810"
+                fetchpriority="high"
+                class="aspect-[16/9] w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+              />
             </div>
             <figcaption class="border-t border-spruce/12 bg-[#FFFDF9] px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
               <span class="font-medium text-spruce/85">
@@ -327,29 +315,17 @@ const partnerTracks = [
           return (
             <article data-service-card data-reveal class="flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
               <div class="group/photo aspect-[4/3] w-full overflow-hidden bg-card">
-                <picture>
-                  <source
-                    data-card-avif
-                    type="image/avif"
-                    srcset={initialPhoto.srcset.avif}
-                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  />
-                  <source
-                    data-card-webp
-                    type="image/webp"
-                    srcset={initialPhoto.srcset.webp}
-                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  />
-                  <img
-                    data-card-img
-                    src={initialPhoto.fallback.path}
-                    alt={initialPhoto.alt}
-                    width={initialPhoto.variants['640'].width}
-                    height={initialPhoto.variants['640'].height}
-                    loading="lazy"
-                    class="h-full w-full object-cover photo-zoom-img group-hover/photo:scale-[1.03]"
-                  />
-                </picture>
+                <ResponsivePhoto
+                  photo={initialPhoto}
+                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                  width={initialPhoto.variants['640'].width}
+                  height={initialPhoto.variants['640'].height}
+                  loading="lazy"
+                  avifAttrs={{ 'data-card-avif': true }}
+                  webpAttrs={{ 'data-card-webp': true }}
+                  data-card-img
+                  class="h-full w-full object-cover photo-zoom-img group-hover/photo:scale-[1.03]"
+                />
               </div>
 
               <div class="flex border-b border-spruce/12 bg-[#FFFDF9] px-3">
@@ -446,18 +422,14 @@ const partnerTracks = [
             class="group flex flex-col text-left overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] transition duration-300 hover:border-eucalyptus/55 cursor-pointer focus-visible:outline-2 focus-visible:outline-eucalyptus"
           >
             <span class="block aspect-[4/3] w-full overflow-hidden bg-card">
-              <picture>
-                <source type="image/avif" srcset={item.photo.srcset.avif} sizes="(min-width: 1024px) 32vw, (min-width: 640px) 50vw, 100vw" />
-                <source type="image/webp" srcset={item.photo.srcset.webp} sizes="(min-width: 1024px) 32vw, (min-width: 640px) 50vw, 100vw" />
-                <img
-                  src={item.photo.fallback.path}
-                  alt={item.photo.alt}
-                  width="640"
-                  height="480"
-                  loading="lazy"
-                  class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
-                />
-              </picture>
+              <ResponsivePhoto
+                photo={item.photo}
+                sizes="(min-width: 1024px) 32vw, (min-width: 640px) 50vw, 100vw"
+                width="640"
+                height="480"
+                loading="lazy"
+                class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+              />
             </span>
             <span class="block flex-1 p-4 border-t border-spruce/10 space-y-1">
               <span class="block font-serif text-lg font-semibold text-spruce">{item.zone}</span>
@@ -553,18 +525,14 @@ const partnerTracks = [
         {partnerTracks.map((track) => (
           <article data-reveal class="flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
             <div class="group/p aspect-[4/3] w-full overflow-hidden bg-card">
-              <picture>
-                <source type="image/avif" srcset={track.photo.srcset.avif} sizes="(min-width: 768px) 33vw, 100vw" />
-                <source type="image/webp" srcset={track.photo.srcset.webp} sizes="(min-width: 768px) 33vw, 100vw" />
-                <img
-                  src={track.photo.fallback.path}
-                  alt={track.photo.alt}
-                  width="640"
-                  height="480"
-                  loading="lazy"
-                  class="h-full w-full object-cover photo-zoom-img group-hover/p:scale-[1.03]"
-                />
-              </picture>
+              <ResponsivePhoto
+                photo={track.photo}
+                sizes="(min-width: 768px) 33vw, 100vw"
+                width="640"
+                height="480"
+                loading="lazy"
+                class="h-full w-full object-cover photo-zoom-img group-hover/p:scale-[1.03]"
+              />
             </div>
             <div class="flex flex-1 flex-col justify-between p-5 sm:p-6 space-y-4">
               <div class="space-y-2">
@@ -609,18 +577,14 @@ const partnerTracks = [
             return (
               <article data-reveal class="group flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-card">
                 <div class="aspect-[16/10] w-full overflow-hidden bg-linen">
-                  <picture>
-                    <source type="image/avif" srcset={p.srcset.avif} sizes="(min-width: 1024px) 22vw, 50vw" />
-                    <source type="image/webp" srcset={p.srcset.webp} sizes="(min-width: 1024px) 22vw, 50vw" />
-                    <img
-                      src={p.fallback.path}
-                      alt={p.alt}
-                      width="640"
-                      height="480"
-                      loading="lazy"
-                      class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
-                    />
-                  </picture>
+                  <ResponsivePhoto
+                    photo={p}
+                    sizes="(min-width: 1024px) 22vw, 50vw"
+                    width="640"
+                    height="480"
+                    loading="lazy"
+                    class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+                  />
                 </div>
                 <div class="flex flex-1 flex-col justify-between p-5 space-y-4">
                   <div class="space-y-2">
@@ -660,18 +624,14 @@ const partnerTracks = [
         <div class="lg:col-span-4">
           <figure class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
             <div class="overflow-hidden">
-              <picture>
-                <source type="image/avif" srcset={caddyPhoto.srcset.avif} sizes="(min-width: 1024px) 30vw, 100vw" />
-                <source type="image/webp" srcset={caddyPhoto.srcset.webp} sizes="(min-width: 1024px) 30vw, 100vw" />
-                <img
-                  src={caddyPhoto.fallback.path}
-                  alt={caddyPhoto.alt}
-                  width="640"
-                  height="480"
-                  loading="lazy"
-                  class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
-                />
-              </picture>
+              <ResponsivePhoto
+                photo={caddyPhoto}
+                sizes="(min-width: 1024px) 30vw, 100vw"
+                width="640"
+                height="480"
+                loading="lazy"
+                class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+              />
             </div>
             <figcaption class="px-4 py-3 text-xs text-spruce/80 border-t border-spruce/10">
               Colour-coded microfibres &amp; pH-neutral botanical bottles supplied on every visit.
@@ -858,6 +818,8 @@ const partnerTracks = [
 </MainLayout>
 
 <script>
+  import { bindDialogBackdropDismiss } from '../lib/motion';
+
   document.querySelectorAll<HTMLElement>('[data-service-card]').forEach((card) => {
     const avif = card.querySelector<HTMLSourceElement>('[data-card-avif]');
     const webp = card.querySelector<HTMLSourceElement>('[data-card-webp]');
@@ -930,18 +892,6 @@ const partnerTracks = [
       el.addEventListener('click', () => photoDialog.close());
     });
 
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
-      const outside = (e: PointerEvent) => {
-        const r = photoDialog.getBoundingClientRect();
-        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-      };
-      let downOutside = false;
-      photoDialog.addEventListener('pointerdown', (e) => {
-        downOutside = outside(e);
-      });
-      photoDialog.addEventListener('pointerup', (e) => {
-        if (downOutside && outside(e)) photoDialog.close();
-      });
-    }
+    bindDialogBackdropDismiss(photoDialog);
   }
 </script>

@@ -23,6 +23,7 @@ export async function onRequestGet(context: SlotsFunctionContext): Promise<Respo
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'public, max-age=60',
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 }

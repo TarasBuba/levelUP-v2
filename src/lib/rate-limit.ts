@@ -1,4 +1,5 @@
 import type { KvNamespaceLike } from '../types/contracts';
+import { isHttpsUrl } from './html-utils';
 
 export const LEAD_RATE_LIMIT_MAX = 5;
 export const LEAD_RATE_LIMIT_WINDOW_SECONDS = 600;
@@ -12,7 +13,12 @@ const STATIC_ALLOWED_HTTPS_HOSTS = new Set([
 ]);
 
 const PAGES_DEV_HOST_REGEX =
-  /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.pages\.dev$/i;
+  /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)?(?:levelup-cleaning-edmonton|levelup-cleaning|levelup)\.pages\.dev$/i;
+
+const IPV4_REGEX =
+  /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
+
+const IPV6_REGEX = /^[0-9a-fA-F:]{2,45}$/;
 
 export interface OriginEnv {
   PUBLIC_SITE_ORIGIN?: string;
@@ -61,13 +67,91 @@ export function createFetchTimeoutSignal(timeoutMs = 8000): AbortSignal | undefi
   return undefined;
 }
 
+export type BoundedJsonResult =
+  | { ok: true; data: unknown }
+  | { ok: false; reason: 'too_large' | 'invalid_json' };
+
+export async function readBoundedJson(
+  request: Request,
+  maxBytes: number,
+): Promise<BoundedJsonResult> {
+  const contentLengthHeader = request.headers.get('content-length');
+  if (contentLengthHeader) {
+    const contentLength = Number(contentLengthHeader);
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+      return { ok: false, reason: 'too_large' };
+    }
+  }
+
+  let rawText = '';
+  const body = request.body;
+  if (body && typeof body.getReader === 'function') {
+    const reader = body.getReader();
+    const decoder = new TextDecoder();
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) {
+          break;
+        }
+        if (value !== undefined && value !== null) {
+          const chunk =
+            value instanceof Uint8Array ? value : new TextEncoder().encode(String(value));
+          totalBytes += chunk.byteLength;
+          if (totalBytes > maxBytes) {
+            try {
+              await reader.cancel();
+            } catch {
+              void 0;
+            }
+            return { ok: false, reason: 'too_large' };
+          }
+          rawText += decoder.decode(chunk, { stream: true });
+        }
+      }
+      rawText += decoder.decode();
+    } catch {
+      return { ok: false, reason: 'invalid_json' };
+    } finally {
+      try {
+        reader.releaseLock();
+      } catch {
+        void 0;
+      }
+    }
+  } else {
+    try {
+      rawText = await request.text();
+    } catch {
+      return { ok: false, reason: 'invalid_json' };
+    }
+    if (new TextEncoder().encode(rawText).byteLength > maxBytes) {
+      return { ok: false, reason: 'too_large' };
+    }
+  }
+
+  try {
+    return { ok: true, data: JSON.parse(rawText) };
+  } catch {
+    return { ok: false, reason: 'invalid_json' };
+  }
+}
+
+function isValidIpAddress(candidate: string): boolean {
+  if (IPV4_REGEX.test(candidate)) {
+    return true;
+  }
+  return candidate.includes(':') && IPV6_REGEX.test(candidate);
+}
+
 export function extractClientIp(request: Request): string {
   const cfIp = request.headers.get('CF-Connecting-IP')?.trim();
   if (cfIp) {
     return cfIp;
   }
   const forwarded = request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim();
-  if (forwarded) {
+  if (forwarded && isValidIpAddress(forwarded)) {
     return forwarded;
   }
   return 'unknown';
@@ -191,7 +275,7 @@ function checkMemoryRateLimit(
       return {
         allowed: false,
         remaining: 0,
-        retryAfterSeconds: windowSeconds,
+        retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - nowMs) / 1000)),
         limit,
         backend: 'memory',
       };
@@ -297,47 +381,49 @@ export async function checkLeadRateLimit(
 
   if (env?.UPSTASH_REDIS_REST_URL?.trim() && env?.UPSTASH_REDIS_REST_TOKEN?.trim()) {
     const baseUrl = env.UPSTASH_REDIS_REST_URL.trim().replace(/\/+$/, '');
-    const token = env.UPSTASH_REDIS_REST_TOKEN.trim();
-    const headers = {
-      Authorization: `Bearer ${token}`,
-    };
-    try {
-      const incrRes = await fetcher(`${baseUrl}/incr/${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers,
-        signal: createFetchTimeoutSignal(),
-      });
-      if (incrRes.ok) {
-        const parsed = (await incrRes.json()) as { result?: unknown };
-        const count = Number(parsed.result);
-        if (Number.isFinite(count) && count >= 1) {
-          if (count === 1) {
-            await fetcher(`${baseUrl}/expire/${encodeURIComponent(key)}/${windowSeconds}`, {
-              method: 'POST',
-              headers,
-              signal: createFetchTimeoutSignal(),
-            });
-          }
-          if (count > limit) {
+    if (isHttpsUrl(baseUrl)) {
+      const token = env.UPSTASH_REDIS_REST_TOKEN.trim();
+      const headers = {
+        Authorization: `Bearer ${token}`,
+      };
+      try {
+        const incrRes = await fetcher(`${baseUrl}/incr/${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers,
+          signal: createFetchTimeoutSignal(),
+        });
+        if (incrRes.ok) {
+          const parsed = (await incrRes.json()) as { result?: unknown };
+          const count = Number(parsed.result);
+          if (Number.isFinite(count) && count >= 1) {
+            if (count === 1) {
+              await fetcher(`${baseUrl}/expire/${encodeURIComponent(key)}/${windowSeconds}`, {
+                method: 'POST',
+                headers,
+                signal: createFetchTimeoutSignal(),
+              });
+            }
+            if (count > limit) {
+              return {
+                allowed: false,
+                remaining: 0,
+                retryAfterSeconds: windowSeconds,
+                limit,
+                backend: 'upstash',
+              };
+            }
             return {
-              allowed: false,
-              remaining: 0,
-              retryAfterSeconds: windowSeconds,
+              allowed: true,
+              remaining: Math.max(0, limit - count),
+              retryAfterSeconds: 0,
               limit,
               backend: 'upstash',
             };
           }
-          return {
-            allowed: true,
-            remaining: Math.max(0, limit - count),
-            retryAfterSeconds: 0,
-            limit,
-            backend: 'upstash',
-          };
         }
+      } catch {
+        void 0;
       }
-    } catch {
-      void 0;
     }
   }
 

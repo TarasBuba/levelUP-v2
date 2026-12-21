@@ -63,13 +63,25 @@ const trackingBootstrapScript = hasAdTracking
 <meta name="twitter:image" content={ogImageUrl} />
 
 {
-  config.preloadHeroImage && (
+  config.preloadHeroImageSrcset ? (
     <link
       rel="preload"
       as="image"
-      href={config.preloadHeroImage}
+      type="image/avif"
+      imagesrcset={config.preloadHeroImageSrcset}
+      imagesizes={config.preloadHeroImageSizes}
       fetchpriority="high"
     />
+  ) : (
+    config.preloadHeroImage && (
+      <link
+        rel="preload"
+        as="image"
+        type={config.preloadHeroImage.endsWith('.avif') ? 'image/avif' : undefined}
+        href={config.preloadHeroImage}
+        fetchpriority="high"
+      />
+    )
   )
 }
 

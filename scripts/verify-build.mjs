@@ -233,7 +233,12 @@ if (existsSync(headersPath)) {
   for (const requiredHeader of [
     'X-Content-Type-Options: nosniff',
     'X-Frame-Options: DENY',
+    'Cross-Origin-Opener-Policy: same-origin',
+    'Cross-Origin-Resource-Policy: same-origin',
+    'X-Permitted-Cross-Domain-Policies: none',
     'Content-Security-Policy:',
+    "object-src 'none'",
+    "form-action 'self';",
   ]) {
     if (!headersContent.includes(requiredHeader)) {
       errors.push(`dist/_headers is missing required header directive "${requiredHeader}"`);

@@ -1,6 +1,7 @@
 ---
 import siteCopy from '../data/site_copy.json';
 import mediaManifest from '../data/media_manifest.json';
+import ResponsivePhoto from './ResponsivePhoto.astro';
 
 const xray = siteCopy.roomXRay;
 const kitchenPhoto = mediaManifest.photos.hero_kitchen;
@@ -58,18 +59,14 @@ const firstKitchen = xray.kitchenHotspots[0];
       <div class="lg:col-span-7">
         <div data-xray-stage="kitchen" class="space-y-4">
           <div class="relative aspect-video w-full overflow-hidden rounded-lg border border-spruce/15 bg-card">
-            <picture>
-              <source type="image/avif" srcset={kitchenPhoto.srcset.avif} sizes="(min-width: 1024px) 58vw, 100vw" />
-              <source type="image/webp" srcset={kitchenPhoto.srcset.webp} sizes="(min-width: 1024px) 58vw, 100vw" />
-              <img
-                src={kitchenPhoto.fallback.path}
-                alt={kitchenPhoto.alt}
-                width="1440"
-                height="810"
-                loading="lazy"
-                class="h-full w-full object-cover"
-              />
-            </picture>
+            <ResponsivePhoto
+              photo={kitchenPhoto}
+              sizes="(min-width: 1024px) 58vw, 100vw"
+              width="1440"
+              height="810"
+              loading="lazy"
+              class="h-full w-full object-cover"
+            />
             {xray.kitchenHotspots.map((spot, idx) => (
               <button
                 type="button"
@@ -128,19 +125,15 @@ const firstKitchen = xray.kitchenHotspots[0];
 
         <div data-xray-stage="bathroom" hidden class="space-y-4">
           <div class="relative aspect-video w-full overflow-hidden rounded-lg border border-spruce/15 bg-card">
-            <picture>
-              <source type="image/avif" srcset={bathPhoto.srcset.avif} sizes="(min-width: 1024px) 58vw, 100vw" />
-              <source type="image/webp" srcset={bathPhoto.srcset.webp} sizes="(min-width: 1024px) 58vw, 100vw" />
-              <img
-                src={bathPhoto.fallback.path}
-                alt={bathPhoto.alt}
-                width="1440"
-                height="810"
-                loading="lazy"
-                fetchpriority="low"
-                class="h-full w-full object-cover"
-              />
-            </picture>
+            <ResponsivePhoto
+              photo={bathPhoto}
+              sizes="(min-width: 1024px) 58vw, 100vw"
+              width="1440"
+              height="810"
+              loading="lazy"
+              fetchpriority="low"
+              class="h-full w-full object-cover"
+            />
 
             {xray.bathroomHotspots.map((spot, idx) => (
               <button

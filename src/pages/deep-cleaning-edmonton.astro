@@ -6,6 +6,7 @@ import RoomXRay from '../components/RoomXRay.astro';
 import InstantCalculator from '../components/InstantCalculator.astro';
 import TrustProtocol from '../components/TrustProtocol.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
+import ResponsivePhoto from '../components/ResponsivePhoto.astro';
 
 import siteCopy from '../data/site_copy.json';
 import mediaManifest from '../data/media_manifest.json';
@@ -22,7 +23,8 @@ const seoConfig: PageSeoConfig = {
   description: svc.metaDescription,
   canonicalPath: '/deep-cleaning-edmonton',
   ogImage: photo.variants['1024'].webp.path,
-  preloadHeroImage: photo.variants['1024'].avif.path,
+  preloadHeroImageSrcset: photo.srcset.avif,
+  preloadHeroImageSizes: '(min-width: 1024px) 42vw, 100vw',
   serviceSchema: {
     name: svc.h1,
     description: svc.metaDescription,
@@ -84,18 +86,14 @@ const seoConfig: PageSeoConfig = {
 
         <div class="lg:col-span-5">
           <div class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
-            <picture>
-              <source type="image/avif" srcset={photo.srcset.avif} sizes="(min-width: 1024px) 42vw, 100vw" />
-              <source type="image/webp" srcset={photo.srcset.webp} sizes="(min-width: 1024px) 42vw, 100vw" />
-              <img
-                src={photo.fallback.path}
-                alt={photo.alt}
-                width="1440"
-                height="810"
-                fetchpriority="high"
-                class="aspect-video w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
-              />
-            </picture>
+            <ResponsivePhoto
+              photo={photo}
+              sizes="(min-width: 1024px) 42vw, 100vw"
+              width="1440"
+              height="810"
+              fetchpriority="high"
+              class="aspect-video w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+            />
           </div>
         </div>
       </div>
@@ -133,11 +131,14 @@ const seoConfig: PageSeoConfig = {
       ].map(({ title, p }) => (
         <figure data-reveal class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
           <div class="overflow-hidden">
-            <picture>
-              <source type="image/avif" srcset={p.srcset.avif} sizes="(min-width: 640px) 32vw, 100vw" />
-              <source type="image/webp" srcset={p.srcset.webp} sizes="(min-width: 640px) 32vw, 100vw" />
-              <img src={p.fallback.path} alt={p.alt} width="640" height="480" loading="lazy" class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.03]" />
-            </picture>
+            <ResponsivePhoto
+              photo={p}
+              sizes="(min-width: 640px) 32vw, 100vw"
+              width="640"
+              height="480"
+              loading="lazy"
+              class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+            />
           </div>
           <figcaption class="px-4 py-2.5 text-xs font-semibold text-spruce border-t border-spruce/10">
             50-Point Detail: {title}

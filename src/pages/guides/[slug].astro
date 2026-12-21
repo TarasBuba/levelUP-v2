@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ResponsivePhoto from '../../components/ResponsivePhoto.astro';
 
 import siteCopy from '../../data/site_copy.json';
 import mediaManifest from '../../data/media_manifest.json';
@@ -33,7 +34,12 @@ const seoConfig: PageSeoConfig = {
   description: guide.metaDescription,
   canonicalPath: `/guides/${guide.slug}`,
   ogImage: guide.heroImage,
-  preloadHeroImage: matchedPhoto ? matchedPhoto.variants['1024'].avif.path : guide.heroImage,
+  ...(matchedPhoto
+    ? {
+        preloadHeroImageSrcset: matchedPhoto.srcset.avif,
+        preloadHeroImageSizes: '(min-width: 896px) 896px, 100vw',
+      }
+    : { preloadHeroImage: guide.heroImage }),
   faqs: guide.faqs,
   breadcrumbs: [
     { name: 'Home', path: '/' },
@@ -78,18 +84,14 @@ const relatedGuides = siteCopy.guides.filter((g) => g.slug !== guide.slug);
 
       <div class="mt-8 overflow-hidden rounded-lg border border-spruce/15 bg-card">
         {matchedPhoto ? (
-          <picture>
-            <source type="image/avif" srcset={matchedPhoto.srcset.avif} sizes="(min-width: 896px) 896px, 100vw" />
-            <source type="image/webp" srcset={matchedPhoto.srcset.webp} sizes="(min-width: 896px) 896px, 100vw" />
-            <img
-              src={matchedPhoto.fallback.path}
-              alt={matchedPhoto.alt}
-              width={matchedPhoto.variants['1440'].width}
-              height={matchedPhoto.variants['1440'].height}
-              fetchpriority="high"
-              class="w-full object-cover max-h-[480px]"
-            />
-          </picture>
+          <ResponsivePhoto
+            photo={matchedPhoto}
+            sizes="(min-width: 896px) 896px, 100vw"
+            width={matchedPhoto.variants['1440'].width}
+            height={matchedPhoto.variants['1440'].height}
+            fetchpriority="high"
+            class="w-full object-cover max-h-[480px]"
+          />
         ) : (
           <img
             src={guide.heroImage}

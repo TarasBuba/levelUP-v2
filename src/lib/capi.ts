@@ -1,3 +1,5 @@
+import { createFetchTimeoutSignal } from './rate-limit';
+
 export type CapiEventName = 'Lead' | 'Purchase' | 'ViewContent';
 
 export type CapiActionSource =
@@ -213,6 +215,7 @@ export async function dispatchMetaCapiEvent(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(bodyToSend),
+      signal: createFetchTimeoutSignal(),
     });
 
     if (!response.ok) {

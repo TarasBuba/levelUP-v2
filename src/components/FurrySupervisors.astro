@@ -1,6 +1,7 @@
 ---
 import siteCopy from '../data/site_copy.json';
 import mediaManifest from '../data/media_manifest.json';
+import ResponsivePhoto from './ResponsivePhoto.astro';
 
 type VideoKey = 'pet_supervisors' | 'polished_faucet' | 'friday_reset';
 
@@ -19,6 +20,11 @@ const allVideos = [
 ];
 
 const selectedSingle = singleVideoId ? mediaManifest.videos[singleVideoId] : null;
+const toPosterPhoto = (v: (typeof allVideos)[number]) => ({
+  alt: v.alt,
+  srcset: { avif: v.poster.avif.path, webp: v.poster.webp.path },
+  fallback: { path: v.poster.webp.path, width: v.poster.width, height: v.poster.height },
+});
 ---
 
 {selectedSingle ? (
@@ -29,19 +35,12 @@ const selectedSingle = singleVideoId ? mediaManifest.videos[singleVideoId] : nul
   >
     <div class="relative aspect-[9/16] w-full">
       <div data-facade-poster class="absolute inset-0">
-        <picture>
-          <source type="image/avif" srcset={selectedSingle.poster.avif.path} />
-          <source type="image/webp" srcset={selectedSingle.poster.webp.path} />
-          <img
-            src={selectedSingle.poster.webp.path}
-            alt={selectedSingle.alt}
-            width={selectedSingle.poster.width}
-            height={selectedSingle.poster.height}
-            loading={priorityPoster ? undefined : 'lazy'}
-            fetchpriority={priorityPoster ? 'high' : undefined}
-            class="h-full w-full object-cover"
-          />
-        </picture>
+        <ResponsivePhoto
+          photo={toPosterPhoto(selectedSingle)}
+          loading={priorityPoster ? undefined : 'lazy'}
+          fetchpriority={priorityPoster ? 'high' : undefined}
+          class="h-full w-full object-cover"
+        />
         <div class="absolute inset-0 bg-gradient-to-t from-spruce/80 via-spruce/15 to-transparent"></div>
 
         <button
@@ -124,18 +123,11 @@ const selectedSingle = singleVideoId ? mediaManifest.videos[singleVideoId] : nul
               >
                 <div class="relative aspect-[9/16] w-full">
                   <div data-facade-poster class="absolute inset-0">
-                    <picture>
-                      <source type="image/avif" srcset={vid.poster.avif.path} />
-                      <source type="image/webp" srcset={vid.poster.webp.path} />
-                      <img
-                        src={vid.poster.webp.path}
-                        alt={vid.alt}
-                        width={vid.poster.width}
-                        height={vid.poster.height}
-                        loading="lazy"
-                        class="h-full w-full object-cover"
-                      />
-                    </picture>
+                    <ResponsivePhoto
+                      photo={toPosterPhoto(vid)}
+                      loading="lazy"
+                      class="h-full w-full object-cover"
+                    />
                     <div class="absolute inset-0 bg-gradient-to-t from-spruce/85 via-spruce/15 to-transparent"></div>
 
                     <button

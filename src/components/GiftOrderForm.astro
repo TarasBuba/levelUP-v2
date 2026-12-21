@@ -218,12 +218,17 @@ const { brand } = siteContext;
 </section>
 
 <script>
-  import type {
-    GiftCertificateDetails,
-    LeadSubmissionPayload,
-    LeadSubmissionResult,
-  } from '../types/contracts';
+  import type { GiftCertificateDetails, LeadSubmissionPayload } from '../types/contracts';
   import { trackClientLeadConversion } from '../lib/tracking';
+  import {
+    BUSINESS_PHONE_DISPLAY,
+    bindDraftInputs,
+    buildSmsUri,
+    collectLeadAttribution,
+    postLeadSubmission,
+    renderFormError,
+    setCaslHighlight,
+  } from '../lib/form-client';
 
   document.querySelectorAll<HTMLFormElement>('[data-gift-form]').forEach((form) => {
     let formStartedAtMs = Date.now();
@@ -247,35 +252,7 @@ const { brand } = siteContext;
     const successDetail = form.querySelector<HTMLElement>('[data-gift-success-detail]');
     const submitBtn = form.querySelector<HTMLButtonElement>('[data-gift-submit]');
 
-    const DRAFT_KEY = 'lu_lead_draft_v1';
-    try {
-      const raw = sessionStorage.getItem(DRAFT_KEY);
-      if (raw) {
-        const d = JSON.parse(raw) as Record<string, string>;
-        if (nameEl && !nameEl.value && d.name) nameEl.value = d.name;
-        if (phoneEl && !phoneEl.value && d.phone) phoneEl.value = d.phone;
-        if (emailEl && !emailEl.value && d.email) emailEl.value = d.email;
-      }
-    } catch {
-    }
-    const saveDraft = () => {
-      try {
-        const raw = sessionStorage.getItem(DRAFT_KEY);
-        const prev = raw ? (JSON.parse(raw) as Record<string, string>) : {};
-        sessionStorage.setItem(
-          DRAFT_KEY,
-          JSON.stringify({
-            ...prev,
-            name: nameEl?.value || prev.name || '',
-            phone: phoneEl?.value || prev.phone || '',
-            email: emailEl?.value || prev.email || '',
-          }),
-        );
-      } catch {
-        return;
-      }
-    };
-    [nameEl, phoneEl, emailEl].forEach((el) => el?.addEventListener('input', saveDraft));
+    bindDraftInputs({ name: nameEl, phone: phoneEl, email: emailEl });
 
     const syncAmountUI = () => {
       presetBtns.forEach((btn) => {
@@ -334,27 +311,8 @@ const { brand } = siteContext;
     }) as EventListener);
 
     caslEl?.addEventListener('change', () => {
-      if (caslEl.checked && caslWrap) {
-        caslWrap.classList.remove('border-brass', 'bg-brass/15');
-      }
+      if (caslEl.checked) setCaslHighlight(caslWrap, false);
     });
-
-    const showErr = (msg: string, smsFallbackHref?: string) => {
-      if (!errorEl) return;
-      errorEl.replaceChildren();
-      const textEl = document.createElement('p');
-      textEl.textContent = msg;
-      errorEl.appendChild(textEl);
-      if (smsFallbackHref) {
-        const cta = document.createElement('a');
-        cta.href = smsFallbackHref;
-        cta.textContent = 'Text +1 (780) 710-1503';
-        cta.className =
-          'mt-2.5 inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-4 py-2 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover';
-        errorEl.appendChild(cta);
-      }
-      errorEl.hidden = false;
-    };
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -369,28 +327,31 @@ const { brand } = siteContext;
       const emailVal = (emailEl?.value || '').trim();
 
       if (!Number.isFinite(finalAmount) || finalAmount < 50) {
-        showErr('Gift certificate amount must be at least $50 CAD.');
+        renderFormError(errorEl, 'Gift certificate amount must be at least $50 CAD.');
         customInput?.focus();
         return;
       }
       if (!recipientName) {
-        showErr('Please enter the recipient name for the certificate.');
+        renderFormError(errorEl, 'Please enter the recipient name for the certificate.');
         recipientEl?.focus();
         return;
       }
       if (!buyerName) {
-        showErr('Please enter your name.');
+        renderFormError(errorEl, 'Please enter your name.');
         nameEl?.focus();
         return;
       }
       if (digits.length < 10 || digits.length > 15) {
-        showErr('Please enter a valid 10-digit mobile number.');
+        renderFormError(errorEl, 'Please enter a valid 10-digit mobile number.');
         phoneEl?.focus();
         return;
       }
       if (!caslEl?.checked) {
-        caslWrap?.classList.add('border-brass', 'bg-brass/15');
-        showErr('Please check the CASL SMS consent box so we can send your certificate confirmation.');
+        setCaslHighlight(caslWrap, true);
+        renderFormError(
+          errorEl,
+          'Please check the CASL SMS consent box so we can send your certificate confirmation.',
+        );
         caslEl?.focus();
         return;
       }
@@ -421,9 +382,7 @@ const { brand } = siteContext;
           postalCode: 'T5J',
         },
         giftDetails,
-        attribution: {
-          landingPath: window.location.pathname,
-        },
+        attribution: collectLeadAttribution(),
       };
 
       if (submitBtn) {
@@ -432,29 +391,31 @@ const { brand } = siteContext;
       }
 
       try {
-        const res = await fetch('/api/lead', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (res.status === 429 || res.status === 403) {
-          const fallbackSms = `sms:+17807101503?&body=${encodeURIComponent(
+        const outcome = await postLeadSubmission(payload);
+        if (outcome.status === 429 || outcome.status === 403) {
+          const fallbackSms = buildSmsUri(
             `Hi LevelUp Cleaning! I'm ${buyerName} and I'd like to order a $${finalAmount} CAD Gift a Clean certificate for ${recipientName}.`,
-          )}`;
-          const message =
-            res.status === 429
-              ? 'Too many requests were sent in a short time. Please wait a few minutes or text our Edmonton team directly to complete your gift certificate.'
-              : 'This request could not be verified automatically. Please refresh the page or text our Edmonton team directly to complete your gift certificate.';
-          showErr(message, fallbackSms);
+          );
+          renderFormError(errorEl, outcome.error || '', fallbackSms);
           return;
         }
-        const ct = res.headers.get('content-type') || '';
-        if (ct.includes('application/json')) {
-          const result = (await res.json()) as LeadSubmissionResult;
-          if (!res.ok || !result.ok) {
-            showErr(result.error || 'Could not process gift order right now. Please text +1 (780) 710-1503.');
+        if (outcome.status === 0) {
+          renderFormError(
+            errorEl,
+            `Network interrupted. Text ${BUSINESS_PHONE_DISPLAY} to complete your gift certificate.`,
+          );
+          return;
+        }
+        if (outcome.isJson) {
+          if (!outcome.ok || !outcome.data) {
+            renderFormError(
+              errorEl,
+              outcome.error ||
+                `Could not process gift order right now. Please text ${BUSINESS_PHONE_DISPLAY}.`,
+            );
             return;
           }
+          const result = outcome.data;
           formStartedAtMs = Date.now();
           trackClientLeadConversion({
             leadId: result.leadId,
@@ -470,12 +431,10 @@ const { brand } = siteContext;
         } else {
           formStartedAtMs = Date.now();
           if (successDetail) {
-            successDetail.textContent = `Gift certificate request for $${finalAmount} CAD (${recipientName}) prepared. Text +1 (780) 710-1503 for immediate delivery.`;
+            successDetail.textContent = `Gift certificate request for $${finalAmount} CAD (${recipientName}) prepared. Text ${BUSINESS_PHONE_DISPLAY} for immediate delivery.`;
           }
           if (successEl) successEl.hidden = false;
         }
-      } catch {
-        showErr('Network interrupted. Text +1 (780) 710-1503 to complete your gift certificate.');
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;

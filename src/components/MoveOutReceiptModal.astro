@@ -39,9 +39,9 @@ const { brand } = siteContext;
         <p class="text-[11px] font-semibold tracking-wider uppercase text-eucalyptus">
           Alberta RTA Inspection Ready
         </p>
-        <h1 id="receipt-modal-title" class="mt-1.5 font-serif text-xl sm:text-2xl font-semibold text-spruce">
+        <h2 id="receipt-modal-title" class="mt-1.5 font-serif text-xl sm:text-2xl font-semibold text-spruce">
           Official Itemized Move-Out Cleaning Receipt
-        </h1>
+        </h2>
         <p class="mt-1 text-xs sm:text-sm text-spruce/80">
           Formatted for Edmonton landlords, condo property managers, and side-by-side RTA walkthrough reports.
         </p>
@@ -142,6 +142,8 @@ const { brand } = siteContext;
 </dialog>
 
 <script>
+  import { bindDialogBackdropDismiss } from '../lib/motion';
+
   const receiptDialog = document.getElementById('landlord-receipt-modal') as HTMLDialogElement | null;
   if (receiptDialog) {
     document.querySelectorAll<HTMLElement>('[data-open-receipt-modal]').forEach((trigger) => {
@@ -160,20 +162,6 @@ const { brand } = siteContext;
       receiptDialog.returnValue = '';
     });
 
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
-      const isOutside = (e: PointerEvent, d: HTMLDialogElement) => {
-        const r = d.getBoundingClientRect();
-        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-      };
-      let pressedOutside = false;
-      receiptDialog.addEventListener('pointerdown', (e) => {
-        pressedOutside = isOutside(e, receiptDialog);
-      });
-      receiptDialog.addEventListener('pointerup', (e) => {
-        if (pressedOutside && isOutside(e, receiptDialog)) {
-          receiptDialog.close();
-        }
-      });
-    }
+    bindDialogBackdropDismiss(receiptDialog);
   }
 </script>

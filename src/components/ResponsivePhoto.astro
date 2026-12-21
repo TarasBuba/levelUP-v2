@@ -1,0 +1,70 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export interface ResponsivePhotoData {
+  alt?: string;
+  srcset: {
+    avif: string;
+    webp: string;
+  };
+  fallback: {
+    path: string;
+    width?: number;
+    height?: number;
+  };
+  variants?: Record<string, { width: number; height: number }>;
+}
+
+interface Props
+  extends Omit<
+    HTMLAttributes<'img'>,
+    'src' | 'alt' | 'width' | 'height' | 'loading' | 'decoding' | 'fetchpriority' | 'class'
+  > {
+  photo: ResponsivePhotoData;
+  sizes?: string;
+  class?: string;
+  loading?: 'eager' | 'lazy';
+  decoding?: 'sync' | 'async' | 'auto';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  width?: number | string;
+  height?: number | string;
+  alt?: string;
+  avifAttrs?: Record<string, string | boolean>;
+  webpAttrs?: Record<string, string | boolean>;
+}
+
+const {
+  photo,
+  sizes,
+  class: className,
+  loading,
+  decoding,
+  fetchpriority,
+  width,
+  height,
+  alt,
+  avifAttrs,
+  webpAttrs,
+  ...rest
+} = Astro.props;
+
+const resolvedAlt = alt ?? photo.alt ?? '';
+const resolvedWidth = width ?? photo.variants?.['1440']?.width ?? photo.fallback.width;
+const resolvedHeight = height ?? photo.variants?.['1440']?.height ?? photo.fallback.height;
+---
+
+<picture>
+  <source type="image/avif" srcset={photo.srcset.avif} sizes={sizes} {...avifAttrs} />
+  <source type="image/webp" srcset={photo.srcset.webp} sizes={sizes} {...webpAttrs} />
+  <img
+    src={photo.fallback.path}
+    alt={resolvedAlt}
+    width={resolvedWidth}
+    height={resolvedHeight}
+    loading={loading}
+    decoding={decoding}
+    fetchpriority={fetchpriority}
+    class={className}
+    {...rest}
+  />
+</picture>

@@ -8,6 +8,7 @@ import type {
   QuoteBreakdown,
   ServiceId,
 } from '../types/contracts';
+import { escapeHtml, isHttpsUrl, stripControlChars } from './html-utils';
 import { createFetchTimeoutSignal } from './rate-limit';
 
 export const LEAD_RETENTION_SECONDS = 7_776_000;
@@ -55,15 +56,6 @@ export interface LeadLedgerRecord {
   utmCampaign?: string;
   landingPath?: string;
   snapPhotosCount: number;
-}
-
-function escapeHtml(text: string): string {
-  return String(text ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }
 
 function parseLeadIndex(raw: string | null): string[] {
@@ -137,6 +129,19 @@ export async function saveLeadRecord(
         )
         .run();
       saved = true;
+      const d1Runtime = env.LEVELUP_DB as D1DatabaseLike & {
+        batch?: unknown;
+        exec?: unknown;
+      };
+      if (typeof d1Runtime.batch === 'function' || typeof d1Runtime.exec === 'function') {
+        try {
+          await env.LEVELUP_DB.prepare('DELETE FROM leads WHERE expires_at < ?')
+            .bind(new Date().toISOString())
+            .run();
+        } catch {
+          void 0;
+        }
+      }
     } catch {
       void 0;
     }
@@ -144,39 +149,41 @@ export async function saveLeadRecord(
 
   if (!saved && env?.UPSTASH_REDIS_REST_URL?.trim() && env?.UPSTASH_REDIS_REST_TOKEN?.trim()) {
     const baseUrl = env.UPSTASH_REDIS_REST_URL.trim().replace(/\/+$/, '');
-    const token = env.UPSTASH_REDIS_REST_TOKEN.trim();
-    const headers = {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    };
-    try {
-      const [setRes, pushRes] = await Promise.all([
-        fetcher(
-          `${baseUrl}/set/levelup_lead:${encodeURIComponent(record.leadId)}?EX=${LEAD_RETENTION_SECONDS}`,
-          {
+    if (isHttpsUrl(baseUrl)) {
+      const token = env.UPSTASH_REDIS_REST_TOKEN.trim();
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      };
+      try {
+        const [setRes, pushRes] = await Promise.all([
+          fetcher(
+            `${baseUrl}/set/levelup_lead:${encodeURIComponent(record.leadId)}?EX=${LEAD_RETENTION_SECONDS}`,
+            {
+              method: 'POST',
+              headers,
+              body: serialized,
+              signal: createFetchTimeoutSignal(),
+            },
+          ),
+          fetcher(`${baseUrl}/lpush/levelup_leads_v1`, {
             method: 'POST',
             headers,
             body: serialized,
             signal: createFetchTimeoutSignal(),
-          },
-        ),
-        fetcher(`${baseUrl}/lpush/levelup_leads_v1`, {
-          method: 'POST',
-          headers,
-          body: serialized,
-          signal: createFetchTimeoutSignal(),
-        }),
-      ]);
-      if (pushRes.ok) {
-        await fetcher(`${baseUrl}/ltrim/levelup_leads_v1/0/${LEAD_INDEX_MAX_ENTRIES - 1}`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-          signal: createFetchTimeoutSignal(),
-        });
+          }),
+        ]);
+        if (pushRes.ok) {
+          await fetcher(`${baseUrl}/ltrim/levelup_leads_v1/0/${LEAD_INDEX_MAX_ENTRIES - 1}`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            signal: createFetchTimeoutSignal(),
+          });
+        }
+        saved = setRes.ok || pushRes.ok;
+      } catch {
+        return false;
       }
-      saved = setRes.ok || pushRes.ok;
-    } catch {
-      return false;
     }
   }
 
@@ -189,7 +196,7 @@ export async function dispatchGoogleSheetsLead(
   fetchImpl?: typeof fetch,
 ): Promise<boolean> {
   const webhookUrl = env?.GOOGLE_SHEETS_WEBHOOK_URL?.trim() ?? '';
-  if (!webhookUrl) {
+  if (!isHttpsUrl(webhookUrl)) {
     return false;
   }
   const fetcher = fetchImpl ?? globalThis.fetch;
@@ -226,7 +233,8 @@ export async function sendCustomerConfirmationEmail(
   }
 
   const fetcher = fetchImpl ?? globalThis.fetch;
-  const fromEmail = env?.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+  const fromEmail = stripControlChars(env?.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL);
+  const safeRecipient = stripControlChars(recipient);
   const safeName = escapeHtml(data.name);
   const safeLeadId = escapeHtml(leadId);
   const safeService = escapeHtml(quote.serviceTitle);
@@ -277,9 +285,9 @@ export async function sendCustomerConfirmationEmail(
       },
       body: JSON.stringify({
         from: fromEmail,
-        to: [recipient],
+        to: [safeRecipient],
         reply_to: 'hello@levelupcleaning.ca',
-        subject: `LevelUp Cleaning Edmonton — Reference #${leadId}`,
+        subject: stripControlChars(`LevelUp Cleaning Edmonton — Reference #${leadId}`),
         html,
       }),
       signal: createFetchTimeoutSignal(),
@@ -301,8 +309,10 @@ export async function sendAdminNotificationEmail(
   }
 
   const fetcher = fetchImpl ?? globalThis.fetch;
-  const fromEmail = env?.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
-  const notifyEmail = env?.LEAD_NOTIFY_EMAIL?.trim() || DEFAULT_ADMIN_NOTIFY_EMAIL;
+  const fromEmail = stripControlChars(env?.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL);
+  const notifyEmail = stripControlChars(
+    env?.LEAD_NOTIFY_EMAIL?.trim() || DEFAULT_ADMIN_NOTIFY_EMAIL,
+  );
 
   const optionalRows = [
     record.notes
@@ -342,11 +352,13 @@ export async function sendAdminNotificationEmail(
   const bodyPayload: Record<string, unknown> = {
     from: fromEmail,
     to: [notifyEmail],
-    subject: `New LevelUp Lead #${record.leadId} — ${record.serviceTitle} ($${record.finalPreTaxCad} CAD)`,
+    subject: stripControlChars(
+      `New LevelUp Lead #${record.leadId} — ${record.serviceTitle} ($${record.finalPreTaxCad} CAD)`,
+    ),
     html,
   };
   if (record.email) {
-    bodyPayload.reply_to = record.email;
+    bodyPayload.reply_to = stripControlChars(record.email);
   }
 
   try {
@@ -382,7 +394,8 @@ export async function dispatchWebhookFormProvider(
 ): Promise<boolean> {
   const web3Key = env?.WEB3FORMS_ACCESS_KEY?.trim() ?? '';
   const formspreeEndpoint = env?.FORMSPREE_ENDPOINT?.trim() ?? '';
-  if (!web3Key && !formspreeEndpoint) {
+  const hasValidFormspree = isHttpsUrl(formspreeEndpoint);
+  if (!web3Key && !hasValidFormspree) {
     return false;
   }
 
@@ -395,9 +408,11 @@ export async function dispatchWebhookFormProvider(
         try {
           const web3Payload: Record<string, unknown> = {
             access_key: web3Key,
-            subject: `New LevelUp Lead #${record.leadId} — ${record.serviceTitle} ($${record.finalPreTaxCad} CAD)`,
-            from_name: 'LevelUp Cleaning Website',
-            ...(record.email ? { replyto: record.email } : {}),
+            subject: stripControlChars(
+              `New LevelUp Lead #${record.leadId} — ${record.serviceTitle} ($${record.finalPreTaxCad} CAD)`,
+            ),
+            from_name: stripControlChars('LevelUp Cleaning Website'),
+            ...(record.email ? { replyto: stripControlChars(record.email) } : {}),
             name: record.name,
             phone: record.phone,
             email: record.email ?? '',
@@ -427,7 +442,7 @@ export async function dispatchWebhookFormProvider(
     );
   }
 
-  if (formspreeEndpoint) {
+  if (hasValidFormspree) {
     tasks.push(
       (async () => {
         try {

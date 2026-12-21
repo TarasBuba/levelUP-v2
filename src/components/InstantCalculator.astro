@@ -769,10 +769,8 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
 <script>
   import type {
     AddonId,
-    AttributionData,
     Frequency,
     LeadSubmissionPayload,
-    LeadSubmissionResult,
     QuoteInput,
     ServiceId,
     SnapPhotoAttachment,
@@ -780,6 +778,14 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
   import { buildSmsPrefillHref, calculateQuote } from '../lib/pricing';
   import { extractReferralCode, resolvePromo } from '../lib/promo';
   import { trackClientLeadConversion } from '../lib/tracking';
+  import {
+    BUSINESS_PHONE_DISPLAY,
+    bindDraftInputs,
+    collectLeadAttribution,
+    postLeadSubmission,
+    renderFormError,
+    setCaslHighlight,
+  } from '../lib/form-client';
 
   const MOVE_OUT_FREE_IDS: readonly AddonId[] = ['inside_oven', 'inside_fridge', 'inside_cabinets'];
   const CODE_MINS: Record<string, number> = {
@@ -798,20 +804,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     if (!clean || clean.length < 2) return 'FRIEND30';
     if (/^T[4-9]/i.test(clean) || !/^[A-Z]/.test(clean)) clean = `REF${clean}`;
     return `${clean}30`;
-  }
-
-  function readCookie(name: string): string | undefined {
-    const match = document.cookie
-      .split('; ')
-      .find((row) => row.startsWith(`${name}=`));
-    return match ? decodeURIComponent(match.split('=')[1] || '') : undefined;
-  }
-
-  function generateEventId(): string {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-      return crypto.randomUUID();
-    }
-    return `lup-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   }
 
   async function compressImageFile(file: File): Promise<SnapPhotoAttachment> {
@@ -940,7 +932,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
     const rowPromo = root.querySelector<HTMLElement>('[data-row-promo]');
     const linePromo = root.querySelector<HTMLElement>('[data-line-promo]');
 
-    const DRAFT_KEY = 'lu_lead_draft_v1';
     let lastRenderedFinal = Number((finalEl?.textContent || '').replace(/\D+/g, '')) || 0;
     let priceAnimRaf = 0;
     let lastEmittedQuoteKey = '';
@@ -1010,37 +1001,13 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       priceAnimRaf = requestAnimationFrame(tick);
     }
 
-    function persistDraftFields() {
-      try {
-        const draft = {
-          name: nameInput?.value || '',
-          phone: phoneInput?.value || '',
-          email: emailInput?.value || '',
-          preferredDate: dateInput?.value || '',
-          notes: notesInput?.value || '',
-        };
-        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-      } catch {
-        return;
-      }
-    }
-
-    function hydrateDraftFields() {
-      try {
-        const raw = sessionStorage.getItem(DRAFT_KEY);
-        if (!raw) return;
-        const draft = JSON.parse(raw) as Record<string, string>;
-        if (nameInput && !nameInput.value && draft.name) nameInput.value = draft.name;
-        if (phoneInput && !phoneInput.value && draft.phone) phoneInput.value = draft.phone;
-        if (emailInput && !emailInput.value && draft.email) emailInput.value = draft.email;
-        if (dateInput && !dateInput.value && draft.preferredDate) dateInput.value = draft.preferredDate;
-        if (notesInput && !notesInput.value && draft.notes) notesInput.value = draft.notes;
-      } catch {
-        return;
-      }
-    }
-
-    hydrateDraftFields();
+    bindDraftInputs({
+      name: nameInput,
+      phone: phoneInput,
+      email: emailInput,
+      preferredDate: dateInput,
+      notes: notesInput,
+    });
 
     function buildCurrentQuoteInput(): QuoteInput {
       const effectiveFreq: Frequency =
@@ -1085,8 +1052,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         btn.classList.toggle('bg-linen', !active);
       });
 
-      root.querySelectorAll<HTMLButtonElement>('[data-bed-btn]').forEach((btn) => {
-        const active = Number(btn.dataset.bedBtn) === bedrooms;
+      const toggleChip = (btn: HTMLButtonElement, active: boolean) => {
         btn.setAttribute('aria-pressed', String(active));
         btn.classList.toggle('border-eucalyptus', active);
         btn.classList.toggle('bg-eucalyptus', active);
@@ -1094,28 +1060,18 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         btn.classList.toggle('border-spruce/15', !active);
         btn.classList.toggle('bg-linen', !active);
         btn.classList.toggle('text-spruce', !active);
+      };
+
+      root.querySelectorAll<HTMLButtonElement>('[data-bed-btn]').forEach((btn) => {
+        toggleChip(btn, Number(btn.dataset.bedBtn) === bedrooms);
       });
 
       root.querySelectorAll<HTMLButtonElement>('[data-bath-btn]').forEach((btn) => {
-        const active = Number(btn.dataset.bathBtn) === bathrooms;
-        btn.setAttribute('aria-pressed', String(active));
-        btn.classList.toggle('border-eucalyptus', active);
-        btn.classList.toggle('bg-eucalyptus', active);
-        btn.classList.toggle('text-linen', active);
-        btn.classList.toggle('border-spruce/15', !active);
-        btn.classList.toggle('bg-linen', !active);
-        btn.classList.toggle('text-spruce', !active);
+        toggleChip(btn, Number(btn.dataset.bathBtn) === bathrooms);
       });
 
       root.querySelectorAll<HTMLButtonElement>('[data-cleaner-btn]').forEach((btn) => {
-        const active = Number(btn.dataset.cleanerBtn) === cleaners;
-        btn.setAttribute('aria-pressed', String(active));
-        btn.classList.toggle('border-eucalyptus', active);
-        btn.classList.toggle('bg-eucalyptus', active);
-        btn.classList.toggle('text-linen', active);
-        btn.classList.toggle('border-spruce/15', !active);
-        btn.classList.toggle('bg-linen', !active);
-        btn.classList.toggle('text-spruce', !active);
+        toggleChip(btn, Number(btn.dataset.cleanerBtn) === cleaners);
       });
 
       root.querySelectorAll<HTMLButtonElement>('[data-freq-btn]').forEach((btn) => {
@@ -1123,14 +1079,8 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         const disabled = isMoveOut && id !== 'one_time';
         const active = isMoveOut ? id === 'one_time' : id === frequency;
         btn.disabled = disabled;
-        btn.setAttribute('aria-pressed', String(active));
-        btn.classList.toggle('border-eucalyptus', active);
-        btn.classList.toggle('bg-eucalyptus', active);
-        btn.classList.toggle('text-linen', active);
+        toggleChip(btn, active);
         btn.classList.toggle('font-semibold', active);
-        btn.classList.toggle('border-spruce/15', !active);
-        btn.classList.toggle('bg-linen', !active);
-        btn.classList.toggle('text-spruce', !active);
         btn.classList.toggle('opacity-45', disabled);
         btn.classList.toggle('cursor-not-allowed', disabled);
         btn.classList.toggle('cursor-pointer', !disabled);
@@ -1250,13 +1200,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       });
     }
 
-    nameInput?.addEventListener('input', () => {
-      persistDraftFields();
-      updateSummaryUI();
-    });
-    [phoneInput, emailInput, dateInput, notesInput].forEach((field) => {
-      field?.addEventListener('input', persistDraftFields);
-    });
+    nameInput?.addEventListener('input', () => updateSummaryUI());
 
     root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1441,34 +1385,16 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       } catch {
         snapPhotos = [];
         if (snapStatus) {
-          snapStatus.textContent =
-            'Could not compress photo — you can still submit your quote or text photos to +1 (780) 710-1503.';
+          snapStatus.textContent = `Could not compress photo — you can still submit your quote or text photos to ${BUSINESS_PHONE_DISPLAY}.`;
         }
       }
     });
 
     caslCheckbox?.addEventListener('change', () => {
-      if (caslCheckbox.checked && caslWrapper) {
-        caslWrapper.classList.remove('border-brass', 'bg-brass/15');
+      if (caslCheckbox.checked) {
+        setCaslHighlight(caslWrapper, false);
       }
     });
-
-    function showError(msg: string, smsFallbackHref?: string) {
-      if (!errorBox) return;
-      errorBox.replaceChildren();
-      const textEl = document.createElement('p');
-      textEl.textContent = msg;
-      errorBox.appendChild(textEl);
-      if (smsFallbackHref) {
-        const cta = document.createElement('a');
-        cta.href = smsFallbackHref;
-        cta.textContent = 'Text +1 (780) 710-1503';
-        cta.className =
-          'mt-2.5 inline-flex min-h-[44px] items-center justify-center rounded-md bg-eucalyptus px-4 py-2 text-xs sm:text-sm font-semibold text-linen transition hover:bg-eucalyptus-hover';
-        errorBox.appendChild(cta);
-      }
-      errorBox.hidden = false;
-    }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1477,7 +1403,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
 
       const nameVal = (nameInput?.value || '').trim();
       if (!nameVal) {
-        showError('Please enter your full name so we can prepare your quote.');
+        renderFormError(errorBox, 'Please enter your full name so we can prepare your quote.');
         nameInput?.focus();
         return;
       }
@@ -1485,44 +1411,33 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       const phoneVal = (phoneInput?.value || '').trim();
       const digits = phoneVal.replace(/\D+/g, '');
       if (digits.length < 10 || digits.length > 15) {
-        showError('Please enter a valid 10-digit mobile phone number (e.g. 780-710-1503).');
+        renderFormError(
+          errorBox,
+          'Please enter a valid 10-digit mobile phone number (e.g. 780-710-1503).',
+        );
         phoneInput?.focus();
         return;
       }
 
       const emailVal = (emailInput?.value || '').trim();
       if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-        showError('Please enter a valid email address or leave the optional email field blank.');
+        renderFormError(
+          errorBox,
+          'Please enter a valid email address or leave the optional email field blank.',
+        );
         emailInput?.focus();
         return;
       }
 
       if (!caslCheckbox?.checked) {
-        if (caslWrapper) {
-          caslWrapper.classList.add('border-brass', 'bg-brass/15');
-        }
-        showError(
+        setCaslHighlight(caslWrapper, true);
+        renderFormError(
+          errorBox,
           'Explicit CASL SMS consent is required: please check the SMS consent box above so our Edmonton team can text your confirmed quote (or tap "1-Tap Pre-Filled SMS").',
         );
         caslCheckbox?.focus();
         return;
       }
-
-      const fbclid = urlParams.get('fbclid') || undefined;
-      const fbp = readCookie('_fbp');
-      const fbc = readCookie('_fbc') || (fbclid ? `fb.1.${Date.now()}.${fbclid}` : undefined);
-
-      const attribution: AttributionData = {
-        fbclid,
-        fbp,
-        fbc,
-        gclid: urlParams.get('gclid') || undefined,
-        utmSource: urlParams.get('utm_source') || undefined,
-        utmMedium: urlParams.get('utm_medium') || undefined,
-        utmCampaign: urlParams.get('utm_campaign') || undefined,
-        landingPath: window.location.pathname,
-        eventId: generateEventId(),
-      };
 
       const preferredDateVal = (dateInput?.value || '').trim();
       const rawNotes = (notesInput?.value || '').trim();
@@ -1549,7 +1464,7 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
         formStartedAtMs,
         quoteInput,
         ...(snapPhotos.length > 0 ? { snapPhotos } : {}),
-        attribution,
+        attribution: collectLeadAttribution(),
       };
 
       if (submitBtn) {
@@ -1558,33 +1473,34 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
       }
 
       try {
-        const res = await fetch('/api/lead', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(payload),
-        });
+        const outcome = await postLeadSubmission(payload);
 
-        if (res.status === 429 || res.status === 403) {
+        if (outcome.status === 429 || outcome.status === 403) {
           const fallbackQuote = calculateQuote(quoteInput);
           const fallbackSms = buildSmsPrefillHref(fallbackQuote, 'Edmonton', nameVal);
-          const message =
-            res.status === 429
-              ? 'Too many requests were sent in a short time. Please wait a few minutes or text our Edmonton team directly for immediate booking.'
-              : 'This request could not be verified automatically. Please refresh the page or text our Edmonton team directly to lock in your quote.';
-          showError(message, fallbackSms);
+          renderFormError(errorBox, outcome.error || '', fallbackSms);
           return;
         }
 
-        const contentType = res.headers.get('content-type') || '';
-        if (contentType.includes('application/json')) {
-          const result = (await res.json()) as LeadSubmissionResult;
-          if (!res.ok || !result.ok) {
-            showError(
-              result.error || 'Could not submit your request right now. Please tap 1-Tap Pre-Filled SMS below.',
+        if (outcome.status === 0) {
+          renderFormError(
+            errorBox,
+            `Network connection interrupted — tap "1-Tap Pre-Filled SMS" below to text your locked quote directly to ${BUSINESS_PHONE_DISPLAY}.`,
+          );
+          return;
+        }
+
+        if (outcome.isJson) {
+          if (!outcome.ok || !outcome.data) {
+            renderFormError(
+              errorBox,
+              outcome.error ||
+                'Could not submit your request right now. Please tap 1-Tap Pre-Filled SMS below.',
             );
             return;
           }
 
+          const result = outcome.data;
           formStartedAtMs = Date.now();
 
           trackClientLeadConversion({
@@ -1626,10 +1542,6 @@ const moveOutFreeSet = new Set<AddonId>(['inside_oven', 'inside_fridge', 'inside
           }
           if (successBox) successBox.hidden = false;
         }
-      } catch {
-        showError(
-          'Network connection interrupted — tap "1-Tap Pre-Filled SMS" below to text your locked quote directly to +1 (780) 710-1503.',
-        );
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;

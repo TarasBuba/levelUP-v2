@@ -4,6 +4,7 @@ import LiveSlotsBadge from '../../components/LiveSlotsBadge.astro';
 import InstantCalculator from '../../components/InstantCalculator.astro';
 import TrustProtocol from '../../components/TrustProtocol.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ResponsivePhoto from '../../components/ResponsivePhoto.astro';
 
 import siteCopy from '../../data/site_copy.json';
 import mediaManifest from '../../data/media_manifest.json';
@@ -38,7 +39,8 @@ const seoConfig: PageSeoConfig = {
   description: hub.metaDescription,
   canonicalPath: `/areas/${hub.slug}`,
   ogImage: heroPhoto.variants['1024'].webp.path,
-  preloadHeroImage: heroPhoto.variants['1024'].avif.path,
+  preloadHeroImageSrcset: heroPhoto.srcset.avif,
+  preloadHeroImageSizes: '(min-width: 1024px) 42vw, 100vw',
   serviceSchema: {
     name: hub.title,
     description: hub.metaDescription,
@@ -94,18 +96,14 @@ const otherHubs = siteCopy.areaHubs.filter((h) => h.slug !== hub.slug);
 
         <div class="lg:col-span-5">
           <div class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
-            <picture>
-              <source type="image/avif" srcset={heroPhoto.srcset.avif} sizes="(min-width: 1024px) 42vw, 100vw" />
-              <source type="image/webp" srcset={heroPhoto.srcset.webp} sizes="(min-width: 1024px) 42vw, 100vw" />
-              <img
-                src={heroPhoto.fallback.path}
-                alt={heroPhoto.alt}
-                width={heroPhoto.variants['1440'].width}
-                height={heroPhoto.variants['1440'].height}
-                fetchpriority="high"
-                class="w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
-              />
-            </picture>
+            <ResponsivePhoto
+              photo={heroPhoto}
+              sizes="(min-width: 1024px) 42vw, 100vw"
+              width={heroPhoto.variants['1440'].width}
+              height={heroPhoto.variants['1440'].height}
+              fetchpriority="high"
+              class="w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+            />
           </div>
         </div>
       </div>

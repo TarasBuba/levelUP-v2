@@ -68,7 +68,7 @@ const { brand } = siteContext;
               </svg>
             </a>
             <a
-              href="https://www.facebook.com/search/top?q=LevelUp%20Cleaning%20Edmonton"
+              href={brand.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
               data-social-link="facebook"
@@ -183,12 +183,17 @@ const { brand } = siteContext;
       </div>
     </div>
 
-    <div class="mt-10 border-t border-mist/25 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-linen/75">
-      <p>
-        © 2026 {brand.legalName} • Est. 2024 in Edmonton, AB.
-      </p>
-      <p>
-        Pre-tax CAD (+ 5% AB GST) • $0 Upfront • Pay After Walkthrough.
+    <div class="mt-10 border-t border-mist/25 pt-6 space-y-2 text-xs text-linen/75">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          © 2026 {brand.legalName} • Est. 2024 in Edmonton, AB.
+        </p>
+        <p>
+          Pre-tax CAD (+ 5% AB GST) • $0 Upfront • Pay After Walkthrough.
+        </p>
+      </div>
+      <p class="text-[11px] text-linen/70">
+        Edmonton skyline photo: Chris Woodrich (CC BY-SA 4.0)
       </p>
     </div>
   </div>

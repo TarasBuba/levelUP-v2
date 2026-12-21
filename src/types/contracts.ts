@@ -216,6 +216,8 @@ export interface PageSeoConfig {
   noindex?: boolean;
   ogImage?: string;
   preloadHeroImage?: string;
+  preloadHeroImageSrcset?: string;
+  preloadHeroImageSizes?: string;
   serviceSchema?: {
     name: string;
     description: string;

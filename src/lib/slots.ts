@@ -1,4 +1,5 @@
 import type { KvNamespaceLike, KvPutOptions } from '../types/contracts';
+import { isHttpsUrl } from './html-utils';
 import { createFetchTimeoutSignal } from './rate-limit';
 
 export type { KvNamespaceLike, KvPutOptions };
@@ -97,24 +98,26 @@ export async function readWeeklySlotsRaw(
 
   if (env?.UPSTASH_REDIS_REST_URL?.trim() && env?.UPSTASH_REDIS_REST_TOKEN?.trim()) {
     const baseUrl = env.UPSTASH_REDIS_REST_URL.trim().replace(/\/+$/, '');
-    const token = env.UPSTASH_REDIS_REST_TOKEN.trim();
-    const fetcher = fetchImpl ?? globalThis.fetch;
-    try {
-      const res = await fetcher(`${baseUrl}/get/${WEEKLY_SLOTS_KV_KEY}`, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        signal: createFetchTimeoutSignal(),
-      });
-      if (res.ok) {
-        const json = (await res.json()) as { result?: unknown };
-        if (json.result !== null && json.result !== undefined) {
-          return json.result;
+    if (isHttpsUrl(baseUrl)) {
+      const token = env.UPSTASH_REDIS_REST_TOKEN.trim();
+      const fetcher = fetchImpl ?? globalThis.fetch;
+      try {
+        const res = await fetcher(`${baseUrl}/get/${WEEKLY_SLOTS_KV_KEY}`, {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          signal: createFetchTimeoutSignal(),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as { result?: unknown };
+          if (json.result !== null && json.result !== undefined) {
+            return json.result;
+          }
         }
+      } catch {
+        void 0;
       }
-    } catch {
-      void 0;
     }
   }
 
@@ -147,23 +150,25 @@ export async function writeWeeklySlots(
 
   if (env?.UPSTASH_REDIS_REST_URL?.trim() && env?.UPSTASH_REDIS_REST_TOKEN?.trim()) {
     const baseUrl = env.UPSTASH_REDIS_REST_URL.trim().replace(/\/+$/, '');
-    const token = env.UPSTASH_REDIS_REST_TOKEN.trim();
-    const fetcher = fetchImpl ?? globalThis.fetch;
-    try {
-      const res = await fetcher(`${baseUrl}/set/${WEEKLY_SLOTS_KV_KEY}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'text/plain; charset=utf-8',
-        },
-        body: String(clamped),
-        signal: createFetchTimeoutSignal(),
-      });
-      if (res.ok) {
-        return { persisted: true, backend: 'upstash' };
+    if (isHttpsUrl(baseUrl)) {
+      const token = env.UPSTASH_REDIS_REST_TOKEN.trim();
+      const fetcher = fetchImpl ?? globalThis.fetch;
+      try {
+        const res = await fetcher(`${baseUrl}/set/${WEEKLY_SLOTS_KV_KEY}`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'text/plain; charset=utf-8',
+          },
+          body: String(clamped),
+          signal: createFetchTimeoutSignal(),
+        });
+        if (res.ok) {
+          return { persisted: true, backend: 'upstash' };
+        }
+      } catch {
+        void 0;
       }
-    } catch {
-      void 0;
     }
   }
 

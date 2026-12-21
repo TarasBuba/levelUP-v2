@@ -151,7 +151,7 @@ const PHOTO_SPECS = [
     aspect: '16:9',
     targetRatio: 16 / 9,
     focalY: 0.5,
-    alt: 'Softly sunlit modern Edmonton home interior in warm oat-linen tones with sheer window light and subtle eucalyptus leaves',
+    alt: 'Panoramic daylight view of Edmonton Walterdale Bridge, North Saskatchewan River Valley, and downtown skyline',
     usage: 'Homepage Hero Full-Bleed Atmospheric Background',
   },
 ];

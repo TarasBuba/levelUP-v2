@@ -10,22 +10,6 @@
       "secondaryCtaHref": "/gift-a-clean",
       "promoCode": "25"
     },
-    "hero": {
-      "eyebrow": "EST. 2024 • EDMONTON, AB • 100% PET & KID SAFE",
-      "h1": "Quiet-Luxury Eco Cleaning,",
-      "h1Accent": "Built for Edmonton Homes.",
-      "subtitle": "From high-rise condo move-outs with oven, fridge, and cabinets included to recurring family resets in Windermere, Glenora, and St. Albert. Botanical eucalyptus formulas, zero harsh fumes, and $0 upfront until you sign off.",
-      "primaryCta": "Get Instant Flat-Rate Price",
-      "secondaryCta": "Text +1 (780) 710-1503",
-      "trustLine": "City of Edmonton Licensed • Background-Checked Local Specialists • English & Ukrainian Spoken",
-      "microBadges": [
-        "$0 Upfront Deposit",
-        "Oven + Fridge + Cabinets Included in Move-Out",
-        "50-Point Walkthrough Sign-Off",
-        "Pet & Kid Safe Botanical Formulas"
-      ],
-      "taxNote": "All headline rates are pre-tax CAD (+ 5% AB GST where applicable)."
-    },
     "trustPillars": [
       {
         "id": "zero-upfront",

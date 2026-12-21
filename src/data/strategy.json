@@ -607,17 +607,6 @@
             "currency": "CAD",
             "valueSource": "quoteBreakdown.finalPreTaxCad"
           }
-        },
-        "Purchase": {
-          "trigger": "Server-side offline conversion fired when admin clicks Telegram [💰 Paid] button",
-          "deduplicationKey": "leadId",
-          "actionSource": "system_generated",
-          "customData": {
-            "content_name": "Completed Move-Out Clean",
-            "content_category": "move_out",
-            "currency": "CAD",
-            "valueSource": "confirmedFinalCad"
-          }
         }
       }
     },
@@ -695,17 +684,6 @@
             "content_category": "deep_clean",
             "currency": "CAD",
             "valueSource": "quoteBreakdown.finalPreTaxCad"
-          }
-        },
-        "Purchase": {
-          "trigger": "Server-side offline conversion fired when admin clicks Telegram [💰 Paid] button",
-          "deduplicationKey": "leadId",
-          "actionSource": "system_generated",
-          "customData": {
-            "content_name": "Completed Deep Reset Clean",
-            "content_category": "deep_clean",
-            "currency": "CAD",
-            "valueSource": "confirmedFinalCad"
           }
         }
       }
@@ -786,17 +764,6 @@
             "content_category": "regular",
             "currency": "CAD",
             "valueSource": "quoteBreakdown.finalPreTaxCad"
-          }
-        },
-        "Purchase": {
-          "trigger": "Server-side offline conversion fired when admin clicks Telegram [💰 Paid] button",
-          "deduplicationKey": "leadId",
-          "actionSource": "system_generated",
-          "customData": {
-            "content_name": "Completed Pet-Safe Clean",
-            "content_category": "regular",
-            "currency": "CAD",
-            "valueSource": "confirmedFinalCad"
           }
         }
       }

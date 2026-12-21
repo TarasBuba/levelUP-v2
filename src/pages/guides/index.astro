@@ -1,10 +1,14 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import ResponsivePhoto from '../../components/ResponsivePhoto.astro';
 import siteCopy from '../../data/site_copy.json';
 import mediaManifest from '../../data/media_manifest.json';
 import type { PageSeoConfig } from '../../types/contracts';
 
 const guides = siteCopy.guides;
+const allPhotos = Object.values(mediaManifest.photos);
+const resolveGuidePhoto = (heroImage: string) =>
+  allPhotos.find((p) => p.variants['1024'].webp.path === heroImage) || mediaManifest.photos.hero_kitchen;
 
 const seoConfig: PageSeoConfig = {
   title: 'Edmonton Home Care, Surface Chemistry & Move-Out Guides | LevelUp Cleaning',
@@ -49,11 +53,12 @@ const seoConfig: PageSeoConfig = {
         {guides.map((guide, index) => (
           <article class="group flex flex-col overflow-hidden rounded-lg border border-spruce/12 bg-card transition hover:border-eucalyptus">
             <a href={`/guides/${guide.slug}`} class="block aspect-[16/10] w-full overflow-hidden bg-spruce/10">
-              <img
-                src={guide.heroImage}
+              <ResponsivePhoto
+                photo={resolveGuidePhoto(guide.heroImage)}
                 alt={guide.title}
+                sizes="(min-width: 768px) 50vw, 100vw"
                 width="1024"
-                height="675"
+                height="768"
                 loading={index < 2 ? undefined : 'lazy'}
                 fetchpriority={index === 0 ? 'high' : undefined}
                 class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.03]"

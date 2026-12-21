@@ -16,6 +16,12 @@ import type {
 } from '../types/contracts';
 import { buildCapiEventPayload, dispatchMetaCapiEvent } from './capi';
 import {
+  escapeHtml,
+  isHttpsUrl,
+  sanitizeRelativePath,
+  stripControlChars,
+} from './html-utils';
+import {
   dispatchGoogleSheetsLead,
   dispatchWebhookFormProvider,
   type LeadLedgerRecord,
@@ -108,12 +114,22 @@ export function parseTelegramTopicId(raw?: string | number): number | undefined 
 }
 
 export function escapeTelegramHtml(text: string): string {
-  return String(text ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  return escapeHtml(text);
+}
+
+function formatAttributionLine(attribution?: AttributionData): string | null {
+  if (!attribution) {
+    return null;
+  }
+  const attrParts = [
+    attribution.landingPath ? `path=${attribution.landingPath}` : '',
+    attribution.utmSource ? `src=${attribution.utmSource}` : '',
+    attribution.utmCampaign ? `cmp=${attribution.utmCampaign}` : '',
+  ].filter(Boolean);
+  if (attrParts.length === 0) {
+    return null;
+  }
+  return `📊 <b>Source:</b> <code>${escapeTelegramHtml(attrParts.join(' | '))}</code>`;
 }
 
 function isPlainObject(val: unknown): val is Record<string, unknown> {
@@ -561,15 +577,9 @@ export function formatTelegramLeadMessage(
     if (data.notes) {
       lines.push(`📝 <b>Notes:</b> ${escapeTelegramHtml(data.notes)}`);
     }
-    if (data.attribution) {
-      const attrParts = [
-        data.attribution.landingPath ? `path=${data.attribution.landingPath}` : '',
-        data.attribution.utmSource ? `src=${data.attribution.utmSource}` : '',
-        data.attribution.utmCampaign ? `cmp=${data.attribution.utmCampaign}` : '',
-      ].filter(Boolean);
-      if (attrParts.length > 0) {
-        lines.push(`📊 <b>Source:</b> <code>${escapeTelegramHtml(attrParts.join(' | '))}</code>`);
-      }
+    const attrLine = formatAttributionLine(data.attribution);
+    if (attrLine) {
+      lines.push(attrLine);
     }
     return lines.join('\n');
   }
@@ -596,15 +606,9 @@ export function formatTelegramLeadMessage(
     if (data.notes) {
       lines.push(`📝 <b>Notes:</b> ${escapeTelegramHtml(data.notes)}`);
     }
-    if (data.attribution) {
-      const attrParts = [
-        data.attribution.landingPath ? `path=${data.attribution.landingPath}` : '',
-        data.attribution.utmSource ? `src=${data.attribution.utmSource}` : '',
-        data.attribution.utmCampaign ? `cmp=${data.attribution.utmCampaign}` : '',
-      ].filter(Boolean);
-      if (attrParts.length > 0) {
-        lines.push(`📊 <b>Source:</b> <code>${escapeTelegramHtml(attrParts.join(' | '))}</code>`);
-      }
+    const attrLine = formatAttributionLine(data.attribution);
+    if (attrLine) {
+      lines.push(attrLine);
     }
     return lines.join('\n');
   }
@@ -677,15 +681,9 @@ export function formatTelegramLeadMessage(
     lines.push(`📝 <b>Notes:</b> ${escapeTelegramHtml(data.notes)}`);
   }
 
-  if (data.attribution) {
-    const attrParts = [
-      data.attribution.landingPath ? `path=${data.attribution.landingPath}` : '',
-      data.attribution.utmSource ? `src=${data.attribution.utmSource}` : '',
-      data.attribution.utmCampaign ? `cmp=${data.attribution.utmCampaign}` : '',
-    ].filter(Boolean);
-    if (attrParts.length > 0) {
-      lines.push(`📊 <b>Source:</b> <code>${escapeTelegramHtml(attrParts.join(' | '))}</code>`);
-    }
+  const attrLine = formatAttributionLine(data.attribution);
+  if (attrLine) {
+    lines.push(attrLine);
   }
 
   return lines.join('\n');
@@ -718,7 +716,7 @@ function resolveSafeEventSourceUrl(
 
   const origin = resolveHttpsOrigin(undefined, env);
   if (landingPath) {
-    return `${origin}${landingPath.startsWith('/') ? '' : '/'}${landingPath}`;
+    return `${origin}${sanitizeRelativePath(landingPath)}`;
   }
   return `${origin}/`;
 }
@@ -781,12 +779,12 @@ async function dispatchTelegramAlerts(
           }
           formData.append(
             'caption',
-            `📸 Snap & Lock (${i + 1}/${data.snapPhotos.length}) — #${leadId} (${data.name})`.slice(
-              0,
-              1024,
-            ),
+            stripControlChars(
+              `📸 Snap & Lock (${i + 1}/${data.snapPhotos.length}) — #${leadId} (${data.name})`,
+            ).slice(0, 1024),
           );
-          formData.append('photo', blob, photo.filename);
+          const safeFilename = stripControlChars(photo.filename) || `snap-photo-${i + 1}.jpg`;
+          formData.append('photo', blob, safeFilename);
 
           await fetchImpl(sendPhotoUrl, {
             method: 'POST',
@@ -818,8 +816,8 @@ export async function processLeadSubmission(
     hasCapiSecrets ||
     Boolean(env?.RESEND_API_KEY?.trim()) ||
     Boolean(env?.WEB3FORMS_ACCESS_KEY?.trim()) ||
-    Boolean(env?.FORMSPREE_ENDPOINT?.trim()) ||
-    Boolean(env?.GOOGLE_SHEETS_WEBHOOK_URL?.trim())
+    isHttpsUrl(env?.FORMSPREE_ENDPOINT) ||
+    isHttpsUrl(env?.GOOGLE_SHEETS_WEBHOOK_URL)
       ? 'live'
       : 'demo';
 

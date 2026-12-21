@@ -4,11 +4,15 @@ import {
 } from '../../src/lib/lead-pipeline';
 import {
   checkLeadRateLimit,
+  extractClientIp,
   isAllowedLeadOrigin,
   LEAD_RATE_LIMIT_WINDOW_SECONDS,
+  readBoundedJson,
   resolveAllowedOrigin,
 } from '../../src/lib/rate-limit';
 import type { LeadSubmissionResult } from '../../src/types/contracts';
+
+const MAX_LEAD_BODY_BYTES = 6_500_000;
 
 export interface PagesFunctionContext<Env = LeadPipelineEnv> {
   request: Request;
@@ -40,6 +44,7 @@ function jsonResponse(
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
       ...extraHeaders,
     },
   });
@@ -88,12 +93,21 @@ export async function onRequestPost(
     );
   }
 
+  const fetchSite = context.request.headers.get('Sec-Fetch-Site')?.trim().toLowerCase();
+  if (fetchSite === 'cross-site' && !isAllowedLeadOrigin(originHeader, context.env)) {
+    return jsonResponse(
+      errorLeadPayload('Origin not allowed.'),
+      403,
+      buildCorsHeaders(null, context.env),
+    );
+  }
+
   const corsHeaders = buildCorsHeaders(originHeader, context.env);
 
   const contentLengthHeader = context.request.headers.get('content-length');
   if (contentLengthHeader) {
     const contentLength = Number(contentLengthHeader);
-    if (Number.isFinite(contentLength) && contentLength > 8_000_000) {
+    if (Number.isFinite(contentLength) && contentLength > MAX_LEAD_BODY_BYTES) {
       return jsonResponse(
         errorLeadPayload('Request payload exceeds maximum allowed size.'),
         400,
@@ -113,27 +127,31 @@ export async function onRequestPost(
       429,
       {
         ...corsHeaders,
-        'Retry-After': String(LEAD_RATE_LIMIT_WINDOW_SECONDS),
+        'Retry-After': String(rateLimit.retryAfterSeconds || LEAD_RATE_LIMIT_WINDOW_SECONDS),
       },
     );
   }
 
-  let body: unknown;
-  try {
-    body = await context.request.json();
-  } catch {
-    return jsonResponse(errorLeadPayload('Malformed JSON body.'), 400, corsHeaders);
+  const parsedBody = await readBoundedJson(context.request, MAX_LEAD_BODY_BYTES);
+  if (!parsedBody.ok) {
+    return jsonResponse(
+      errorLeadPayload(
+        parsedBody.reason === 'too_large'
+          ? 'Request payload exceeds maximum allowed size.'
+          : 'Malformed JSON body.',
+      ),
+      400,
+      corsHeaders,
+    );
   }
 
-  const clientIpAddress =
-    context.request.headers.get('CF-Connecting-IP') ??
-    context.request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ??
-    undefined;
+  const extractedIp = extractClientIp(context.request);
+  const clientIpAddress = extractedIp === 'unknown' ? undefined : extractedIp;
 
   const clientUserAgent = context.request.headers.get('User-Agent') ?? undefined;
   const referer = context.request.headers.get('Referer') ?? originHeader ?? undefined;
 
-  const result = await processLeadSubmission(body, context.env, {
+  const result = await processLeadSubmission(parsedBody.data, context.env, {
     clientIpAddress,
     clientUserAgent,
     eventSourceUrl: referer,
