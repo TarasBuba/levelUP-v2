@@ -203,7 +203,7 @@ const partnerTracks = [
 ---
 
 <MainLayout seoConfig={seoConfig} ctaHref="#quote-calculator">
-  <section class="relative overflow-hidden pt-12 pb-20 sm:pt-18 sm:pb-28 lg:pt-24 lg:pb-36">
+  <section class="relative flex min-h-[72vh] items-center overflow-hidden pt-16 pb-28 sm:min-h-[78vh] sm:pt-24 sm:pb-36 lg:min-h-[82vh] lg:pt-28 lg:pb-44">
     <div data-hero-backdrop aria-hidden="true" class="hero-backdrop-mask pointer-events-none absolute inset-0 overflow-hidden">
       <ResponsivePhoto
         photo={heroBgPhoto}
@@ -214,58 +214,61 @@ const partnerTracks = [
         loading="eager"
         decoding="async"
         fetchpriority="high"
-        class="h-full w-full object-cover object-center opacity-55 sm:opacity-65 hero-bg-drift"
+        class="h-full w-full object-cover object-[50%_42%] opacity-75 sm:opacity-80 hero-bg-drift"
       />
-      <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/86 via-[#FAF7F2]/62 to-[#FAF7F2]/30"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/55 via-transparent to-[#FAF7F2]/85"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_52%_at_50%_45%,rgba(250,247,242,0.88)_0%,rgba(250,247,242,0.68)_56%,rgba(250,247,242,0.22)_100%)]"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/40 via-transparent to-[#FAF7F2]/88"></div>
     </div>
-    <div aria-hidden="true" class="hero-dissolve-blur pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-40 bg-gradient-to-b from-transparent via-[#FAF7F2]/78 to-[#FAF7F2] backdrop-blur-[8px]"></div>
-    <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="max-w-6xl">
-        <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl lg:text-[5.25rem] xl:text-[5.75rem] font-semibold leading-[1.02] tracking-tight text-spruce">
+    <div aria-hidden="true" class="hero-dissolve-blur pointer-events-none absolute inset-x-0 bottom-0 h-32 sm:h-44 bg-gradient-to-b from-transparent via-[#FAF7F2]/80 to-[#FAF7F2] backdrop-blur-[8px]"></div>
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
+        <h1 class="font-serif text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] font-medium leading-[1.14] tracking-[-0.015em] text-spruce">
           Quiet-Luxury Eco Cleaning,{' '}
-          <span class="mt-1.5 block text-eucalyptus sm:mt-2">Built for Edmonton Homes.</span>
+          <span class="mt-1 block text-eucalyptus">Built for Edmonton Homes.</span>
         </h1>
 
-        <p class="mt-6 max-w-2xl text-base sm:text-xl leading-relaxed text-spruce/85">
+        <p class="mx-auto mt-5 max-w-xl sm:max-w-2xl text-base sm:text-[1.0625rem] leading-relaxed text-spruce/85">
           From high-rise condo move-outs with oven, fridge, and cabinets included free to calm recurring home resets in Windermere, Glenora, and St. Albert.
         </p>
 
-        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
           <a
             href="#quote-calculator"
-            class="group inline-flex min-h-[50px] items-center justify-center gap-2 rounded-md bg-eucalyptus px-6 py-3.5 text-sm sm:text-base font-semibold text-linen transition hover:bg-eucalyptus-hover"
+            class="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-eucalyptus px-6 py-3 text-sm font-semibold text-linen shadow-sm transition hover:bg-eucalyptus-hover"
           >
             <span>Get Instant Price</span>
             <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">→</span>
           </a>
           <a
             href="#room-xray"
-            class="inline-flex min-h-[50px] items-center justify-center rounded-md border border-spruce/25 bg-[#FFFDF9]/95 px-5 py-3.5 text-sm sm:text-base font-semibold text-spruce transition hover:border-eucalyptus"
+            class="inline-flex min-h-[48px] items-center justify-center rounded-md border border-spruce/25 bg-[#FFFDF9]/92 px-5 py-3 text-sm font-semibold text-spruce transition hover:border-eucalyptus hover:bg-[#FFFDF9]"
           >
             Inspect 50-Point X-Ray
           </a>
+        </div>
+
+        <div class="mt-3 flex justify-center">
           <button
             type="button"
             data-open-receipt-modal
-            class="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-spruce/85 underline decoration-eucalyptus/60 underline-offset-4 transition hover:text-eucalyptus cursor-pointer"
+            class="inline-flex min-h-[40px] items-center px-2 text-xs sm:text-sm font-medium text-spruce/80 underline decoration-eucalyptus/55 underline-offset-4 transition hover:text-eucalyptus cursor-pointer"
           >
             Sample Landlord Receipt →
           </button>
         </div>
 
-        <div class="mt-10 grid max-w-2xl grid-cols-3 gap-4 border-t border-spruce/15 pt-6 sm:gap-8">
-          <div>
-            <p class="font-mono text-lg sm:text-xl font-bold text-eucalyptus tabular-nums">$0</p>
-            <p class="text-xs font-medium text-spruce/80 mt-0.5">Upfront deposit</p>
+        <div class="mx-auto mt-8 grid w-full max-w-lg grid-cols-3 divide-x divide-spruce/18 border-t border-spruce/15 pt-5 text-center">
+          <div class="px-2 sm:px-4">
+            <p class="font-mono text-base sm:text-lg font-semibold text-spruce tabular-nums">$0</p>
+            <p class="mt-0.5 text-[11px] sm:text-xs font-medium text-spruce/75">Upfront deposit</p>
           </div>
-          <div>
-            <p class="font-mono text-lg sm:text-xl font-bold text-eucalyptus tabular-nums">+$135</p>
-            <p class="text-xs font-medium text-spruce/80 mt-0.5">Appliances free</p>
+          <div class="px-2 sm:px-4">
+            <p class="font-mono text-base sm:text-lg font-semibold text-spruce tabular-nums">+$135</p>
+            <p class="mt-0.5 text-[11px] sm:text-xs font-medium text-spruce/75">Appliances free</p>
           </div>
-          <div>
-            <p class="font-mono text-lg sm:text-xl font-bold text-eucalyptus tabular-nums">50-Pt</p>
-            <p class="text-xs font-medium text-spruce/80 mt-0.5">Photo sign-off</p>
+          <div class="px-2 sm:px-4">
+            <p class="font-mono text-base sm:text-lg font-semibold text-spruce tabular-nums">50-Pt</p>
+            <p class="mt-0.5 text-[11px] sm:text-xs font-medium text-spruce/75">Photo sign-off</p>
           </div>
         </div>
       </div>
