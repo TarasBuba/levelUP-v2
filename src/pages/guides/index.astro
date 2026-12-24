@@ -51,7 +51,7 @@ const seoConfig: PageSeoConfig = {
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="grid gap-8 md:grid-cols-2">
         {guides.map((guide, index) => (
-          <article class="group flex flex-col overflow-hidden rounded-lg border border-spruce/12 bg-card transition hover:border-eucalyptus">
+          <article class="group flex flex-col overflow-hidden rounded-lg border border-spruce/12 bg-card card-hover motion-safe:hover:-translate-y-1 hover:border-eucalyptus/55 hover:shadow-[0_16px_34px_-16px_rgba(23,42,34,0.22)]">
             <a href={`/guides/${guide.slug}`} class="block aspect-[16/10] w-full overflow-hidden bg-spruce/10">
               <ResponsivePhoto
                 photo={resolveGuidePhoto(guide.heroImage)}
@@ -61,7 +61,7 @@ const seoConfig: PageSeoConfig = {
                 height="768"
                 loading={index < 2 ? undefined : 'lazy'}
                 fetchpriority={index === 0 ? 'high' : undefined}
-                class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+                class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.045]"
               />
             </a>
 

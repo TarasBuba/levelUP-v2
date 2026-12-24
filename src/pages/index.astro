@@ -55,7 +55,7 @@ const serviceCards = [
   {
     data: siteCopy.services.move_out,
     highlight: 'Oven + Fridge + Cabinets FREE ($135 Value)',
-    ctaLabel: 'View Full 50-Point Scope →',
+    ctaLabel: 'View Full 50-Point Scope',
     zones: [
       { label: 'Oven', photo: ovenPhoto },
       { label: 'Cabinets', photo: cabinetsPhoto },
@@ -65,7 +65,7 @@ const serviceCards = [
   {
     data: siteCopy.services.deep_clean,
     highlight: 'Baseboards, Hard-Water Glass & Trim',
-    ctaLabel: 'View Full 50-Point Scope →',
+    ctaLabel: 'View Full 50-Point Scope',
     zones: [
       { label: 'Range & Hood', photo: stovetopPhoto },
       { label: 'Baseboards', photo: baseboardsPhoto },
@@ -75,7 +75,7 @@ const serviceCards = [
   {
     data: siteCopy.services.regular,
     highlight: 'Save 15% Weekly • 10% Bi-Weekly',
-    ctaLabel: 'View Full 30-Point Scope →',
+    ctaLabel: 'View Full 30-Point Scope',
     zones: [
       { label: 'Hardwood', photo: hardwoodPhoto },
       { label: 'Bath Vanity', photo: marbleBathPhoto },
@@ -85,7 +85,7 @@ const serviceCards = [
   {
     data: siteCopy.services.airbnb,
     highlight: '11am–3pm Window • Mandatory Photo Report',
-    ctaLabel: 'View 30-Point Turnover Scope →',
+    ctaLabel: 'View 30-Point Turnover Scope',
     zones: [
       { label: 'Suite Staging', photo: airbnbPhoto },
       { label: 'Shower Glass', photo: showerPhoto },
@@ -203,7 +203,7 @@ const partnerTracks = [
 ---
 
 <MainLayout seoConfig={seoConfig} ctaHref="#quote-calculator">
-  <section class="relative flex min-h-[72vh] items-center overflow-hidden pt-16 pb-28 sm:min-h-[78vh] sm:pt-24 sm:pb-36 lg:min-h-[82vh] lg:pt-28 lg:pb-44">
+  <section class="relative flex min-h-[78vh] sm:min-h-[84vh] lg:min-h-[88vh] flex-col justify-start overflow-hidden pt-10 pb-48 sm:pt-14 sm:pb-60 lg:pt-16 lg:pb-72">
     <div data-hero-backdrop aria-hidden="true" class="hero-backdrop-mask pointer-events-none absolute inset-0 overflow-hidden">
       <ResponsivePhoto
         photo={heroBgPhoto}
@@ -214,12 +214,12 @@ const partnerTracks = [
         loading="eager"
         decoding="async"
         fetchpriority="high"
-        class="h-full w-full object-cover object-[50%_42%] opacity-75 sm:opacity-80 hero-bg-drift"
+        pictureClass="block h-full w-full"
+        class="absolute inset-0 h-full w-full object-cover object-[50%_75%] hero-bg-drift"
       />
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_52%_at_50%_45%,rgba(250,247,242,0.88)_0%,rgba(250,247,242,0.68)_56%,rgba(250,247,242,0.22)_100%)]"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/40 via-transparent to-[#FAF7F2]/88"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(250,247,242,0.92)_0%,rgba(250,247,242,0.78)_26%,rgba(250,247,242,0.30)_46%,rgba(250,247,242,0)_62%)]"></div>
     </div>
-    <div aria-hidden="true" class="hero-dissolve-blur pointer-events-none absolute inset-x-0 bottom-0 h-32 sm:h-44 bg-gradient-to-b from-transparent via-[#FAF7F2]/80 to-[#FAF7F2] backdrop-blur-[8px]"></div>
+    <div aria-hidden="true" class="hero-dissolve-blur pointer-events-none absolute inset-x-0 bottom-0 h-12 sm:h-16 bg-gradient-to-b from-transparent via-[#FAF7F2]/75 to-[#FAF7F2] backdrop-blur-[8px]"></div>
     <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
         <h1 class="font-serif text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] font-medium leading-[1.14] tracking-[-0.015em] text-spruce">
@@ -227,11 +227,11 @@ const partnerTracks = [
           <span class="mt-1 block text-eucalyptus">Built for Edmonton Homes.</span>
         </h1>
 
-        <p class="mx-auto mt-5 max-w-xl sm:max-w-2xl text-base sm:text-[1.0625rem] leading-relaxed text-spruce/85">
+        <p class="mx-auto mt-5 max-w-xl sm:max-w-2xl text-base sm:text-[1.0625rem] leading-relaxed text-spruce/90">
           From high-rise condo move-outs with oven, fridge, and cabinets included free to calm recurring home resets in Windermere, Glenora, and St. Albert.
         </p>
 
-        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
           <a
             href="#quote-calculator"
             class="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-eucalyptus px-6 py-3 text-sm font-semibold text-linen shadow-sm transition hover:bg-eucalyptus-hover"
@@ -241,34 +241,34 @@ const partnerTracks = [
           </a>
           <a
             href="#room-xray"
-            class="inline-flex min-h-[48px] items-center justify-center rounded-md border border-spruce/25 bg-[#FFFDF9]/92 px-5 py-3 text-sm font-semibold text-spruce transition hover:border-eucalyptus hover:bg-[#FFFDF9]"
+            class="inline-flex min-h-[48px] items-center justify-center rounded-md border border-spruce/25 bg-[#FFFDF9]/95 px-5 py-3 text-sm font-semibold text-spruce transition hover:border-eucalyptus hover:bg-[#FFFDF9]"
           >
             Inspect 50-Point X-Ray
           </a>
         </div>
 
-        <div class="mt-3 flex justify-center">
+        <div class="mt-2.5 flex justify-center">
           <button
             type="button"
             data-open-receipt-modal
-            class="inline-flex min-h-[40px] items-center px-2 text-xs sm:text-sm font-medium text-spruce/80 underline decoration-eucalyptus/55 underline-offset-4 transition hover:text-eucalyptus cursor-pointer"
+            class="inline-flex min-h-[40px] items-center px-2 text-xs sm:text-sm font-medium text-spruce/85 underline decoration-eucalyptus/60 underline-offset-4 transition hover:text-eucalyptus cursor-pointer"
           >
             Sample Landlord Receipt →
           </button>
         </div>
 
-        <div class="mx-auto mt-8 grid w-full max-w-lg grid-cols-3 divide-x divide-spruce/18 border-t border-spruce/15 pt-5 text-center">
+        <div class="mx-auto mt-7 grid w-full max-w-lg grid-cols-3 divide-x divide-spruce/18 rounded-md border border-spruce/15 bg-[#FAF7F2]/88 px-2 py-3.5 text-center shadow-sm backdrop-blur-[4px]">
           <div class="px-2 sm:px-4">
             <p class="font-mono text-base sm:text-lg font-semibold text-spruce tabular-nums">$0</p>
-            <p class="mt-0.5 text-[11px] sm:text-xs font-medium text-spruce/75">Upfront deposit</p>
+            <p class="mt-0.5 text-[11px] sm:text-xs font-medium text-spruce/80">Upfront deposit</p>
           </div>
           <div class="px-2 sm:px-4">
             <p class="font-mono text-base sm:text-lg font-semibold text-spruce tabular-nums">+$135</p>
-            <p class="mt-0.5 text-[11px] sm:text-xs font-medium text-spruce/75">Appliances free</p>
+            <p class="mt-0.5 text-[11px] sm:text-xs font-medium text-spruce/80">Appliances free</p>
           </div>
           <div class="px-2 sm:px-4">
             <p class="font-mono text-base sm:text-lg font-semibold text-spruce tabular-nums">50-Pt</p>
-            <p class="mt-0.5 text-[11px] sm:text-xs font-medium text-spruce/75">Photo sign-off</p>
+            <p class="mt-0.5 text-[11px] sm:text-xs font-medium text-spruce/80">Photo sign-off</p>
           </div>
         </div>
       </div>
@@ -295,8 +295,8 @@ const partnerTracks = [
         {serviceCards.map(({ data, highlight, ctaLabel, zones }) => {
           const initialPhoto = zones[0].photo;
           return (
-            <article data-service-card data-reveal class="flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
-              <div class="group/photo aspect-[4/3] w-full overflow-hidden bg-card">
+            <article data-service-card data-reveal class="group flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] card-hover motion-safe:hover:-translate-y-1 hover:border-eucalyptus/55 hover:shadow-[0_16px_34px_-16px_rgba(23,42,34,0.24)]">
+              <div class="aspect-[4/3] w-full overflow-hidden bg-card">
                 <ResponsivePhoto
                   photo={initialPhoto}
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
@@ -306,7 +306,7 @@ const partnerTracks = [
                   avifAttrs={{ 'data-card-avif': true }}
                   webpAttrs={{ 'data-card-webp': true }}
                   data-card-img
-                  class="h-full w-full object-cover photo-zoom-img group-hover/photo:scale-[1.03]"
+                  class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.045]"
                 />
               </div>
 
@@ -356,9 +356,10 @@ const partnerTracks = [
 
                   <a
                     href={data.routePath}
-                    class="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-spruce/20 bg-linen px-4 py-2 text-xs font-semibold text-spruce transition hover:border-eucalyptus hover:bg-eucalyptus hover:text-linen"
+                    class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-spruce/20 bg-linen px-4 py-2 text-xs font-semibold text-spruce transition hover:border-eucalyptus hover:bg-eucalyptus hover:text-linen"
                   >
-                    {ctaLabel}
+                    <span>{ctaLabel}</span>
+                    <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">→</span>
                   </a>
                 </div>
               </div>
@@ -401,7 +402,7 @@ const partnerTracks = [
             data-alt={item.photo.alt}
             data-details={JSON.stringify(item.details)}
             data-reveal
-            class="group flex flex-col text-left overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] transition duration-300 hover:border-eucalyptus/55 cursor-pointer focus-visible:outline-2 focus-visible:outline-eucalyptus"
+            class="group flex flex-col text-left overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] card-hover motion-safe:hover:-translate-y-1 hover:border-eucalyptus/55 hover:shadow-[0_16px_34px_-16px_rgba(23,42,34,0.24)] cursor-pointer focus-visible:outline-2 focus-visible:outline-eucalyptus"
           >
             <span class="block aspect-[4/3] w-full overflow-hidden bg-card">
               <ResponsivePhoto
@@ -410,7 +411,7 @@ const partnerTracks = [
                 width="640"
                 height="480"
                 loading="lazy"
-                class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+                class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.045]"
               />
             </span>
             <span class="block flex-1 p-4 border-t border-spruce/10 space-y-1">
@@ -505,15 +506,15 @@ const partnerTracks = [
 
       <div class="mt-10 grid gap-6 md:grid-cols-3" data-reveal-group>
         {partnerTracks.map((track) => (
-          <article data-reveal class="flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
-            <div class="group/p aspect-[4/3] w-full overflow-hidden bg-card">
+          <article data-reveal class="group flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] card-hover motion-safe:hover:-translate-y-1 hover:border-eucalyptus/55 hover:shadow-[0_16px_34px_-16px_rgba(23,42,34,0.24)]">
+            <div class="aspect-[4/3] w-full overflow-hidden bg-card">
               <ResponsivePhoto
                 photo={track.photo}
                 sizes="(min-width: 768px) 33vw, 100vw"
                 width="640"
                 height="480"
                 loading="lazy"
-                class="h-full w-full object-cover photo-zoom-img group-hover/p:scale-[1.03]"
+                class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.045]"
               />
             </div>
             <div class="flex flex-1 flex-col justify-between p-5 sm:p-6 space-y-4">
@@ -557,7 +558,7 @@ const partnerTracks = [
           {whyEdmontonCards.map((card, idx) => {
             const p = edmontonCardPhotos[idx] || caddyPhoto;
             return (
-              <article data-reveal class="group flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-card">
+              <article data-reveal class="group flex flex-col overflow-hidden rounded-lg border border-spruce/15 bg-card card-hover motion-safe:hover:-translate-y-1 hover:border-eucalyptus/55 hover:shadow-[0_16px_34px_-16px_rgba(23,42,34,0.24)]">
                 <div class="aspect-[16/10] w-full overflow-hidden bg-linen">
                   <ResponsivePhoto
                     photo={p}
@@ -565,7 +566,7 @@ const partnerTracks = [
                     width="640"
                     height="480"
                     loading="lazy"
-                    class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+                    class="h-full w-full object-cover photo-zoom-img group-hover:scale-[1.045]"
                   />
                 </div>
                 <div class="flex flex-1 flex-col justify-between p-5 space-y-4">
@@ -604,7 +605,7 @@ const partnerTracks = [
           </div>
         </div>
         <div class="lg:col-span-4">
-          <figure class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+          <figure class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] card-hover motion-safe:hover:-translate-y-1 hover:border-eucalyptus/45 hover:shadow-[0_16px_34px_-16px_rgba(23,42,34,0.22)]">
             <div class="overflow-hidden">
               <ResponsivePhoto
                 photo={caddyPhoto}
@@ -612,7 +613,7 @@ const partnerTracks = [
                 width="640"
                 height="480"
                 loading="lazy"
-                class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+                class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.04]"
               />
             </div>
             <figcaption class="px-4 py-3 text-xs text-spruce/80 border-t border-spruce/10">

@@ -147,11 +147,11 @@ const PHOTO_SPECS = [
   },
   {
     id: 'hero_bg_editorial',
-    slug: 'hero-bg-editorial',
+    slug: 'hero-edmonton-panorama-v3',
     aspect: '16:9',
     targetRatio: 16 / 9,
-    focalY: 0.5,
-    alt: 'Panoramic daylight view of Edmonton Walterdale Bridge, North Saskatchewan River Valley, and downtown skyline',
+    focalY: 0.75,
+    alt: 'Panoramic sunlit view of Edmonton Walterdale Bridge, North Saskatchewan River Valley, and downtown skyline with Stantec Tower',
     usage: 'Homepage Hero Full-Bleed Atmospheric Background',
   },
 ];
@@ -317,11 +317,12 @@ async function writeUnderBudget(pipelineFactory, outPath, format, startQuality, 
   throw new Error(`Failed encoding ${outPath}`);
 }
 
-async function processPhotos() {
+async function processPhotos(filterId = null) {
   ensureDir(PHOTOS_OUT_DIR);
   const report = [];
+  const specs = filterId ? PHOTO_SPECS.filter((s) => s.id === filterId) : PHOTO_SPECS;
 
-  for (const spec of PHOTO_SPECS) {
+  for (const spec of specs) {
     const rawPath = findRawPhoto(spec.id);
     if (!rawPath) {
       console.warn(`[photos] Skipping ${spec.id} — raw file not found in ${PHOTOS_RAW_DIRS.join(', ')}`);
@@ -565,8 +566,9 @@ async function processVideos() {
 
 async function main() {
   const only = process.argv[2] || 'all';
+  const filterId = process.argv[3] || null;
   if (only === 'all' || only === 'logo') await processLogo();
-  if (only === 'all' || only === 'photos') await processPhotos();
+  if (only === 'all' || only === 'photos') await processPhotos(filterId);
   if (only === 'all' || only === 'videos') await processVideos();
 }
 

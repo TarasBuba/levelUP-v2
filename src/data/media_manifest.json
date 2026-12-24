@@ -1230,69 +1230,69 @@
     },
     "hero_bg_editorial": {
       "id": "hero_bg_editorial",
-      "slug": "hero-bg-editorial",
+      "slug": "hero-edmonton-panorama-v3",
       "aspect": "16:9",
-      "alt": "Panoramic daylight view of Edmonton Walterdale Bridge, North Saskatchewan River Valley, and downtown skyline",
+      "alt": "Panoramic sunlit view of Edmonton Walterdale Bridge, North Saskatchewan River Valley, and downtown skyline with Stantec Tower",
       "usage": "Homepage Hero Full-Bleed Atmospheric Background",
       "srcset": {
-        "avif": "/media/photos/hero-bg-editorial-640w.avif 640w, /media/photos/hero-bg-editorial-1024w.avif 1024w, /media/photos/hero-bg-editorial-1440w.avif 1440w",
-        "webp": "/media/photos/hero-bg-editorial-640w.webp 640w, /media/photos/hero-bg-editorial-1024w.webp 1024w, /media/photos/hero-bg-editorial-1440w.webp 1440w"
+        "avif": "/media/photos/hero-edmonton-panorama-v3-640w.avif 640w, /media/photos/hero-edmonton-panorama-v3-1024w.avif 1024w, /media/photos/hero-edmonton-panorama-v3-1440w.avif 1440w",
+        "webp": "/media/photos/hero-edmonton-panorama-v3-640w.webp 640w, /media/photos/hero-edmonton-panorama-v3-1024w.webp 1024w, /media/photos/hero-edmonton-panorama-v3-1440w.webp 1440w"
       },
       "variants": {
         "640": {
           "width": 640,
           "height": 360,
           "avif": {
-            "path": "/media/photos/hero-bg-editorial-640w.avif",
+            "path": "/media/photos/hero-edmonton-panorama-v3-640w.avif",
             "width": 640,
             "height": 360,
-            "bytes": 37301
+            "bytes": 22540
           },
           "webp": {
-            "path": "/media/photos/hero-bg-editorial-640w.webp",
+            "path": "/media/photos/hero-edmonton-panorama-v3-640w.webp",
             "width": 640,
             "height": 360,
-            "bytes": 45180
+            "bytes": 26718
           }
         },
         "1024": {
           "width": 1024,
           "height": 576,
           "avif": {
-            "path": "/media/photos/hero-bg-editorial-1024w.avif",
+            "path": "/media/photos/hero-edmonton-panorama-v3-1024w.avif",
             "width": 1024,
             "height": 576,
-            "bytes": 65779
+            "bytes": 52918
           },
           "webp": {
-            "path": "/media/photos/hero-bg-editorial-1024w.webp",
+            "path": "/media/photos/hero-edmonton-panorama-v3-1024w.webp",
             "width": 1024,
             "height": 576,
-            "bytes": 83854
+            "bytes": 60648
           }
         },
         "1440": {
           "width": 1440,
           "height": 810,
           "avif": {
-            "path": "/media/photos/hero-bg-editorial-1440w.avif",
+            "path": "/media/photos/hero-edmonton-panorama-v3-1440w.avif",
             "width": 1440,
             "height": 810,
-            "bytes": 81828
+            "bytes": 72873
           },
           "webp": {
-            "path": "/media/photos/hero-bg-editorial-1440w.webp",
+            "path": "/media/photos/hero-edmonton-panorama-v3-1440w.webp",
             "width": 1440,
             "height": 810,
-            "bytes": 113682
+            "bytes": 89894
           }
         }
       },
       "fallback": {
-        "path": "/media/photos/hero-bg-editorial-fallback.jpg",
+        "path": "/media/photos/hero-edmonton-panorama-v3-fallback.jpg",
         "width": 1200,
         "height": 675,
-        "bytes": 130578
+        "bytes": 95213
       }
     }
   },

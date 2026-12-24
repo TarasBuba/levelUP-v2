@@ -91,14 +91,14 @@ const seoConfig: PageSeoConfig = {
         </div>
 
         <div class="lg:col-span-5">
-          <div class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9]">
+          <div class="group overflow-hidden rounded-lg border border-spruce/15 bg-[#FFFDF9] card-hover motion-safe:hover:-translate-y-1 hover:border-eucalyptus/55 hover:shadow-[0_16px_34px_-16px_rgba(23,42,34,0.22)]">
             <ResponsivePhoto
               photo={photo}
               sizes="(min-width: 1024px) 42vw, 100vw"
               width="1440"
               height="1080"
               fetchpriority="high"
-              class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.03]"
+              class="aspect-[4/3] w-full object-cover photo-zoom-img group-hover:scale-[1.045]"
             />
           </div>
         </div>
@@ -126,8 +126,8 @@ const seoConfig: PageSeoConfig = {
             data-reveal
             class={
               tier.featured
-                ? 'flex flex-col justify-between rounded-lg border-2 border-eucalyptus bg-[#FFFDF9] p-6 sm:p-7 text-spruce'
-                : 'flex flex-col justify-between rounded-lg border border-spruce/15 bg-[#FFFDF9] p-6 sm:p-7 text-spruce'
+                ? 'flex flex-col justify-between rounded-lg border-2 border-eucalyptus bg-[#FFFDF9] p-6 sm:p-7 text-spruce card-hover motion-safe:hover:-translate-y-1 hover:border-eucalyptus-hover hover:shadow-[0_16px_34px_-16px_rgba(23,42,34,0.22)]'
+                : 'flex flex-col justify-between rounded-lg border border-spruce/15 bg-[#FFFDF9] p-6 sm:p-7 text-spruce card-hover motion-safe:hover:-translate-y-1 hover:border-eucalyptus/55 hover:shadow-[0_16px_34px_-16px_rgba(23,42,34,0.22)]'
             }
           >
             <div class="space-y-4">

@@ -23,6 +23,7 @@ interface Props
   photo: ResponsivePhotoData;
   sizes?: string;
   class?: string;
+  pictureClass?: string;
   loading?: 'eager' | 'lazy';
   decoding?: 'sync' | 'async' | 'auto';
   fetchpriority?: 'high' | 'low' | 'auto';
@@ -37,6 +38,7 @@ const {
   photo,
   sizes,
   class: className,
+  pictureClass,
   loading,
   decoding,
   fetchpriority,
@@ -53,7 +55,7 @@ const resolvedWidth = width ?? photo.variants?.['1440']?.width ?? photo.fallback
 const resolvedHeight = height ?? photo.variants?.['1440']?.height ?? photo.fallback.height;
 ---
 
-<picture>
+<picture class={pictureClass}>
   <source type="image/avif" srcset={photo.srcset.avif} sizes={sizes} {...avifAttrs} />
   <source type="image/webp" srcset={photo.srcset.webp} sizes={sizes} {...webpAttrs} />
   <img
